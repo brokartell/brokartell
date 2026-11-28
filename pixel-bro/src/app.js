@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.7.3';
+const APP_VERSION = '1.7.4';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -823,9 +823,7 @@ function onPointerDown(e) {
   // Eck-Anfasser der Auswahl: Größe ändern (½ · 1 · 2× · 3× · 4×)
   const hd = e.button === 0 && handleAt(e);
   if (hd && ensureScaleBase() && float.base) {
-    const b = float.base, s0 = b.scale;
-    const x0 = float.x, y0 = float.y, x1 = float.x + float.w, y1 = float.y + float.h;
-    drag = { tool: 'scale', fix: { x: hd[0] ? x0 : x1, y: hd[1] ? y0 : y1, ax: hd[0] ? 0 : 1, ay: hd[1] ? 0 : 1 }, s0 };
+    drag = { tool: 'scale', h: hd, x0: float.x, y0: float.y, x1: float.x + float.w, y1: float.y + float.h };
     if (settings.tool !== 'move') setTool('move');
     requestRender();
     return;
@@ -936,7 +934,7 @@ function onPointerMove(e) {
 
   if (!drag) {
     const hd = handleAt(e);
-    const want = hd ? (hd[0] === hd[1] ? 'nwse-resize' : 'nesw-resize') : '';
+    const want = !hd ? '' : hd[0] === 0.5 ? 'ns-resize' : hd[1] === 0.5 ? 'ew-resize' : (hd[0] === hd[1] ? 'nwse-resize' : 'nesw-resize');
     if (want !== (canvas.dataset.hcur || '')) { canvas.dataset.hcur = want; if (want) canvas.style.cursor = want; else updateCursor(); }
     requestRender(); return;
   }
@@ -1004,13 +1002,14 @@ function handleDragPoint(p, e) {
       float.y = drag.fy + (p.y - drag.start.y);
       break;
     case 'scale': {
-      // Abstand vom festen Eck → nächste saubere Stufe
-      const b = float.base;
-      const rw = Math.abs(p.fx - drag.fix.x) / b.w, rh = Math.abs(p.fy - drag.fix.y) / b.h;
-      const raw = Math.max(rw, rh, 0.01);
-      let best = SCALE_STEPS[0];
-      for (const st of SCALE_STEPS) if (Math.abs(Math.log(st / raw)) < Math.abs(Math.log(best / raw))) best = st;
-      setFloatScale(best, drag.fix);
+      // Anfasser ziehen: Größe in Pixel-Schritten, die gegenüberliegende Seite bleibt stehen
+      const [cx, cy] = drag.h, d = drag;
+      let x = d.x0, y = d.y0, nw = d.x1 - d.x0, nh = d.y1 - d.y0;
+      if (cx === 1) nw = Math.max(1, Math.round(p.fx) - d.x0);
+      if (cx === 0) { nw = Math.max(1, d.x1 - Math.round(p.fx)); x = d.x1 - nw; }
+      if (cy === 1) nh = Math.max(1, Math.round(p.fy) - d.y0);
+      if (cy === 0) { nh = Math.max(1, d.y1 - Math.round(p.fy)); y = d.y1 - nh; }
+      setFloatSmart(nw, nh, x, y);
       break;
     }
   }
@@ -1497,13 +1496,67 @@ function setFloatScale(s, fix) {
 }
 function stepSelectionScale(dir) {
   if (!ensureScaleBase() || !float.base) return;
-  const i = SCALE_STEPS.indexOf(float.base.scale);
+  const i = SCALE_STEPS.indexOf(float.base.scale || 1);
   const s = SCALE_STEPS[clamp((i < 0 ? 1 : i) + dir, 0, SCALE_STEPS.length - 1)];
   if (s === float.base.scale) return toast(dir > 0 ? t('Größer geht nicht (4×)') : t('Kleiner geht nicht (½)'));
   setFloatScale(s, { x: float.x + float.w / 2, y: float.y + float.h / 2, ax: 0.5, ay: 0.5 });
   if (settings.tool !== 'move') setTool('move');
   scheduleUI(true);
 }
+/* Stauchen/Strecken in Pixel-Schritten (seit 1.7.4): Beim Kleinerziehen fallen Zeilen/Spalten weg, die ihrer
+   Nachbarin gleichen (z. B. das einfarbige Mittelstück eines Karts) – Räder, Ränder und Details bleiben.
+   Beim Größerziehen werden solche Zeilen/Spalten verdoppelt. Gerechnet wird immer vom Original (float.base). */
+function smartResizeAxis(data, mask, w, h, nw, horiz) {
+  // horiz = true: Spalten ändern (Breite w → nw), sonst Zeilen (Höhe h → nw)
+  const n = horiz ? w : h, len = horiz ? h : w;
+  let lines = [];
+  for (let i = 0; i < n; i++) {
+    const d = new Uint32Array(len), m = new Uint8Array(len);
+    for (let j = 0; j < len; j++) { const k = horiz ? j * w + i : i * w + j; d[j] = mask[k] ? data[k] : 0; m[j] = mask[k]; }
+    lines.push({ d, m });
+  }
+  const diff = (a, b) => { let c = 0; for (let j = 0; j < len; j++) if (a.d[j] !== b.d[j] || a.m[j] !== b.m[j]) c++; return c; };
+  const pick = () => {
+    // Zeile/Spalte, die ihrer Nachbarin am ähnlichsten ist; bei Gleichstand aus der längsten gleichförmigen Strecke
+    // (z. B. das lange rote Mittelstück statt dem kurzen Cockpit), dann möglichst mittig
+    const same = [false];
+    for (let i = 1; i < lines.length; i++) same.push(diff(lines[i], lines[i - 1]) === 0);
+    const run = new Array(lines.length).fill(1);
+    for (let i = 1; i < lines.length; i++) if (same[i]) run[i] = run[i - 1] + 1;
+    for (let i = lines.length - 2; i >= 0; i--) if (same[i + 1]) run[i] = run[i + 1];
+    let best = -1, bs = Infinity, br = -1, bc = Infinity;
+    const mid = (lines.length - 1) / 2;
+    for (let i = 1; i < lines.length; i++) {
+      const s = same[i] ? 0 : diff(lines[i], lines[i - 1]), r = run[i], c = Math.abs(i - 0.5 - mid);
+      if (s < bs || (s === bs && (r > br || (r === br && c < bc)))) { best = i; bs = s; br = r; bc = c; }
+    }
+    return best;
+  };
+  while (lines.length > nw && lines.length > 1) lines.splice(pick(), 1);
+  while (lines.length < nw) { const i = lines.length > 1 ? pick() : 0; lines.splice(i, 0, lines[i]); }
+  const W = horiz ? lines.length : w, H = horiz ? h : lines.length;
+  const od = new Uint32Array(W * H), om = new Uint8Array(W * H);
+  lines.forEach((l, i) => { for (let j = 0; j < len; j++) { const k = horiz ? j * W + i : i * W + j; od[k] = l.d[j]; om[k] = l.m[j]; } });
+  return { data: od, mask: om, w: W, h: H };
+}
+function smartResize(b, nw, nh) {
+  let r = { data: b.data, mask: b.mask, w: b.w, h: b.h };
+  if (nw !== r.w) r = smartResizeAxis(r.data, r.mask, r.w, r.h, nw, true);
+  if (nh !== r.h) r = smartResizeAxis(r.data, r.mask, r.w, r.h, nh, false);
+  return r;
+}
+function setFloatSmart(nw, nh, x, y) {
+  nw = clamp(nw, 1, 1024); nh = clamp(nh, 1, 1024);
+  if (nw === float.w && nh === float.h && x === float.x && y === float.y) return;
+  const r = smartResize(float.base, nw, nh);
+  float.data = r.data; float.mask = r.mask; float.w = r.w; float.h = r.h; float.x = x; float.y = y;
+  float.base.scale = 0; // ×2 / ÷2 rechnen danach wieder vom Original
+  selPathCache.key = null;
+  status(`${float.base.w} × ${float.base.h} → ${nw} × ${nh} px`);
+  requestRender();
+}
+
+const SCALE_HANDLES = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]];
 /** Rahmen der Auswahl (schwebend oder markiert) in Sprite-Koordinaten */
 function selBox() {
   if (float) return { x: float.x, y: float.y, w: float.w, h: float.h };
@@ -1518,7 +1571,7 @@ function handleAt(e) {
   if (!b) return null;
   const r = canvas.getBoundingClientRect();
   const mx = e.clientX - r.left, my = e.clientY - r.top, z = view.zoom;
-  for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+  for (const [cx, cy] of SCALE_HANDLES) {
     const hx = view.ox + (b.x + cx * b.w) * z, hy = view.oy + (b.y + cy * b.h) * z;
     if (Math.abs(mx - hx) <= 7 && Math.abs(my - hy) <= 7) return [cx, cy];
   }
@@ -1529,7 +1582,8 @@ function drawScaleHandles() {
   const b = selBox();
   if (!b) return;
   const z = view.zoom;
-  for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+  for (const [cx, cy] of SCALE_HANDLES) {
+    if ((cx === 0.5 && b.w * z < 28) || (cy === 0.5 && b.h * z < 28)) continue; // kleine Auswahl: nur Ecken
     const hx = Math.round(view.ox + (b.x + cx * b.w) * z), hy = Math.round(view.oy + (b.y + cy * b.h) * z);
     ctx.fillStyle = '#7c5cff'; ctx.fillRect(hx - 4, hy - 4, 8, 8);
     ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.strokeRect(hx - 4.5, hy - 4.5, 9, 9);
@@ -3819,7 +3873,8 @@ const GUIDE = [
     deBody: `<h4>Bild-Menü</h4>
       <ul><li>Größe ändern (Strg+R) – Leinwand vergrößern oder Bild skalieren</li>
         <li>Spiegeln (Umschalt+H / Umschalt+V), 90° drehen (Umschalt+R) – ist etwas ausgewählt oder eingefügt, gilt es nur für die Auswahl (z. B. kopierten Stuhl drehen)</li>
-        <li><b>Auswahl vergrößern / verkleinern:</b> an den lila Ecken ziehen oder ×2 / ÷2 oben – nur in sauberen Stufen ½ · 2× · 3× · 4×, die Pixel bleiben scharf</li>
+        <li><b>Auswahl stauchen / strecken:</b> an den lila Ecken oder Seiten ziehen – Pixel für Pixel. Pixel Bro nimmt dabei gleichförmige Zeilen und Spalten weg (oder verdoppelt sie), Räder, Ränder und Details bleiben, z. B. ein Kart 2 Pixel kürzer machen</li>
+        <li><b>Doppelt so groß / halb so groß:</b> ×2 und ÷2 oben in der Leiste (½ · 2× · 3× · 4×)</li>
         <li>Farbe ersetzen in allen Frames, Umriss hinzufügen, Ebene leeren</li></ul>
       <h4>Hilfen beim Zeichnen</h4>
       <ul><li><b>Spiegel ↔ / ↕</b>: zeichnet gleichzeitig gespiegelt – ideal für symmetrische Figuren</li>
@@ -3830,7 +3885,8 @@ const GUIDE = [
     enBody: `<h4>Image menu</h4>
       <ul><li>Resize (Ctrl+R) – enlarge the canvas or scale the image</li>
         <li>Flip (Shift+H / Shift+V), rotate 90° (Shift+R) – with a selection or pasted object, only that is flipped or rotated</li>
-        <li><b>Scale a selection:</b> drag the purple corners or use ×2 / ÷2 at the top – only clean steps ½ · 2× · 3× · 4×, pixels stay sharp</li>
+        <li><b>Squash / stretch a selection:</b> drag the purple corners or sides – pixel by pixel. Pixel Bro removes (or doubles) uniform rows and columns, wheels, edges and details stay, e.g. make a kart 2 pixels shorter</li>
+        <li><b>Double / half size:</b> ×2 and ÷2 in the bar at the top (½ · 2× · 3× · 4×)</li>
         <li>Replace color in all frames, add outline, clear layer</li></ul>
       <h4>Drawing helpers</h4>
       <ul><li><b>Mirror ↔ / ↕</b>: draws mirrored at the same time – great for symmetric characters</li>
