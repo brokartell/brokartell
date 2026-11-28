@@ -584,7 +584,7 @@ optgroup option { color: var(--text); }
 .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); flex: none; }
 .tab-close { width: 20px; height: 20px; border: 0; border-radius: 5px; background: none; color: var(--text-3); font-size: 15px; line-height: 1; cursor: pointer; flex: none; }
 .tab-close:hover { background: var(--line-2); color: var(--text); }
-.tab-add { width: 28px; height: 26px; margin-bottom: 2px; border: 0; border-radius: 7px; background: none; color: var(--text-2); font-size: 18px; cursor: pointer; flex: none; }
+.tab-add { width: 28px; height: 26px; margin-bottom: 2px; padding: 0 0 1px; display: grid; place-items: center; line-height: 1; border: 0; border-radius: 7px; background: none; color: var(--text-2); font-size: 18px; cursor: pointer; flex: none; }
 .tab-add:hover { background: var(--panel-2); color: var(--text); }
 
 /* Vorlage aus anderem Tab (seit 1.7.0) */
@@ -604,7 +604,7 @@ optgroup option { color: var(--text); }
 /* Startbildschirm ohne offenes Bild (seit 1.7.2) */
 #empty-state { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--stage); }
 #empty-state[hidden] { display: none; }
-.es-logo { width: 128px; height: 128px; image-rendering: pixelated; border-radius: 26px; opacity: .22; filter: grayscale(.35); }
+.es-logo { width: 128px; height: 128px; image-rendering: pixelated; border-radius: 26px; opacity: .22; filter: grayscale(.35); margin-bottom: -6px; }
 .es-name { font-size: 44px; font-weight: 800; letter-spacing: .5px; background: linear-gradient(90deg, var(--accent-2), #ff7ac6); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .3; }
 .es-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 .es-hint { font-size: 12px; color: var(--text-3); }
