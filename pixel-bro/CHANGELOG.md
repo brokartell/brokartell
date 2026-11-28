@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.6
+- Kreuz zum Schließen eines Tabs sitzt mittig in seiner Fläche
+- Scrollleiste in Dialogen (z. B. Tastenkürzel) bleibt innerhalb der abgerundeten Ecken
+
 ## 1.7.5
 - „+“ für einen neuen Tab sitzt mittig in seiner Fläche
 - Startbildschirm: Logo näher am Schriftzug
