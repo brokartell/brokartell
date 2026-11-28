@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.4 – Stauchen in Pixel-Schritten
+- Auswahl an den Ecken oder Seiten ziehen ändert die Größe jetzt Pixel für Pixel: Pixel Bro nimmt gleichförmige Zeilen und Spalten weg (bzw. verdoppelt sie) – aus der längsten einfarbigen Strecke, Räder, Ränder und Details bleiben. Z. B. ein Kart 2 Pixel kürzer machen
+- Neue Anfasser auch in der Mitte der Seiten (nur Breite oder nur Höhe)
+- ×2 / ÷2 bleiben für doppelte bzw. halbe Größe
+
 ## 1.7.3
 - Startbildschirm ohne die Zeile mit den Tastenkürzeln (die Knöpfe reichen)
 - Anleitung um den Startbildschirm ergänzt, Tastenkürzel um Strg+N / Strg+O / Strg+I
