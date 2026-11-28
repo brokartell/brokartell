@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.5
+- „+“ für einen neuen Tab sitzt mittig in seiner Fläche
+- Startbildschirm: Logo näher am Schriftzug
+
 ## 1.7.4 – Stauchen in Pixel-Schritten
 - Auswahl an den Ecken oder Seiten ziehen ändert die Größe jetzt Pixel für Pixel: Pixel Bro nimmt gleichförmige Zeilen und Spalten weg (bzw. verdoppelt sie) – aus der längsten einfarbigen Strecke, Räder, Ränder und Details bleiben. Z. B. ein Kart 2 Pixel kürzer machen
 - Neue Anfasser auch in der Mitte der Seiten (nur Breite oder nur Höhe)
