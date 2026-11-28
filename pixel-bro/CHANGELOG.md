@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3
+- Startbildschirm ohne die Zeile mit den Tastenkürzeln (die Knöpfe reichen)
+- Anleitung um den Startbildschirm ergänzt, Tastenkürzel um Strg+N / Strg+O / Strg+I
+
 ## 1.7.2
 - Wird der letzte Tab geschlossen, erscheint ein Startbildschirm mit abgedunkeltem Logo und den Knöpfen Neues Sprite, Projekt öffnen, Bild importieren und Zuletzt geöffnet – statt eines leeren „unbenannt“-Tabs. Pixel Bro merkt sich das auch beim nächsten Start
 - „+“ und Strg+T öffnen jetzt immer einen neuen Tab, auch wenn der aktuelle leer ist (vorher ging das manchmal nicht)
