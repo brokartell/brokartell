@@ -22,9 +22,10 @@
     .shots .shots__img.is-active{display:block}
     .shots__nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
       border:1px solid #ffffff40;background:linear-gradient(180deg,#f4f5f7,#c7cbd1);color:#111318;
-      font-size:26px;line-height:36px;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);
+      display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);
       opacity:.85;transition:opacity .15s, transform .15s}
     .shots__nav:hover{opacity:1;transform:translateY(calc(-50% - 2px))}
+    .shots__nav svg{width:18px;height:18px;display:block}
     .shots__nav--prev{left:10px}
     .shots__nav--next{right:10px}
     .shots__dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}

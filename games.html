@@ -22,9 +22,10 @@
     .shots .shots__img.is-active{display:block}
     .shots__nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
       border:1px solid #ffffff40;background:linear-gradient(180deg,#f4f5f7,#c7cbd1);color:#111318;
-      font-size:26px;line-height:36px;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);
+      display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);
       opacity:.85;transition:opacity .15s, transform .15s}
     .shots__nav:hover{opacity:1;transform:translateY(calc(-50% - 2px))}
+    .shots__nav svg{width:18px;height:18px;display:block}
     .shots__nav--prev{left:10px}
     .shots__nav--next{right:10px}
     .shots__dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
@@ -200,8 +201,8 @@
             <img class="gameRow__img shots__img" src="first-strike/screens/screen_03.png?v=2" alt="Screenshot: Vor der Polizei" loading="lazy">
             <img class="gameRow__img shots__img" src="first-strike/screens/screen_04.png?v=2" alt="Screenshot: In der Stadt: Kino und Post" loading="lazy">
             <img class="gameRow__img shots__img" src="first-strike/screens/screen_05.png?v=2" alt="Screenshot: In der Stadt: Pizza, Kiosk und Markt" loading="lazy">
-            <button class="shots__nav shots__nav--prev" type="button" aria-label="Vorheriger Screenshot">‹</button>
-            <button class="shots__nav shots__nav--next" type="button" aria-label="Nächster Screenshot">›</button>
+            <button class="shots__nav shots__nav--prev" type="button" aria-label="Vorheriger Screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="shots__nav shots__nav--next" type="button" aria-label="Nächster Screenshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
             <div class="shots__dots" aria-hidden="true"></div>
           </div>
         </div>
