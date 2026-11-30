@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2 – Lupe
+- Neuer Lupen-Knopf in der Werkzeugleiste über der Hand (oder Taste Z): unten links erscheint ein Fenster, das die Stelle unter dem Mauszeiger stark vergrößert zeigt – mit Pixelraster, Koordinaten, Auswahlrahmen und verschobenem Inhalt
+- Funktioniert mit jedem Werkzeug, weicht nach rechts aus, wenn der Mauszeiger darunter ist
+
 ## 1.8.1
 - Animations-Balken: Name und ▶ mittig im Balken (auch der Name in der Vorschau)
 - Frames einer Animation haben beim Drüberfahren und ausgewählt einen Rahmen in der Farbe der Animation
