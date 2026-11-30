@@ -2111,7 +2111,9 @@ function renderFrames() {
   const [pa, pb] = playRange();
   for (let f = 0; f < frameCount(); f++) {
     const el = document.createElement('div');
-    el.className = 'frame' + (f === cur.frame ? ' active' : '') + (doc.tag >= 0 && (f < pa || f > pb) ? ' off-tag' : '');
+    const ft = tags.find((g) => f >= g.from && f <= g.to);
+    el.className = 'frame' + (f === cur.frame ? ' active' : '') + (doc.tag >= 0 && (f < pa || f > pb) ? ' off-tag' : '') + (ft ? ' in-tag' : '');
+    if (ft) el.style.setProperty('--tag', ft.color);
     el.draggable = true;
     const c = document.createElement('canvas');
     thumbInto(c, (cc) => drawComposite(cc, f), 68);
