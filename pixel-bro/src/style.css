@@ -202,7 +202,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .sbar-thumb:hover, .sbar-thumb.dragging { background: var(--accent); }
 /* GB-Studio-Paletten: Anzeige oben links auf der Zeichenfläche und Dialog */
 /* Lupe unten links in der Zeichenfläche (weicht nach rechts aus, wenn der Mauszeiger darunter ist) */
-#loupe { position: absolute; left: 14px; bottom: 22px; width: 180px; height: 180px; padding: 0; border-radius: 12px; overflow: hidden;
+#loupe { position: absolute; left: 14px; bottom: 22px; width: 210px; height: 210px; padding: 0; border-radius: 12px; overflow: hidden;
   border: 2px solid var(--accent); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); pointer-events: none; z-index: 4; background: var(--bg); }
 #loupe.right { left: auto; right: 22px; bottom: 70px; }
 #loupe[hidden] { display: none; }

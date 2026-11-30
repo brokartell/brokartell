@@ -85,6 +85,7 @@ const settings = {
   grid: true,
   onion: false,
   loupe: false,
+  loupeZoom: 14,
   tile: false,
   tileGrid: 0,
   primary: pack(255, 0, 77),
@@ -435,7 +436,6 @@ function compositeCanvas(f, includeFloat = true) {
    Kleines Fenster unten links in der Zeichenfläche, zeigt die Stelle unter dem Mauszeiger stark vergrößert –
    praktisch bei großen Bildern, wenn man weit herausgezoomt etwas auswählt oder verschiebt. */
 const loupeEl = $('#loupe'), loupeCanvas = $('#loupe-canvas'), loupeCtx = loupeCanvas.getContext('2d');
-const LOUPE_PX = 25; // so viele Sprite-Pixel zeigt die Lupe in der Breite
 let loupeLast = null;
 function drawLoupe() {
   const on = settings.loupe && !emptyState;
@@ -450,6 +450,9 @@ function drawLoupe() {
   lc.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#0b0d14';
   lc.fillRect(0, 0, cw, cw);
   const p = loupeLast || { x: Math.floor(doc.w / 2), y: Math.floor(doc.h / 2) };
+  // Lupen-Zoom = Bildschirmpunkte pro Sprite-Pixel; daraus die Anzahl der sichtbaren Pixel (ungerade, damit der Pixel unter dem Mauszeiger mittig sitzt)
+  let LOUPE_PX = Math.max(5, Math.round(size / clamp(settings.loupeZoom || 14, 4, 32)));
+  if (!(LOUPE_PX % 2)) LOUPE_PX++;
   const cell = cw / LOUPE_PX, half = Math.floor(LOUPE_PX / 2);
   const sx = p.x - half, sy = p.y - half;
   // Schachbrett nur im Bild, dann der Bildausschnitt scharf vergrößert
@@ -3930,8 +3933,8 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat } = settings;
-    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat } = settings;
+    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat }));
   } catch (e) { /* ignorieren */ }
 }
 function loadSettings() {
@@ -3962,6 +3965,8 @@ function syncMenuChecks() {
   for (const [cmd, key] of Object.entries(map)) $$(`[data-cmd="${cmd}"]`).forEach((b) => b.classList.toggle('checked', !!settings[key]));
   $$('[data-cmd="toggle-tilegrid"]').forEach((b) => b.classList.toggle('checked', settings.tileGrid > 1));
   $('#tool-loupe').classList.toggle('active', !!settings.loupe); // Lupen-Knopf in der Werkzeugleiste
+  $('#opt-loupe').hidden = !settings.loupe; // Regler „Lupen-Zoom“ oben nur bei eingeschalteter Lupe
+  $('#loupe-zoom').value = settings.loupeZoom || 14; $('#loupe-zoom-val').textContent = (settings.loupeZoom || 14) + '×';
   $$('[data-cmd="toggle-autoupdate"]').forEach((b) => b.classList.toggle('checked', !!settings.autoUpdate));
   $$('[data-cmd="lang-de"]').forEach((b) => b.classList.toggle('checked', settings.lang !== 'en'));
   $$('[data-cmd="lang-en"]').forEach((b) => b.classList.toggle('checked', settings.lang === 'en'));
@@ -4446,6 +4451,7 @@ $('#grad-steps').addEventListener('input', (e) => { settings.gradSteps = +e.targ
 $('#opt-grad-dither').addEventListener('change', (e) => { settings.gradDither = e.target.checked; saveSettings(); });
 $('#spray-density').addEventListener('input', (e) => { settings.sprayDensity = +e.target.value; $('#spray-density-val').textContent = settings.sprayDensity; saveSettings(); });
 $('#opt-onion').addEventListener('change', (e) => { settings.onion = e.target.checked; saveSettings(); syncMenuChecks(); requestRender(); });
+$('#loupe-zoom').addEventListener('input', (e) => { settings.loupeZoom = +e.target.value; $('#loupe-zoom-val').textContent = settings.loupeZoom + '×'; saveSettings(); requestRender(); });
 $('#opt-tile').addEventListener('change', (e) => { settings.tile = e.target.checked; syncMenuChecks(); requestRender(); });
 
 $('#fps').addEventListener('input', (e) => { doc.fps = +e.target.value; $('#fps-val').textContent = doc.fps; markDirty(); });
