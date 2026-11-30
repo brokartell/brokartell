@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+- Animations-Balken: Name und ▶ mittig im Balken (auch der Name in der Vorschau)
+- Frames einer Animation haben beim Drüberfahren und ausgewählt einen Rahmen in der Farbe der Animation
+
 ## 1.8.0 – Animationen benennen
 - Frames zu Animationen zusammenfassen und benennen (wie Tags in Aseprite): Etikett-Knopf in der Zeitleiste oder Rechtsklick auf einen Frame → „Animation benennen …“, z. B. Idle 1–4, Laufen 5–8
 - Farbige Balken mit dem Namen über den Frames; Klick spielt in der Vorschau nur diese Animation in Schleife, Doppelklick bearbeitet (Name, Frames, Farbe, Löschen)
