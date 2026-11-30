@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.8.2';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -84,6 +84,7 @@ const settings = {
   mirrorY: false,
   grid: true,
   onion: false,
+  loupe: false,
   tile: false,
   tileGrid: 0,
   primary: pack(255, 0, 77),
@@ -430,6 +431,67 @@ function compositeCanvas(f, includeFloat = true) {
   return c;
 }
 
+/* ---------- Lupe (seit 1.8.2) ----------
+   Kleines Fenster unten links in der Zeichenfläche, zeigt die Stelle unter dem Mauszeiger stark vergrößert –
+   praktisch bei großen Bildern, wenn man weit herausgezoomt etwas auswählt oder verschiebt. */
+const loupeEl = $('#loupe'), loupeCanvas = $('#loupe-canvas'), loupeCtx = loupeCanvas.getContext('2d');
+const LOUPE_PX = 25; // so viele Sprite-Pixel zeigt die Lupe in der Breite
+let loupeLast = null;
+function drawLoupe() {
+  const on = settings.loupe && !emptyState;
+  loupeEl.hidden = !on;
+  if (!on) return;
+  if (hover) loupeLast = { x: hover.wx ?? hover.x, y: hover.wy ?? hover.y };
+  const dpr = devicePixelRatio, size = loupeCanvas.clientWidth || 180;
+  const cw = Math.round(size * dpr);
+  if (loupeCanvas.width !== cw) { loupeCanvas.width = cw; loupeCanvas.height = cw; }
+  const lc = loupeCtx;
+  lc.setTransform(1, 0, 0, 1, 0, 0);
+  lc.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#0b0d14';
+  lc.fillRect(0, 0, cw, cw);
+  const p = loupeLast || { x: Math.floor(doc.w / 2), y: Math.floor(doc.h / 2) };
+  const cell = cw / LOUPE_PX, half = Math.floor(LOUPE_PX / 2);
+  const sx = p.x - half, sy = p.y - half;
+  // Schachbrett nur im Bild, dann der Bildausschnitt scharf vergrößert
+  const x0 = Math.max(0, -sx) * cell, y0 = Math.max(0, -sy) * cell;
+  const x1 = Math.min(LOUPE_PX, doc.w - sx) * cell, y1 = Math.min(LOUPE_PX, doc.h - sy) * cell;
+  if (x1 > x0 && y1 > y0) {
+    lc.save(); lc.beginPath(); lc.rect(x0, y0, x1 - x0, y1 - y0); lc.clip();
+    const cs = Math.max(4, Math.round(cell / 2));
+    for (let yy = 0; yy < cw; yy += cs) for (let xx = 0; xx < cw; xx += cs) {
+      lc.fillStyle = ((xx / cs + yy / cs) & 1) ? '#2a2d38' : '#353946'; lc.fillRect(xx, yy, cs, cs);
+    }
+    lc.imageSmoothingEnabled = false;
+    lc.drawImage(comp, sx, sy, LOUPE_PX, LOUPE_PX, 0, 0, cw, cw);
+    // Pixelraster
+    lc.strokeStyle = 'rgba(124,92,255,.35)'; lc.lineWidth = 1;
+    lc.beginPath();
+    for (let i = 1; i < LOUPE_PX; i++) { const v = Math.round(i * cell) + 0.5; lc.moveTo(v, 0); lc.lineTo(v, cw); lc.moveTo(0, v); lc.lineTo(cw, v); }
+    lc.stroke();
+    lc.restore();
+  }
+  // Auswahl / schwebender Inhalt
+  const b = selBox();
+  if (b) {
+    lc.setLineDash([Math.round(4 * dpr), Math.round(3 * dpr)]);
+    lc.lineWidth = Math.max(1, Math.round(dpr)); lc.strokeStyle = '#fff';
+    lc.strokeRect(Math.round((b.x - sx) * cell) + 0.5, Math.round((b.y - sy) * cell) + 0.5, Math.round(b.w * cell) - 1, Math.round(b.h * cell) - 1);
+    lc.setLineDash([]);
+  }
+  // Pixel unter dem Mauszeiger
+  const hx = Math.round(half * cell), hs = Math.round(cell);
+  lc.lineWidth = Math.max(2, Math.round(2 * dpr));
+  lc.strokeStyle = 'rgba(0,0,0,.7)'; lc.strokeRect(hx - 1, hx - 1, hs + 2, hs + 2);
+  lc.strokeStyle = '#fff'; lc.strokeRect(hx + 1, hx + 1, hs - 2, hs - 2);
+  $('#loupe-pos').textContent = hover ? `${p.x}, ${p.y}` : '';
+  // Liegt der Mauszeiger über der Lupe, weicht sie nach rechts aus
+  if (hover) {
+    const lw = loupeEl.offsetWidth, lh = loupeEl.offsetHeight;
+    const mx = view.ox + (hover.x + 0.5) * view.zoom, my = view.oy + (hover.y + 0.5) * view.zoom;
+    loupeEl.classList.toggle('right', mx < lw + 50 && my > stage.clientHeight - lh - 90);
+  }
+}
+
 function makeChecker() {
   const css = getComputedStyle(document.documentElement);
   const a = css.getPropertyValue('--checker-a').trim(), b = css.getPropertyValue('--checker-b').trim();
@@ -554,6 +616,7 @@ function render() {
   // Auswahl
   drawSelectionOutline();
   drawScaleHandles();
+  drawLoupe();
 
   // Formvorschau der Auswahl während des Ziehens
   if (drag && drag.selRect) {
@@ -3322,7 +3385,7 @@ const TOOL_NAMES = {
 function setTool(t) {
   if (t !== 'move' && float) commitFloat();
   settings.tool = t;
-  $$('.tool').forEach((b) => b.classList.toggle('active', b.dataset.tool === t));
+  $$('.tool[data-tool]').forEach((b) => b.classList.toggle('active', b.dataset.tool === t));
   const opts = TOOL_OPTIONS[t] || [];
   $('#opt-size').hidden = !opts.includes('size');
   $('#opt-fill').hidden = !opts.includes('fill');
@@ -3867,8 +3930,8 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat } = settings;
-    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat } = settings;
+    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat }));
   } catch (e) { /* ignorieren */ }
 }
 function loadSettings() {
@@ -3895,9 +3958,10 @@ function toggleSetting(key, inputId) {
   syncMenuChecks();
 }
 function syncMenuChecks() {
-  const map = { 'toggle-grid': 'grid', 'toggle-center': 'center', 'toggle-tile': 'tile', 'toggle-onion': 'onion' };
+  const map = { 'toggle-grid': 'grid', 'toggle-center': 'center', 'toggle-tile': 'tile', 'toggle-onion': 'onion', 'toggle-loupe': 'loupe' };
   for (const [cmd, key] of Object.entries(map)) $$(`[data-cmd="${cmd}"]`).forEach((b) => b.classList.toggle('checked', !!settings[key]));
   $$('[data-cmd="toggle-tilegrid"]').forEach((b) => b.classList.toggle('checked', settings.tileGrid > 1));
+  $('#tool-loupe').classList.toggle('active', !!settings.loupe); // Lupen-Knopf in der Werkzeugleiste
   $$('[data-cmd="toggle-autoupdate"]').forEach((b) => b.classList.toggle('checked', !!settings.autoUpdate));
   $$('[data-cmd="lang-de"]').forEach((b) => b.classList.toggle('checked', settings.lang !== 'en'));
   $$('[data-cmd="lang-en"]').forEach((b) => b.classList.toggle('checked', settings.lang === 'en'));
@@ -3952,6 +4016,7 @@ const commands = {
   'lang-en': () => setLanguage('en'),
   'toggle-tile': () => { toggleSetting('tile', '#opt-tile'); toast(settings.tile ? 'Kachel-Modus an – Zeichnen wiederholt sich nahtlos' : 'Kachel-Modus aus'); },
   'toggle-onion': () => toggleSetting('onion', '#opt-onion'),
+  'toggle-loupe': () => { toggleSetting('loupe'); toast(settings.loupe ? t('Lupe an – zeigt die Stelle unter dem Mauszeiger vergrößert (Z)') : t('Lupe aus')); },
   'toggle-tilegrid': dialogTileGrid,
   'zoom-in': () => zoomStep(1),
   'zoom-out': () => zoomStep(-1),
@@ -4029,6 +4094,7 @@ const GUIDE_TOOLS = {
   spray: ['Sprühdose', 'Spray', 'Sprüht zufällige Pixel, Dichte oben einstellbar.', 'Sprays random pixels, density adjustable at the top.'],
   replace: ['Farbe ersetzen', 'Replace color', 'Malt wie ein Pinsel, färbt aber nur die Farbe um, auf die du zuerst klickst – alles andere bleibt. Z. B. ein rotes Dach braun machen, ohne die Linien zu übermalen.', 'Paints like a brush but only recolors the color you click first – everything else stays. E.g. make a red roof brown without painting over the outlines.'],
   shade: ['Aufhellen / Abdunkeln', 'Lighten / darken', 'Macht vorhandene Pixel heller, mit Umschalt dunkler.', 'Makes existing pixels lighter, with Shift darker.'],
+  loupe: ['Lupe', 'Loupe', 'Schalter, kein Werkzeug: Unten links erscheint ein Fenster, das die Stelle unter dem Mauszeiger stark vergrößert zeigt – auch beim Auswählen und Verschieben. Nochmal klicken blendet es aus.', 'A switch, not a tool: a window bottom left shows the spot under the mouse pointer magnified – also while selecting and moving. Click again to hide it.'],
   hand: ['Hand', 'Hand', 'Verschiebt die Ansicht. Geht auch mit gedrückter Leertaste.', 'Pans the view. Also works by holding Space.'],
 };
 const GUIDE = [
@@ -4050,7 +4116,8 @@ const GUIDE = [
       <h4>Zeichenfläche</h4>
       <ul><li>Mausrad zoomt, Umschalt + Mausrad scrollt waagerecht, Leertaste halten verschiebt</li>
         <li>„Einpassen“ oben rechts (Taste 0) zeigt das ganze Bild</li>
-        <li>Raster, Mittellinien, Zwiebelhaut und Kachel-Modus schaltest du in der Leiste oben</li></ul>
+        <li>Raster, Mittellinien, Zwiebelhaut und Kachel-Modus schaltest du in der Leiste oben</li>
+        <li><b>Lupe</b> (Lupen-Knopf über der Hand oder Taste <b>Z</b>): kleines Fenster unten links zeigt die Stelle unter dem Mauszeiger stark vergrößert – ideal, um in großen Bildern weit herausgezoomt genau auszuwählen und zu verschieben</li></ul>
       <h4>Sicherheit</h4>
       <ul><li>Pixel Bro sichert automatisch – nach einem Absturz ist die letzte Sitzung wieder da</li>
         <li>Rückgängig / Wiederholen mit Strg+Z / Strg+Y (bis zu 120 Schritte)</li>
@@ -4072,7 +4139,8 @@ const GUIDE = [
       <h4>Canvas</h4>
       <ul><li>Mouse wheel zooms, Shift + wheel scrolls horizontally, hold Space to pan</li>
         <li>“Fit” at the top right (key 0) shows the whole image</li>
-        <li>Grid, center lines, onion skin and tile mode are toggled in the bar at the top</li></ul>
+        <li>Grid, center lines, onion skin and tile mode are toggled in the bar at the top</li>
+        <li><b>Loupe</b> (magnifier button above the hand or key <b>Z</b>): a small window bottom left shows the spot under the mouse pointer magnified – ideal for precise selecting and moving in large images while zoomed out</li></ul>
       <h4>Safety</h4>
       <ul><li>Pixel Bro saves automatically – after a crash your last session is back</li>
         <li>Undo / redo with Ctrl+Z / Ctrl+Y (up to 120 steps)</li>
@@ -4206,7 +4274,7 @@ const GUIDE = [
 async function showGuide(startId) {
   const en = settings.lang === 'en';
   const toolGrid = () => `<div class="gd-tools">${Object.entries(GUIDE_TOOLS).map(([id, [nde, nen, dde, den]]) => {
-    const btn = document.querySelector(`.tool[data-tool="${id}"]`);
+    const btn = document.querySelector(`.tool[data-tool="${id}"]`) || document.getElementById('tool-' + id);
     const svg = btn ? btn.querySelector('svg').outerHTML : '';
     const key = btn ? ((btn.title.match(/\(([^)]+)\)/) || [])[1] || '') : '';
     return `<div class="gd-tool"><span class="gd-ticon">${svg}</span><div><b>${en ? nen : nde}</b>${key ? `<kbd>${key}</kbd>` : ''}<p>${en ? den : dde}</p></div></div>`;
@@ -4253,6 +4321,7 @@ function showShortcuts() {
     ['Pfeiltasten', 'Auswahl um 1 px verschieben'],
     ['Enter / Esc', 'Verschieben bestätigen / Auswahl aufheben'],
     ['T', 'Kachel-Modus'],
+    ['Z', 'Lupe ein / aus'],
     ['#', 'Pixelraster'],
     ['Umschalt+M', 'Mittellinien'],
     ['Umschalt+G', 'GB-Studio-Paletten prüfen'],
@@ -4282,7 +4351,7 @@ $$('.menu').forEach((m) => {
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) closeMenus(); });
 $$('[data-cmd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); run(b.dataset.cmd); }));
-$$('.tool').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$$('.tool[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 
 /* ---------- Tastatur ---------- */
 const TOOL_KEYS = { q: 'replace', b: 'pen', p: 'pen', e: 'eraser', g: 'bucket', i: 'picker', l: 'line', r: 'rect', o: 'ellipse', m: 'select', w: 'wand', v: 'move', d: 'dither', u: 'shade', h: 'hand', j: 'gradient', s: 'spray', k: 'text' };
@@ -4321,6 +4390,7 @@ document.addEventListener('keydown', (e) => {
     case '0': zoomFit(); break;
     case '#': run('toggle-grid'); break;
     case 't': case 'T': run('toggle-tile'); break;
+    case 'z': case 'Z': run('toggle-loupe'); break;
     case ',': run('frame-prev'); break;
     case '.': run('frame-next'); break;
     case 'n': run('frame-add'); break;
