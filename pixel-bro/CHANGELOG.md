@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0 – Animationen benennen
+- Frames zu Animationen zusammenfassen und benennen (wie Tags in Aseprite): Etikett-Knopf in der Zeitleiste oder Rechtsklick auf einen Frame → „Animation benennen …“, z. B. Idle 1–4, Laufen 5–8
+- Farbige Balken mit dem Namen über den Frames; Klick spielt in der Vorschau nur diese Animation in Schleife, Doppelklick bearbeitet (Name, Frames, Farbe, Löschen)
+- Neue oder duplizierte Frames am Ende einer Animation gehören automatisch dazu; Animationen werden im Projekt gespeichert
+- Spritesheet- und GIF-Export für eine einzelne Animation
+- Bild importieren: als neues Sprite gleich in Wunschgröße (Breite/Höhe, Seitenverhältnis optional) – z. B. ein 510 × 510-Logo als 50 × 50-Plakat; Frame-Größe nur noch bei Spritesheet
+- Große Auswahl stark verkleinern friert nicht mehr ein
+- Tabs per Ziehen verschieben
+
 ## 1.7.6
 - Kreuz zum Schließen eines Tabs sitzt mittig in seiner Fläche
 - Scrollleiste in Dialogen (z. B. Tastenkürzel) bleibt innerhalb der abgerundeten Ecken
