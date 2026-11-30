@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.7.6';
+const APP_VERSION = '1.8.0';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -114,7 +114,7 @@ const history = { undo: [], redo: [], max: 120 };
 
 /* ---------- Dokument ---------- */
 function createDoc(w, h) {
-  return { w, h, fps: 8, layers: [makeLayer(t('Ebene') + ' 1', w, h, 1)] };
+  return { w, h, fps: 8, layers: [makeLayer(t('Ebene') + ' 1', w, h, 1)], tags: [], tag: -1 };
 }
 function makeLayer(name, w, h, frames) {
   return { name, visible: true, opacity: 1, frames: Array.from({ length: frames }, () => new Uint32Array(w * h)) };
@@ -126,11 +126,14 @@ function snapshot() {
   return {
     w: doc.w, h: doc.h, fps: doc.fps,
     layers: doc.layers.map((l) => ({ ...l, frames: l.frames.map((f) => f.slice()) })),
+    tags: (doc.tags || []).map((g) => ({ ...g })), tag: doc.tag ?? -1,
     cur: { ...cur },
   };
 }
 function restore(s) {
-  doc = { w: s.w, h: s.h, fps: s.fps, layers: s.layers.map((l) => ({ ...l, frames: l.frames.map((f) => f.slice()) })) };
+  doc = { w: s.w, h: s.h, fps: s.fps, layers: s.layers.map((l) => ({ ...l, frames: l.frames.map((f) => f.slice()) })),
+    tags: (s.tags || []).map((g) => ({ ...g })), tag: s.tag ?? -1 };
+  if (doc.tag >= doc.tags.length) doc.tag = -1;
   cur = { ...s.cur };
   cur.layer = clamp(cur.layer, 0, doc.layers.length - 1);
   cur.frame = clamp(cur.frame, 0, frameCount() - 1);
@@ -1841,17 +1844,20 @@ function frameCmd(cmd) {
     case 'frame-add':
       pushUndo();
       for (const L of doc.layers) L.frames.splice(cur.frame + 1, 0, new Uint32Array(doc.w * doc.h));
+      tagsInsert(cur.frame + 1);
       cur.frame++;
       break;
     case 'frame-dup':
       pushUndo();
       for (const L of doc.layers) L.frames.splice(cur.frame + 1, 0, L.frames[cur.frame].slice());
+      tagsInsert(cur.frame + 1);
       cur.frame++;
       break;
     case 'frame-del':
       if (frameCount() === 1) return toast('Der letzte Frame kann nicht gelöscht werden');
       pushUndo();
       for (const L of doc.layers) L.frames.splice(cur.frame, 1);
+      tagsDelete(cur.frame);
       cur.frame = clamp(cur.frame, 0, frameCount() - 1);
       break;
     case 'frame-prev': cur.frame = (cur.frame - 1 + frameCount()) % frameCount(); break;
@@ -1864,8 +1870,115 @@ function moveFrame(from, to) {
   commitFloat(false);
   pushUndo();
   for (const L of doc.layers) { const [f] = L.frames.splice(from, 1); L.frames.splice(to, 0, f); }
+  tagsDelete(from); tagsInsert(to);
   cur.frame = to;
   afterStructureChange();
+}
+
+/* ---------- Animationen (Tags, seit 1.8.0) ----------
+   Benannte Frame-Bereiche wie in Aseprite, z. B. „Idle“ 1–5, „Laufen“ 6–9. Farbige Balken über der Zeitleiste;
+   Klick spielt nur diese Animation in der Vorschau ab, Doppelklick bearbeitet. doc.tags = [{ name, from, to, color }]
+   (Frame-Nummern ab 0, „bis“ eingeschlossen), doc.tag = gerade abgespielte Animation (-1 = alle Frames). */
+const TAG_COLORS = ['#7c5cff', '#ff6b9a', '#3ccf91', '#ffb340', '#4fb3ff', '#e05cff', '#ff7a45', '#9aa3b5'];
+const docTags = () => doc.tags || (doc.tags = []);
+/** Neuer Frame an Position p: Animationen dahinter rutschen weiter, eine Animation, in der (oder direkt am Ende von der)
+ *  eingefügt wird, wird länger – z. B. letzten Lauf-Frame duplizieren */
+function tagsInsert(p) {
+  for (const g of docTags()) {
+    if (g.from >= p) { g.from++; g.to++; } else if (p <= g.to + 1) g.to++;
+  }
+  // Ende einer Animation darf nicht in die nächste hineinwachsen
+  const list = [...docTags()].sort((a, b) => a.from - b.from);
+  for (let i = 1; i < list.length; i++) if (list[i - 1].to >= list[i].from) list[i - 1].to = list[i].from - 1;
+}
+function tagsDelete(p) {
+  const list = docTags();
+  for (const g of list) {
+    if (p < g.from) { g.from--; g.to--; } else if (p <= g.to) g.to--;
+  }
+  const keep = list.filter((g) => g.to >= g.from);
+  if (keep.length !== list.length) { const act = list[doc.tag]; doc.tags = keep; doc.tag = act ? keep.indexOf(act) : -1; }
+}
+/** Bereich der gerade abgespielten Animation (oder alle Frames) */
+function playRange() {
+  const g = doc.tag >= 0 && docTags()[doc.tag];
+  const n = frameCount();
+  if (!g) return [0, n - 1];
+  return [clamp(g.from, 0, n - 1), clamp(g.to, 0, n - 1)];
+}
+function setPlayTag(i) {
+  doc.tag = doc.tag === i ? -1 : i;
+  const g = docTags()[doc.tag];
+  if (g) { commitFloat(false); cur.frame = clamp(g.from, 0, frameCount() - 1); previewFrame = cur.frame; }
+  afterStructureChange();
+  updatePreviewTag();
+}
+function updatePreviewTag() {
+  const b = $('#preview-tag');
+  if (!b) return;
+  const g = doc.tag >= 0 && docTags()[doc.tag];
+  b.hidden = !g;
+  if (g) { b.textContent = g.name; b.style.setProperty('--tag', g.color); }
+}
+async function tagDialog(i) {
+  const tags = docTags();
+  const old = i >= 0 ? tags[i] : null;
+  const n = frameCount();
+  const inTag = tags.findIndex((g) => cur.frame >= g.from && cur.frame <= g.to);
+  const from0 = old ? old.from : cur.frame, to0 = old ? old.to : cur.frame;
+  let color = old ? old.color : TAG_COLORS[tags.length % TAG_COLORS.length];
+  const body = el(`<div class="field"><label>Name</label><input type="text" id="tg-name" maxlength="40" placeholder="${t('z. B. Laufen, Springen, Schlag')}" value="${old ? old.name.replace(/"/g, '&quot;') : ''}"></div>
+    <div class="field-row"><div class="field"><label>Von Frame</label><input type="number" id="tg-from" min="1" max="${n}" value="${from0 + 1}"></div>
+    <div class="field"><label>Bis Frame</label><input type="number" id="tg-to" min="1" max="${n}" value="${to0 + 1}"></div></div>
+    <div class="field"><label>Farbe</label><div class="tag-colors">${TAG_COLORS.map((c) => `<button type="button" class="tag-color${c === color ? ' active' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div></div>
+    <p class="hint">${t('Klick auf den Balken über der Zeitleiste spielt nur diese Animation ab, Doppelklick bearbeitet sie.')}</p>`);
+  body.querySelectorAll('.tag-color').forEach((b) => b.onclick = () => {
+    color = b.dataset.c; body.querySelectorAll('.tag-color').forEach((x) => x.classList.toggle('active', x === b));
+  });
+  const nameIn = body.querySelector('#tg-name');
+  nameIn.addEventListener('keydown', (e) => e.stopPropagation());
+  setTimeout(() => nameIn.focus(), 50);
+  const actions = [{ label: 'Abbrechen', value: false }, { label: old ? 'Speichern' : 'Anlegen', value: true, primary: true }];
+  if (old) actions.unshift({ label: 'Löschen', value: 'del', danger: true });
+  if (!old && inTag >= 0) body.prepend(el(`<p class="hint">${t('Frame {f} gehört schon zu „{name}“.', { f: cur.frame + 1, name: tags[inTag].name })}</p>`));
+  const r = await modal({ title: old ? 'Animation bearbeiten' : 'Neue Animation', body, actions });
+  if (!r) return;
+  if (r === 'del') {
+    pushUndo();
+    tags.splice(i, 1);
+    doc.tag = doc.tag === i ? -1 : doc.tag > i ? doc.tag - 1 : doc.tag;
+    afterStructureChange(); updatePreviewTag();
+    return toast(t('Animation „{name}“ gelöscht – die Frames bleiben', { name: old.name }));
+  }
+  const name = nameIn.value.trim() || t('Animation {n}', { n: tags.length + (old ? 0 : 1) });
+  let a = clamp((parseInt(body.querySelector('#tg-from').value) || 1) - 1, 0, n - 1);
+  let b = clamp((parseInt(body.querySelector('#tg-to').value) || 1) - 1, 0, n - 1);
+  if (b < a) [a, b] = [b, a];
+  const clash = tags.find((g) => g !== old && a <= g.to && b >= g.from);
+  if (clash) return toast(t('Überschneidet sich mit „{name}“ (Frames {a}–{b})', { name: clash.name, a: clash.from + 1, b: clash.to + 1 }));
+  pushUndo();
+  if (old) Object.assign(old, { name, from: a, to: b, color });
+  else { tags.push({ name, from: a, to: b, color }); doc.tag = tags.length - 1; }
+  tags.sort((x, y) => x.from - y.from);
+  if (!old) doc.tag = tags.findIndex((g) => g.name === name && g.from === a);
+  afterStructureChange(); updatePreviewTag();
+}
+function tagMenu(x, y, i) {
+  closeMenus();
+  const m = document.createElement('div');
+  m.className = 'menu-list';
+  m.style.cssText = `display:block;position:fixed;left:${x}px;top:${y - 110}px;min-width:200px`;
+  m.id = 'ctx-menu';
+  [[doc.tag === i ? 'Alle Frames abspielen' : 'Nur diese Animation abspielen', () => setPlayTag(i)], ['Bearbeiten …', () => tagDialog(i)],
+   ['Löschen', async () => { pushUndo(); const g = docTags().splice(i, 1)[0]; doc.tag = doc.tag === i ? -1 : doc.tag > i ? doc.tag - 1 : doc.tag; afterStructureChange(); updatePreviewTag(); toast(t('Animation „{name}“ gelöscht – die Frames bleiben', { name: g.name })); }]]
+    .forEach(([label, fn]) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<span>${t(label)}</span>`;
+      b.onclick = () => { m.remove(); fn(); };
+      m.appendChild(b);
+    });
+  document.body.appendChild(m);
+  setTimeout(() => document.addEventListener('pointerdown', function h(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('pointerdown', h); } }), 0);
 }
 
 /* ---------- UI-Aktualisierung ---------- */
@@ -1877,6 +1990,7 @@ function afterPaint() {
 }
 function afterStructureChange() {
   scheduleGbCheck();
+  updatePreviewTag();
   selPathCache.key = null;
   requestRender();
   updateStatus();
@@ -1966,12 +2080,38 @@ function renderLayers() {
 
 let dragFrame = null;
 function renderFrames() {
-  const box = $('#frames');
-  const scroll = box.scrollLeft;
-  box.innerHTML = '';
+  const outer = $('#frames');
+  const scroll = outer.scrollLeft;
+  outer.innerHTML = '';
+  const tags = docTags();
+  outer.classList.toggle('has-tags', tags.length > 0);
+  if (tags.length) {
+    const row = document.createElement('div');
+    row.className = 'tag-row';
+    tags.forEach((g, i) => {
+      const bar = document.createElement('button');
+      bar.className = 'tag-bar' + (doc.tag === i ? ' active' : '');
+      bar.style.left = (g.from * 80) + 'px';
+      bar.style.width = ((g.to - g.from + 1) * 80 - 8) + 'px';
+      bar.style.setProperty('--tag', g.color);
+      bar.dataset.i18nSkip = '';
+      bar.innerHTML = `<span>${g.name.replace(/</g, '&lt;')}</span>`;
+      bar.title = t('{name} · Frames {a}–{b} – Klick: nur diese Animation abspielen · Doppelklick: bearbeiten', { name: g.name, a: g.from + 1, b: g.to + 1 });
+      let clickT = null;
+      bar.onclick = () => { clearTimeout(clickT); clickT = setTimeout(() => setPlayTag(i), 220); };
+      bar.ondblclick = () => { clearTimeout(clickT); tagDialog(i); };
+      bar.oncontextmenu = (e) => { e.preventDefault(); tagMenu(e.clientX, e.clientY, i); };
+      row.appendChild(bar);
+    });
+    outer.appendChild(row);
+  }
+  const box = document.createElement('div');
+  box.className = 'frame-row';
+  outer.appendChild(box);
+  const [pa, pb] = playRange();
   for (let f = 0; f < frameCount(); f++) {
     const el = document.createElement('div');
-    el.className = 'frame' + (f === cur.frame ? ' active' : '');
+    el.className = 'frame' + (f === cur.frame ? ' active' : '') + (doc.tag >= 0 && (f < pa || f > pb) ? ' off-tag' : '');
     el.draggable = true;
     const c = document.createElement('canvas');
     thumbInto(c, (cc) => drawComposite(cc, f), 68);
@@ -1993,18 +2133,18 @@ function renderFrames() {
   add.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
   add.onclick = () => frameCmd('frame-add');
   box.appendChild(add);
-  box.scrollLeft = scroll;
+  outer.scrollLeft = scroll;
 }
 function frameMenu(x, y) {
   closeMenus();
   const m = document.createElement('div');
   m.className = 'menu-list';
-  m.style.cssText = `display:block;position:fixed;left:${x}px;top:${y - 140}px;min-width:200px`;
+  m.style.cssText = `display:block;position:fixed;left:${x}px;top:${y - 175}px;min-width:200px`;
   m.id = 'ctx-menu';
-  [['Frame duplizieren', 'frame-dup'], ['Neuer Frame danach', 'frame-add'], ['Frame löschen', 'frame-del']].forEach(([t, c]) => {
+  [['Frame duplizieren', 'frame-dup'], ['Neuer Frame danach', 'frame-add'], ['Animation benennen …', 'tag-new'], ['Frame löschen', 'frame-del']].forEach(([t, c]) => {
     const b = document.createElement('button');
     b.innerHTML = `<span>${t}</span>`;
-    b.onclick = () => { m.remove(); frameCmd(c); };
+    b.onclick = () => { m.remove(); if (c === 'tag-new') tagDialog(-1); else frameCmd(c); };
     m.appendChild(b);
   });
   document.body.appendChild(m);
@@ -2034,10 +2174,13 @@ let previewFrame = 0, previewLast = 0;
 function previewLoop(t) {
   requestAnimationFrame(previewLoop);
   const interval = 1000 / doc.fps;
-  if (settings.playing && frameCount() > 1) {
+  const [pa, pb] = playRange();
+  if (settings.playing && pb > pa) {
     if (t - previewLast < interval) return;
     previewLast = t;
-    previewFrame = (previewFrame + 1) % frameCount();
+    previewFrame = previewFrame < pa || previewFrame >= pb ? pa : previewFrame + 1;
+  } else if (settings.playing && pb === pa) {
+    previewFrame = pa;
   } else {
     previewFrame = cur.frame;
     if (t - previewLast < 100) return;
@@ -3234,7 +3377,7 @@ function modal({ title, body, actions, wide = false }) {
     const close = (v) => { $('#modal-backdrop').hidden = true; document.removeEventListener('keydown', onKey, true); resolve(v); };
     (actions || [{ label: 'OK', value: true, primary: true }]).forEach((act) => {
       const btn = document.createElement('button');
-      btn.className = 'btn' + (act.primary ? ' primary' : '');
+      btn.className = 'btn' + (act.primary ? ' primary' : '') + (act.danger ? ' danger' : '');
       btn.textContent = act.label;
       if (act.id) btn.id = act.id;
       if (act.hidden) btn.style.display = 'none';
@@ -3368,10 +3511,25 @@ async function dialogExportPNG() {
   else drawComposite(sc, cur.frame);
   await saveCanvas(scaleCanvas(src, s), baseName() + '.png');
 }
+/** Auswahl „Alle Frames“ / einzelne Animation für Spritesheet- und GIF-Export (nur wenn Animationen angelegt sind) */
+function exportRangeField() {
+  const tags = docTags();
+  if (!tags.length) return '';
+  return `<div class="field"><label>Frames</label><select id="xr" data-i18n-skip>
+    <option value="-1">${t('Alle Frames ({n})', { n: frameCount() })}</option>
+    ${tags.map((g, i) => `<option value="${i}" ${doc.tag === i ? 'selected' : ''}>${g.name.replace(/</g, '&lt;')} (${t('Frames {a}–{b}', { a: g.from + 1, b: g.to + 1 })})</option>`).join('')}
+  </select></div>`;
+}
+function exportRange(body) {
+  const sel = body.querySelector('#xr');
+  const g = sel && docTags()[+sel.value];
+  if (!g) return { range: [0, frameCount() - 1], suffix: '' };
+  return { range: [clamp(g.from, 0, frameCount() - 1), clamp(g.to, 0, frameCount() - 1)], suffix: '_' + g.name.replace(/[^\wäöüÄÖÜß-]+/g, '_').toLowerCase() };
+}
 async function dialogExportSheet() {
   commitFloat();
-  const n = frameCount();
-  const body = el(`${exportToggle('sheet')}<div class="field"><label>Skalierung</label><select id="sc">${scaleOptions(1)}</select></div>
+  let n = frameCount();
+  const body = el(`${exportToggle('sheet')}${exportRangeField()}<div class="field"><label>Skalierung</label><select id="sc">${scaleOptions(1)}</select></div>
     <div class="field"><label>Anordnung</label><select id="lay"><option value="h">Horizontal (1 Zeile)</option><option value="v">Vertikal (1 Spalte)</option><option value="g">Raster</option></select></div>
     <div class="field" id="cols-field" hidden><label>Spalten (bei Raster)</label><input type="number" id="cols" min="1" max="${n}" value="${n}"></div>
     <p class="hint">${t('{n} Frame(s) · {w} × {h} px pro Frame', { n, w: doc.w, h: doc.h })}</p>`);
@@ -3383,17 +3541,19 @@ async function dialogExportSheet() {
   if (!ok) return;
   const s = parseInt(body.querySelector('#sc').value);
   const lay = body.querySelector('#lay').value;
+  const { range, suffix } = exportRange(body);
+  n = range[1] - range[0] + 1;
   const cols = lay === 'h' ? n : lay === 'v' ? 1 : clamp(parseInt(body.querySelector('#cols').value) || 1, 1, n);
   const rows = Math.ceil(n / cols);
   const sheet = document.createElement('canvas');
   sheet.width = doc.w * cols; sheet.height = doc.h * rows;
   const shc = sheet.getContext('2d');
-  for (let f = 0; f < n; f++) shc.drawImage(compositeCanvas(f), (f % cols) * doc.w, Math.floor(f / cols) * doc.h);
-  await saveCanvas(scaleCanvas(sheet, s), baseName() + '_sheet.png');
+  for (let f = 0; f < n; f++) shc.drawImage(compositeCanvas(range[0] + f), (f % cols) * doc.w, Math.floor(f / cols) * doc.h);
+  await saveCanvas(scaleCanvas(sheet, s), baseName() + suffix + '_sheet.png');
 }
 async function dialogExportGIF() {
   commitFloat();
-  const body = el(`${exportToggle('gif')}<div class="field"><label>Skalierung</label><select id="sc">${scaleOptions(4)}</select></div>
+  const body = el(`${exportToggle('gif')}${exportRangeField()}<div class="field"><label>Skalierung</label><select id="sc">${scaleOptions(4)}</select></div>
     <div class="field-row">
       <div class="field"><label>FPS</label><input type="number" id="gfps" min="1" max="50" value="${doc.fps}"></div>
       <div class="field"><label>Wiederholen</label><select id="loop"><option value="1">Endlos</option><option value="0">Einmal</option></select></div>
@@ -3405,17 +3565,18 @@ async function dialogExportGIF() {
   const s = parseInt(body.querySelector('#sc').value);
   const fps = clamp(parseInt(body.querySelector('#gfps').value) || doc.fps, 1, 50);
   const loop = body.querySelector('#loop').value === '1';
-  const bytes = buildGIF(s, fps, loop);
-  await saveBytes(bytes, baseName() + '.gif', [{ name: t('GIF-Animation'), extensions: ['gif'] }], 'image/gif');
+  const { range, suffix } = exportRange(body);
+  const bytes = buildGIF(s, fps, loop, range);
+  await saveBytes(bytes, baseName() + suffix + '.gif', [{ name: t('GIF-Animation'), extensions: ['gif'] }], 'image/gif');
 }
 
-function buildGIF(scale, fps, loop) {
+function buildGIF(scale, fps, loop, range = [0, frameCount() - 1]) {
   const W = doc.w * scale, H = doc.h * scale;
   const frames = [];
   const colors = new Map();
   const list = [[0, 0, 0]]; // Index 0 = transparent
   const raw = [];
-  for (let f = 0; f < frameCount(); f++) {
+  for (let f = range[0]; f <= range[1]; f++) {
     const c = compositeCanvas(f);
     raw.push(new Uint32Array(c.getContext('2d').getImageData(0, 0, doc.w, doc.h).data.buffer));
   }
@@ -3491,12 +3652,14 @@ function serialize(d = doc) {
     app: 'PixelBro', version: 1, w: d.w, h: d.h, fps: d.fps,
     palette: settings.palette.map((c) => toHex(c, true)),
     layers: d.layers.map((l) => ({ name: l.name, visible: l.visible, opacity: l.opacity, frames: l.frames.map((f) => b64(new Uint8Array(f.buffer))) })),
+    tags: (d.tags || []).map(({ name, from, to, color }) => ({ name, from, to, color })),
   });
 }
 function deserialize(text) {
   const o = JSON.parse(text);
   if (o.app !== 'PixelBro' || !o.layers) throw new Error('Keine Pixel-Bro-Datei');
-  const d = { w: o.w, h: o.h, fps: o.fps || 8, layers: [] };
+  const d = { w: o.w, h: o.h, fps: o.fps || 8, layers: [], tag: -1,
+    tags: Array.isArray(o.tags) ? o.tags.filter((g) => g && Number.isInteger(g.from) && Number.isInteger(g.to)).map((g) => ({ name: String(g.name || 'Animation'), from: g.from, to: g.to, color: /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : TAG_COLORS[0] })) : [] };
   for (const l of o.layers) {
     d.layers.push({
       name: l.name, visible: l.visible !== false, opacity: l.opacity ?? 1,
@@ -3833,6 +3996,7 @@ const commands = {
   'frame-add': () => frameCmd('frame-add'),
   'frame-dup': () => frameCmd('frame-dup'),
   'frame-del': () => frameCmd('frame-del'),
+  'tag-new': () => { const i = docTags().findIndex((g) => cur.frame >= g.from && cur.frame <= g.to); tagDialog(i); },
   'frame-prev': () => frameCmd('frame-prev'),
   'frame-next': () => frameCmd('frame-next'),
 };
@@ -3932,14 +4096,26 @@ const GUIDE = [
       <h4>Frames</h4>
       <ul><li>Unten in der Zeitleiste: + neuer Frame (N), duplizieren (Umschalt+N), löschen, per Drag &amp; Drop sortieren</li>
         <li><b>Vorschau</b> rechts oben spielt die Animation ab, FPS einstellbar. Mausrad zoomt bis 32×, Ziehen verschiebt, Doppelklick zeigt wieder alles</li>
-        <li><b>Zwiebelhaut</b> zeigt den vorherigen und nächsten Frame durchscheinend</li></ul>`,
+        <li><b>Zwiebelhaut</b> zeigt den vorherigen und nächsten Frame durchscheinend</li></ul>
+      <h4>Animationen benennen</h4>
+      <ul><li>Mit dem <b>Etikett-Knopf</b> in der Zeitleiste (oder Rechtsklick auf einen Frame → „Animation benennen …“) Frames zusammenfassen, z. B. <b>Idle</b> 1–4, <b>Laufen</b> 5–8, <b>Springen</b>, <b>Schlag</b></li>
+        <li>Über den Frames erscheint ein farbiger Balken mit dem Namen. <b>Klick</b> darauf spielt in der Vorschau nur diese Animation in Schleife, nochmal Klick (oder Klick auf den Namen in der Vorschau) zeigt wieder alle Frames</li>
+        <li><b>Doppelklick</b> auf den Balken: umbenennen, Frames ändern, Farbe wählen oder löschen (die Frames bleiben)</li>
+        <li>Neue oder duplizierte Frames am Ende einer Animation gehören automatisch dazu</li>
+        <li>Beim Export als <b>Spritesheet</b> oder <b>GIF</b> lässt sich eine einzelne Animation wählen – praktisch, um sie in GB Studio als eigene Animation anzulegen</li></ul>`,
     enBody: `<h4>Layers</h4>
       <ul><li>Add, duplicate, reorder, merge, hide, rename (double-click) and opacity</li>
         <li>Layer 1 is at the bottom – e.g. background below, character above</li></ul>
       <h4>Frames</h4>
       <ul><li>In the timeline: + new frame (N), duplicate (Shift+N), delete, reorder by drag &amp; drop</li>
         <li>The <b>preview</b> at the top right plays the animation, FPS adjustable. Mouse wheel zooms up to 32×, drag pans, double-click shows everything</li>
-        <li><b>Onion skin</b> shows the previous and next frame see-through</li></ul>` },
+        <li><b>Onion skin</b> shows the previous and next frame see-through</li></ul>
+      <h4>Naming animations</h4>
+      <ul><li>Use the <b>tag button</b> in the timeline (or right-click a frame → “Name animation …”) to group frames, e.g. <b>Idle</b> 1–4, <b>Walk</b> 5–8, <b>Jump</b>, <b>Punch</b></li>
+        <li>A coloured bar with the name appears above the frames. <b>Click</b> it to loop only this animation in the preview, click again (or click the name in the preview) to show all frames</li>
+        <li><b>Double-click</b> the bar to rename, change frames, pick a colour or delete it (the frames stay)</li>
+        <li>New or duplicated frames at the end of an animation are added to it automatically</li>
+        <li>When exporting a <b>spritesheet</b> or <b>GIF</b> you can pick a single animation – handy for setting it up as its own animation in GB Studio</li></ul>` },
   { id: 'image', de: 'Bild & Ansicht', en: 'Image & view',
     deBody: `<h4>Bild-Menü</h4>
       <ul><li>Größe ändern (Strg+R) – Leinwand vergrößern oder Bild skalieren</li>
@@ -4201,6 +4377,7 @@ $('#opt-onion').addEventListener('change', (e) => { settings.onion = e.target.ch
 $('#opt-tile').addEventListener('change', (e) => { settings.tile = e.target.checked; syncMenuChecks(); requestRender(); });
 
 $('#fps').addEventListener('input', (e) => { doc.fps = +e.target.value; $('#fps-val').textContent = doc.fps; markDirty(); });
+$('#preview-tag').addEventListener('click', () => { if (doc.tag >= 0) setPlayTag(doc.tag); });
 $('#preview-play').addEventListener('click', () => {
   settings.playing = !settings.playing;
   $('#preview-play').innerHTML = settings.playing

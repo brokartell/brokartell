@@ -235,6 +235,7 @@
           <header class="panel-head">
             <h3>Vorschau</h3>
             <div class="panel-actions">
+              <button class="pv-tag" id="preview-tag" title="Spielt nur diese Animation – Klick: wieder alle Frames" data-i18n-skip hidden></button>
               <button class="pv-zoom" id="preview-zoom" title="Zoom zurücksetzen – ganzes Bild zeigen (Doppelklick)" hidden></button>
               <button class="icon-btn small" id="preview-play" title="Abspielen / Pause"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></button>
             </div>
@@ -303,6 +304,7 @@
         <span class="divider"></span>
         <button class="icon-btn" data-cmd="frame-add" title="Neuer Frame (N)"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
         <button class="icon-btn" data-cmd="frame-dup" title="Frame duplizieren (Umschalt+N)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V4a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1"/></svg></button>
+        <button class="icon-btn" data-cmd="tag-new" title="Animation benennen – Frames als „Laufen“, „Springen“ … markieren"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg></button>
         <button class="icon-btn danger" data-cmd="frame-del" title="Frame löschen"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
       </div>
       <div id="frames" class="frames"></div>
