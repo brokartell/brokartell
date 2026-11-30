@@ -70,6 +70,7 @@
             <button data-cmd="toggle-tilegrid"><span>Kachelraster …</span></button>
             <button data-cmd="toggle-tile"><span>Kachel-Modus (nahtlos)</span><kbd>T</kbd></button>
             <button data-cmd="toggle-onion"><span>Zwiebelhaut</span><kbd>Umschalt+O</kbd></button>
+            <button data-cmd="toggle-loupe"><span>Lupe</span><kbd>Z</kbd></button>
             <button data-cmd="reference"><span>Vorlage aus anderem Tab …</span></button>
             <hr>
             <button data-cmd="zoom-in"><span>Vergrößern</span><kbd>+</kbd></button>
@@ -158,6 +159,7 @@
         <label class="toggle" title="Mittellinien: waagerecht und senkrecht durch die Bildmitte"><input type="checkbox" id="opt-center"><span>Mitte</span></label>
         <label class="toggle"><input type="checkbox" id="opt-onion"><span>Zwiebelhaut</span></label>
         <label class="toggle"><input type="checkbox" id="opt-tile"><span>Kachel-Modus</span></label>
+        <label class="toggle" title="Lupe: zeigt die Stelle unter dem Mauszeiger vergrößert (Z)"><input type="checkbox" id="opt-loupe"><span>Lupe</span></label>
       </div>
     </div>
 
@@ -202,6 +204,7 @@
         </div>
         <section id="stage">
           <canvas id="canvas"></canvas>
+          <div id="loupe" hidden><canvas id="loupe-canvas"></canvas><span id="loupe-pos" class="mono" data-i18n-skip></span></div>
           <div class="sbar sbar-h" id="sbar-h" hidden><div class="sbar-thumb"></div></div>
           <div class="sbar sbar-v" id="sbar-v" hidden><div class="sbar-thumb"></div></div>
           <div id="gb-hud" hidden>
