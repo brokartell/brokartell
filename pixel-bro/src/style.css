@@ -258,6 +258,9 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .gb-foreigns { flex-wrap: wrap; gap: 8px; }
 .gb-foreign { display: inline-flex; align-items: center; gap: 4px; }
 .gb-sprite { margin-top: 2px; }
+.imp-keep { align-self: flex-start; margin: 2px 0 0 -8px; }
+#imp-size, #imp-frame { display: flex; flex-direction: column; gap: 8px; }
+#imp-size[hidden], #imp-frame[hidden] { display: none; }
 
 #zoom-hud {
   position: absolute; right: 26px; bottom: 26px; display: flex; align-items: center; gap: 2px; padding: 4px;

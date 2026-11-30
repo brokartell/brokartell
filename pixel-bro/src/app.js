@@ -1539,7 +1539,20 @@ function smartResizeAxis(data, mask, w, h, nw, horiz) {
   lines.forEach((l, i) => { for (let j = 0; j < len; j++) { const k = horiz ? j * W + i : i * W + j; od[k] = l.d[j]; om[k] = l.m[j]; } });
   return { data: od, mask: om, w: W, h: H };
 }
+/** Scharf skalieren (nächster Pixel) – für große Größenänderungen, bei denen Pixel-Schritte zu lange dauern */
+function nearestResize(b, nw, nh) {
+  const data = new Uint32Array(nw * nh), mask = new Uint8Array(nw * nh);
+  for (let y = 0; y < nh; y++) {
+    const sy = Math.min(b.h - 1, Math.floor(y * b.h / nh));
+    for (let x = 0; x < nw; x++) { const k = sy * b.w + Math.min(b.w - 1, Math.floor(x * b.w / nw)); data[y * nw + x] = b.data[k]; mask[y * nw + x] = b.mask[k]; }
+  }
+  return { data, mask, w: nw, h: nh };
+}
 function smartResize(b, nw, nh) {
+  // Pixel-Schritte sind für kleine Korrekturen gedacht (z. B. Kart 2 px kürzer). Bei großen Auswahlen/Sprüngen
+  // wäre das zu viel Rechnerei (fror bei 512 × 512 → 50 × 50 ein) – dann scharf skalieren
+  const work = Math.abs(nw - b.w) * b.w * b.h + Math.abs(nh - b.h) * b.w * b.h;
+  if (work > 4e6) return nearestResize(b, nw, nh);
   let r = { data: b.data, mask: b.mask, w: b.w, h: b.h };
   if (nw !== r.w) r = smartResizeAxis(r.data, r.mask, r.w, r.h, nw, true);
   if (nh !== r.h) r = smartResizeAxis(r.data, r.mask, r.w, r.h, nh, false);
@@ -3553,31 +3566,46 @@ async function handleImageBlob(blob, name) {
   // Neue Sprites dürfen höchstens 1024 × 1024 px groß sein – größere Bilder gleich im Fenster melden und Verkleinern anbieten
   const MAXD = 1024;
   const big = img.width > MAXD || img.height > MAXD;
-  const f = Math.min(MAXD / img.width, MAXD / img.height);
+  const f = Math.min(1, MAXD / img.width, MAXD / img.height); // nur zu große Bilder verkleinern
   const sw = Math.max(1, Math.round(img.width * f)), sh = Math.max(1, Math.round(img.height * f));
   const body = el(`<p>${name} · ${img.width} × ${img.height} px</p>
     ${big ? `<p class="gb-warn imp-big">${t('Zu groß für ein neues Sprite – höchstens {m} × {m} px.', { m: MAXD })}</p>` : ''}
     <div class="field"><label>Importieren als</label><select id="im">
-      ${big ? `<option value="shrink" selected>${t('Verkleinert als neues Sprite ({w} × {h} px)', { w: sw, h: sh })}</option>` : `<option value="new">Neues Sprite</option>`}
+      <option value="new" selected>Neues Sprite</option>
       <option value="layer">Neue Ebene im aktuellen Frame</option>
       <option value="sheet">Spritesheet → Frames aufteilen</option>
     </select></div>
-    <div class="field-row"><div class="field"><label>Frame-Breite</label><input type="number" id="fw" value="${Math.min(img.width, img.height)}"></div>
-    <div class="field"><label>Frame-Höhe</label><input type="number" id="fh" value="${Math.min(img.width, img.height)}"></div></div>
-    <p class="hint">Frame-Größe gilt nur für „Spritesheet“.</p>`);
+    <div id="imp-size">
+      <div class="field-row"><div class="field"><label>Breite (px)</label><input type="number" id="nw" min="1" max="${MAXD}" value="${sw}"></div>
+      <div class="field"><label>Höhe (px)</label><input type="number" id="nh" min="1" max="${MAXD}" value="${sh}"></div></div>
+      <label class="toggle imp-keep"><input type="checkbox" id="nk" checked><span>Seitenverhältnis beibehalten</span></label>
+      <p class="hint">${t('Scharf verkleinert/vergrößert, ohne Glätten. Original: {w} × {h} px', { w: img.width, h: img.height })}</p>
+    </div>
+    <div id="imp-frame" hidden>
+      <div class="field-row"><div class="field"><label>Frame-Breite</label><input type="number" id="fw" value="${Math.min(img.width, img.height)}"></div>
+      <div class="field"><label>Frame-Höhe</label><input type="number" id="fh" value="${Math.min(img.width, img.height)}"></div></div>
+    </div>`);
+  // Größenfelder nur bei „Neues Sprite“, Frame-Größe nur bei „Spritesheet“
+  const imSel = body.querySelector('#im'), nwIn = body.querySelector('#nw'), nhIn = body.querySelector('#nh'), nkIn = body.querySelector('#nk');
+  const syncImp = () => { body.querySelector('#imp-size').hidden = imSel.value !== 'new'; body.querySelector('#imp-frame').hidden = imSel.value !== 'sheet'; };
+  imSel.addEventListener('change', syncImp);
+  nwIn.addEventListener('input', () => { if (nkIn.checked) nhIn.value = Math.max(1, Math.round((parseInt(nwIn.value) || 0) * img.height / img.width)); });
+  nhIn.addEventListener('input', () => { if (nkIn.checked) nwIn.value = Math.max(1, Math.round((parseInt(nhIn.value) || 0) * img.width / img.height)); });
   const ok = await modal({ title: 'Bild importieren', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Importieren', value: true, primary: true }] });
   if (!ok) return;
-  let mode = body.querySelector('#im').value;
+  const mode = imSel.value;
   const c = document.createElement('canvas');
-  const shrink = mode === 'shrink';
-  c.width = shrink ? sw : img.width; c.height = shrink ? sh : img.height;
+  if (mode === 'new') {
+    const tw = parseInt(nwIn.value), th = parseInt(nhIn.value);
+    if (!(tw >= 1 && th >= 1)) return toast('Bitte Breite und Höhe eingeben');
+    if (tw > MAXD || th > MAXD) return toast('Maximal 1024 × 1024 px');
+    c.width = tw; c.height = th;
+  } else { c.width = img.width; c.height = img.height; }
   const cc = c.getContext('2d', { willReadFrequently: true });
   cc.imageSmoothingEnabled = false; // Pixel bleiben scharf
   cc.drawImage(img, 0, 0, c.width, c.height);
-  if (shrink) mode = 'new';
   commitFloat(false);
   if (mode === 'new') {
-    if (c.width > MAXD || c.height > MAXD) return toast('Maximal 1024 × 1024 px');
     prepareNewTab();
     newDocument(c.width, c.height);
     doc.layers[0].frames[0] = new Uint32Array(cc.getImageData(0, 0, c.width, c.height).data.buffer);
@@ -3897,7 +3925,7 @@ const GUIDE = [
   { id: 'io', de: 'Import & Export', en: 'Import & export',
     deBody: `<h4>Importieren</h4>
       <ul><li>Datei → Bild importieren (Strg+I) oder Bild einfach ins Fenster ziehen</li>
-        <li>Als <b>neues Sprite</b>, als <b>neue Ebene</b> oder <b>Spritesheet → Frames</b> (Frame-Größe angeben)</li>
+        <li>Als <b>neues Sprite</b> (gleich in der gewünschten Größe, z. B. ein 510 × 510-Logo als 50 × 50-Plakat – scharf, ohne Glätten), als <b>neue Ebene</b> oder <b>Spritesheet → Frames</b> (Frame-Größe angeben)</li>
         <li>Projekte (.pixelbro) öffnen mit Strg+O oder per Doppelklick im Explorer</li></ul>
       <h4>Exportieren</h4>
       <ul><li><b>Exportieren</b> oben rechts – Umschalter <b>PNG · Spritesheet · GIF</b>, das letzte Format wird gemerkt</li>
@@ -3906,7 +3934,7 @@ const GUIDE = [
         <li><b>GIF:</b> animiert mit der FPS aus der Vorschau</li></ul>`,
     enBody: `<h4>Import</h4>
       <ul><li>File → Import image (Ctrl+I) or simply drag an image into the window</li>
-        <li>As a <b>new sprite</b>, as a <b>new layer</b> or <b>spritesheet → frames</b> (enter the frame size)</li>
+        <li>As a <b>new sprite</b> (right away in the size you need, e.g. a 510 × 510 logo as a 50 × 50 poster – sharp, no smoothing), as a <b>new layer</b> or <b>spritesheet → frames</b> (enter the frame size)</li>
         <li>Open projects (.pixelbro) with Ctrl+O or by double-clicking in Explorer</li></ul>
       <h4>Export</h4>
       <ul><li><b>Export</b> at the top right – switch between <b>PNG · Spritesheet · GIF</b>, the last format is remembered</li>
