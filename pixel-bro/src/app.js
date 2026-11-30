@@ -3385,7 +3385,7 @@ const TOOL_NAMES = {
 function setTool(t) {
   if (t !== 'move' && float) commitFloat();
   settings.tool = t;
-  $$('.tool').forEach((b) => b.classList.toggle('active', b.dataset.tool === t));
+  $$('.tool[data-tool]').forEach((b) => b.classList.toggle('active', b.dataset.tool === t));
   const opts = TOOL_OPTIONS[t] || [];
   $('#opt-size').hidden = !opts.includes('size');
   $('#opt-fill').hidden = !opts.includes('fill');
@@ -3961,6 +3961,7 @@ function syncMenuChecks() {
   const map = { 'toggle-grid': 'grid', 'toggle-center': 'center', 'toggle-tile': 'tile', 'toggle-onion': 'onion', 'toggle-loupe': 'loupe' };
   for (const [cmd, key] of Object.entries(map)) $$(`[data-cmd="${cmd}"]`).forEach((b) => b.classList.toggle('checked', !!settings[key]));
   $$('[data-cmd="toggle-tilegrid"]').forEach((b) => b.classList.toggle('checked', settings.tileGrid > 1));
+  $('#tool-loupe').classList.toggle('active', !!settings.loupe); // Lupen-Knopf in der Werkzeugleiste
   $$('[data-cmd="toggle-autoupdate"]').forEach((b) => b.classList.toggle('checked', !!settings.autoUpdate));
   $$('[data-cmd="lang-de"]').forEach((b) => b.classList.toggle('checked', settings.lang !== 'en'));
   $$('[data-cmd="lang-en"]').forEach((b) => b.classList.toggle('checked', settings.lang === 'en'));
@@ -4015,7 +4016,7 @@ const commands = {
   'lang-en': () => setLanguage('en'),
   'toggle-tile': () => { toggleSetting('tile', '#opt-tile'); toast(settings.tile ? 'Kachel-Modus an – Zeichnen wiederholt sich nahtlos' : 'Kachel-Modus aus'); },
   'toggle-onion': () => toggleSetting('onion', '#opt-onion'),
-  'toggle-loupe': () => { toggleSetting('loupe', '#opt-loupe'); toast(settings.loupe ? t('Lupe an – zeigt die Stelle unter dem Mauszeiger vergrößert (Z)') : t('Lupe aus')); },
+  'toggle-loupe': () => { toggleSetting('loupe'); toast(settings.loupe ? t('Lupe an – zeigt die Stelle unter dem Mauszeiger vergrößert (Z)') : t('Lupe aus')); },
   'toggle-tilegrid': dialogTileGrid,
   'zoom-in': () => zoomStep(1),
   'zoom-out': () => zoomStep(-1),
@@ -4093,6 +4094,7 @@ const GUIDE_TOOLS = {
   spray: ['Sprühdose', 'Spray', 'Sprüht zufällige Pixel, Dichte oben einstellbar.', 'Sprays random pixels, density adjustable at the top.'],
   replace: ['Farbe ersetzen', 'Replace color', 'Malt wie ein Pinsel, färbt aber nur die Farbe um, auf die du zuerst klickst – alles andere bleibt. Z. B. ein rotes Dach braun machen, ohne die Linien zu übermalen.', 'Paints like a brush but only recolors the color you click first – everything else stays. E.g. make a red roof brown without painting over the outlines.'],
   shade: ['Aufhellen / Abdunkeln', 'Lighten / darken', 'Macht vorhandene Pixel heller, mit Umschalt dunkler.', 'Makes existing pixels lighter, with Shift darker.'],
+  loupe: ['Lupe', 'Loupe', 'Schalter, kein Werkzeug: Unten links erscheint ein Fenster, das die Stelle unter dem Mauszeiger stark vergrößert zeigt – auch beim Auswählen und Verschieben. Nochmal klicken blendet es aus.', 'A switch, not a tool: a window bottom left shows the spot under the mouse pointer magnified – also while selecting and moving. Click again to hide it.'],
   hand: ['Hand', 'Hand', 'Verschiebt die Ansicht. Geht auch mit gedrückter Leertaste.', 'Pans the view. Also works by holding Space.'],
 };
 const GUIDE = [
@@ -4115,7 +4117,7 @@ const GUIDE = [
       <ul><li>Mausrad zoomt, Umschalt + Mausrad scrollt waagerecht, Leertaste halten verschiebt</li>
         <li>„Einpassen“ oben rechts (Taste 0) zeigt das ganze Bild</li>
         <li>Raster, Mittellinien, Zwiebelhaut und Kachel-Modus schaltest du in der Leiste oben</li>
-        <li><b>Lupe</b> (Schalter oben oder Taste <b>Z</b>): kleines Fenster unten links zeigt die Stelle unter dem Mauszeiger stark vergrößert – ideal, um in großen Bildern weit herausgezoomt genau auszuwählen und zu verschieben</li></ul>
+        <li><b>Lupe</b> (Lupen-Knopf über der Hand oder Taste <b>Z</b>): kleines Fenster unten links zeigt die Stelle unter dem Mauszeiger stark vergrößert – ideal, um in großen Bildern weit herausgezoomt genau auszuwählen und zu verschieben</li></ul>
       <h4>Sicherheit</h4>
       <ul><li>Pixel Bro sichert automatisch – nach einem Absturz ist die letzte Sitzung wieder da</li>
         <li>Rückgängig / Wiederholen mit Strg+Z / Strg+Y (bis zu 120 Schritte)</li>
@@ -4138,7 +4140,7 @@ const GUIDE = [
       <ul><li>Mouse wheel zooms, Shift + wheel scrolls horizontally, hold Space to pan</li>
         <li>“Fit” at the top right (key 0) shows the whole image</li>
         <li>Grid, center lines, onion skin and tile mode are toggled in the bar at the top</li>
-        <li><b>Loupe</b> (switch at the top or key <b>Z</b>): a small window bottom left shows the spot under the mouse pointer magnified – ideal for precise selecting and moving in large images while zoomed out</li></ul>
+        <li><b>Loupe</b> (magnifier button above the hand or key <b>Z</b>): a small window bottom left shows the spot under the mouse pointer magnified – ideal for precise selecting and moving in large images while zoomed out</li></ul>
       <h4>Safety</h4>
       <ul><li>Pixel Bro saves automatically – after a crash your last session is back</li>
         <li>Undo / redo with Ctrl+Z / Ctrl+Y (up to 120 steps)</li>
@@ -4272,7 +4274,7 @@ const GUIDE = [
 async function showGuide(startId) {
   const en = settings.lang === 'en';
   const toolGrid = () => `<div class="gd-tools">${Object.entries(GUIDE_TOOLS).map(([id, [nde, nen, dde, den]]) => {
-    const btn = document.querySelector(`.tool[data-tool="${id}"]`);
+    const btn = document.querySelector(`.tool[data-tool="${id}"]`) || document.getElementById('tool-' + id);
     const svg = btn ? btn.querySelector('svg').outerHTML : '';
     const key = btn ? ((btn.title.match(/\(([^)]+)\)/) || [])[1] || '') : '';
     return `<div class="gd-tool"><span class="gd-ticon">${svg}</span><div><b>${en ? nen : nde}</b>${key ? `<kbd>${key}</kbd>` : ''}<p>${en ? den : dde}</p></div></div>`;
@@ -4349,7 +4351,7 @@ $$('.menu').forEach((m) => {
 });
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) closeMenus(); });
 $$('[data-cmd]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); run(b.dataset.cmd); }));
-$$('.tool').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$$('.tool[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 
 /* ---------- Tastatur ---------- */
 const TOOL_KEYS = { q: 'replace', b: 'pen', p: 'pen', e: 'eraser', g: 'bucket', i: 'picker', l: 'line', r: 'rect', o: 'ellipse', m: 'select', w: 'wand', v: 'move', d: 'dither', u: 'shade', h: 'hand', j: 'gradient', s: 'spray', k: 'text' };
@@ -4444,7 +4446,6 @@ $('#grad-steps').addEventListener('input', (e) => { settings.gradSteps = +e.targ
 $('#opt-grad-dither').addEventListener('change', (e) => { settings.gradDither = e.target.checked; saveSettings(); });
 $('#spray-density').addEventListener('input', (e) => { settings.sprayDensity = +e.target.value; $('#spray-density-val').textContent = settings.sprayDensity; saveSettings(); });
 $('#opt-onion').addEventListener('change', (e) => { settings.onion = e.target.checked; saveSettings(); syncMenuChecks(); requestRender(); });
-$('#opt-loupe').addEventListener('change', (e) => { settings.loupe = e.target.checked; saveSettings(); syncMenuChecks(); requestRender(); });
 $('#opt-tile').addEventListener('change', (e) => { settings.tile = e.target.checked; syncMenuChecks(); requestRender(); });
 
 $('#fps').addEventListener('input', (e) => { doc.fps = +e.target.value; $('#fps-val').textContent = doc.fps; markDirty(); });
@@ -4669,7 +4670,6 @@ function init() {
   $('#opt-mirror-y').checked = settings.mirrorY;
   $('#opt-grid').checked = settings.grid;
   $('#opt-onion').checked = settings.onion;
-  $('#opt-loupe').checked = !!settings.loupe;
   $('#opt-tile').checked = settings.tile;
   $('#opt-center').checked = settings.center;
   $('#grad-steps').value = settings.gradSteps; $('#grad-steps-val').textContent = settings.gradSteps;
