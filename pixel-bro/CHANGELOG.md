@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.3
+- Lupe vergrößert stärker (etwa 15 × 15 Pixel) und ist etwas größer
+- Neuer Regler „Lupen-Zoom“ oben in der Leiste (4× bis 32×), sichtbar solange die Lupe an ist
+
 ## 1.8.2 – Lupe
 - Neuer Lupen-Knopf in der Werkzeugleiste über der Hand (oder Taste Z): unten links erscheint ein Fenster, das die Stelle unter dem Mauszeiger stark vergrößert zeigt – mit Pixelraster, Koordinaten, Auswahlrahmen und verschobenem Inhalt
 - Funktioniert mit jedem Werkzeug, weicht nach rechts aus, wenn der Mauszeiger darunter ist

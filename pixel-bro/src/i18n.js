@@ -457,6 +457,8 @@ const EN = {
   'Frames {a}–{b}': 'Frames {a}–{b}',
   'Frames': 'Frames',
   'Lupe': 'Loupe',
+  'Lupen-Zoom': 'Loupe zoom',
+  'Wie stark die Lupe vergrößert': 'How much the loupe magnifies',
   'Lupe ein / aus': 'Loupe on / off',
   'Lupe aus': 'Loupe off',
   'Lupe an – zeigt die Stelle unter dem Mauszeiger vergrößert (Z)': 'Loupe on – shows the spot under the mouse pointer magnified (Z)',

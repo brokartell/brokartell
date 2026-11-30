@@ -153,6 +153,11 @@
         <label class="toggle" title="Horizontal gespiegelt zeichnen"><input type="checkbox" id="opt-mirror-x"><span>Spiegel ↔</span></label>
         <label class="toggle" title="Vertikal gespiegelt zeichnen"><input type="checkbox" id="opt-mirror-y"><span>Spiegel ↕</span></label>
       </div>
+      <div class="opt-group" id="opt-loupe" hidden>
+        <label title="Wie stark die Lupe vergrößert">Lupen-Zoom</label>
+        <input type="range" id="loupe-zoom" min="4" max="32" value="14">
+        <span id="loupe-zoom-val" class="mono" data-i18n-skip>14×</span>
+      </div>
       <div class="opt-spacer"></div>
       <div class="opt-group">
         <label class="toggle"><input type="checkbox" id="opt-grid" checked><span>Raster</span></label>
