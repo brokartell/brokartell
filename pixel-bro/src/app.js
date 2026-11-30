@@ -333,14 +333,55 @@ function renderTabs() {
       <span class="tab-name">${tb.dirty ? '<i class="tab-dot"></i>' : ''}${tabLabel(tb).replace(/</g, '&lt;')}</span>
       <button class="tab-close" data-close="${i}" title="${t('Tab schließen (Strg+W)')}">×</button></div>`).join('');
 }
+/** Tab von Position from nach to verschieben (Reihenfolge per Ziehen, seit 1.7.7) */
+function moveTab(from, to) {
+  if (from === to || from < 0 || to < 0 || from >= tabs.length || to >= tabs.length) return;
+  tabs[activeTab] = captureTab();
+  const act = tabs[activeTab];
+  const [moved] = tabs.splice(from, 1);
+  tabs.splice(to, 0, moved);
+  activeTab = tabs.indexOf(act);
+  renderTabs();
+  scheduleAutosave();
+}
+let tabDrag = null;
 $('#tabs').addEventListener('pointerdown', (e) => {
   const c = e.target.closest('[data-close]');
   if (c) { e.preventDefault(); return; }
   const tb = e.target.closest('.tab');
   if (!tb) return;
   if (e.button === 1) { e.preventDefault(); closeTab(+tb.dataset.i); return; }
-  if (e.button === 0) switchTab(+tb.dataset.i);
+  if (e.button !== 0) return;
+  switchTab(+tb.dataset.i);
+  // Gedrückt halten und zur Seite ziehen verschiebt den Tab
+  tabDrag = { i: +tb.dataset.i, x: e.clientX, on: false };
+  $('#tabs').setPointerCapture(e.pointerId);
 });
+$('#tabs').addEventListener('pointermove', (e) => {
+  if (!tabDrag) return;
+  if (!tabDrag.on && Math.abs(e.clientX - tabDrag.x) < 6) return;
+  tabDrag.on = true;
+  const els = [...$('#tabs').querySelectorAll('.tab')];
+  els.forEach((el, i) => el.classList.toggle('dragging', i === tabDrag.i));
+  // Über die Mitte des Nachbar-Tabs gezogen → Plätze tauschen
+  const next = els[tabDrag.i + 1], prev = els[tabDrag.i - 1];
+  const mid = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+  let to = tabDrag.i;
+  if (next && e.clientX > mid(next)) to = tabDrag.i + 1;
+  else if (prev && e.clientX < mid(prev)) to = tabDrag.i - 1;
+  if (to !== tabDrag.i) {
+    moveTab(tabDrag.i, to);
+    tabDrag.i = to;
+    $('#tabs').querySelectorAll('.tab')[to].classList.add('dragging');
+  }
+});
+const endTabDrag = () => {
+  if (!tabDrag) return;
+  tabDrag = null;
+  $('#tabs').querySelectorAll('.tab.dragging').forEach((el) => el.classList.remove('dragging'));
+};
+$('#tabs').addEventListener('pointerup', endTabDrag);
+$('#tabs').addEventListener('pointercancel', endTabDrag);
 $('#tabs').addEventListener('click', (e) => { const c = e.target.closest('[data-close]'); if (c) closeTab(+c.dataset.close); });
 $('#tab-new').addEventListener('click', () => newTab());
 $('#ref-hud-close').addEventListener('click', () => { ref.id = 0; updateRefHud(); requestRender(); });
@@ -3835,6 +3876,7 @@ const GUIDE = [
       <h4>Tabs – mehrere Bilder gleichzeitig</h4>
       <ul><li>Jedes Bild öffnet sich in einem eigenen <b>Tab</b> über der Zeichenfläche – mit eigener Größe, eigenen Ebenen und eigenem Rückgängig</li>
         <li>Klick auf einen Tab wechselt das Bild (Strg+Tab), <b>+</b> oder Strg+T öffnet einen neuen Tab, × oder Strg+W schließt ihn</li>
+        <li><b>Reihenfolge ändern:</b> Tab gedrückt halten und nach links oder rechts ziehen – z. B. die zwei Bilder, zwischen denen du oft wechselst, nach vorne</li>
         <li><b>Zwischen Bildern kopieren:</b> auswählen, Strg+C, Tab wechseln, Strg+V – z. B. ein Auto aus der Karthalle in den Außenbereich</li>
         <li><b>Vorlage:</b> Ansicht → Vorlage aus anderem Tab – ein anderes Bild scheint halb durchsichtig über deinem, zum Abzeichnen oder Vergleichen</li>
         <li><b>Zuletzt geöffnet:</b> Datei → Zuletzt geöffnet … (Windows-App)</li>
@@ -3856,6 +3898,7 @@ const GUIDE = [
       <h4>Tabs – several images at once</h4>
       <ul><li>Every image opens in its own <b>tab</b> above the canvas – with its own size, layers and undo</li>
         <li>Click a tab to switch (Ctrl+Tab), <b>+</b> or Ctrl+T opens a new tab, × or Ctrl+W closes it</li>
+        <li><b>Reorder:</b> hold a tab and drag it left or right – e.g. move the two images you switch between most to the front</li>
         <li><b>Copy between images:</b> select, Ctrl+C, switch tab, Ctrl+V – e.g. a kart from one map into another</li>
         <li><b>Reference:</b> View → Reference from another tab – another image shows semi-transparent over yours, for tracing or comparing</li>
         <li><b>Recently opened:</b> File → Recently opened … (Windows app)</li>

@@ -585,6 +585,7 @@ optgroup option { color: var(--text); }
 .tab { display: flex; align-items: center; gap: 6px; max-width: 220px; height: 28px; padding: 0 6px 0 12px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--text-2); font-size: 12.5px; cursor: pointer; user-select: none; flex: none; }
 .tab:hover { background: var(--panel-2); color: var(--text); }
 .tab.active { background: var(--accent-soft); color: var(--text); }
+.tab.dragging { cursor: grabbing; box-shadow: 0 0 0 1px var(--accent) inset; }
 .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); flex: none; }
 .tab-close { width: 20px; height: 20px; padding: 0 0 1px; display: grid; place-items: center; border: 0; border-radius: 5px; background: none; color: var(--text-3); font-size: 15px; line-height: 1; cursor: pointer; flex: none; }
