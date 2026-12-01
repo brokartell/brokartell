@@ -463,6 +463,7 @@ const EN = {
   'Lupe aus': 'Loupe off',
   'Lupe an – zeigt die Stelle unter dem Mauszeiger vergrößert (Z)': 'Loupe on – shows the spot under the mouse pointer magnified (Z)',
   'Lupe ein / aus (Z) – zeigt unten links die Stelle unter dem Mauszeiger vergrößert, funktioniert mit jedem Werkzeug': 'Loupe on / off (Z) – shows the spot under the mouse pointer magnified bottom left, works with every tool',
+  '{n} Frame(s) · {sw} × {sh} px gesamt · {w} × {h} px pro Frame': '{n} frame(s) · {sw} × {sh} px in total · {w} × {h} px per frame',
   'Seitenverhältnis beibehalten': 'Keep aspect ratio',
   'Scharf verkleinert/vergrößert, ohne Glätten. Original: {w} × {h} px': 'Scaled sharp, without smoothing. Original: {w} × {h} px',
   'Bitte Breite und Höhe eingeben': 'Please enter width and height',
