@@ -235,7 +235,7 @@ const EN = {
   'Breite (px)': 'Width (px)',
   'Höhe (px)': 'Height (px)',
   '160 × 144 (Handheld)': '160 × 144 (handheld)',
-  'Ungespeicherte Änderungen am aktuellen Sprite gehen verloren (Rückgängig bleibt möglich).': 'Unsaved changes to the current sprite will be lost (undo stays possible).',
+  'Öffnet sich in einem neuen Tab – dein aktuelles Bild bleibt offen.': 'Opens in a new tab – your current image stays open.',
   'Neues Sprite': 'New sprite',
   'Erstellen': 'Create',
   'Oben links': 'Top left',

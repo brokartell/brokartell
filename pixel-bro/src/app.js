@@ -3476,7 +3476,7 @@ async function dialogNew() {
       <div class="field"><label>Breite (px)</label><input type="number" id="nw" min="1" max="1024" value="${doc ? doc.w : 32}"></div>
       <div class="field"><label>Höhe (px)</label><input type="number" id="nh" min="1" max="1024" value="${doc ? doc.h : 32}"></div>
     </div>
-    <p class="hint">Ungespeicherte Änderungen am aktuellen Sprite gehen verloren (Rückgängig bleibt möglich).</p>`);
+    <p class="hint">Öffnet sich in einem neuen Tab – dein aktuelles Bild bleibt offen.</p>`);
   body.querySelectorAll('.chip').forEach((c) => c.onclick = () => {
     body.querySelector('#nw').value = c.dataset.s || c.dataset.w;
     body.querySelector('#nh').value = c.dataset.s || c.dataset.h;
