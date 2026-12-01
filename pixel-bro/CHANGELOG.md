@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.4
+- Spritesheet-Export: „Anordnung“ steht oben, Skalierung und Hinweis zeigen die Größe des ganzen Spritesheets (z. B. 3 Frames → 48 × 16 px)
+- Haken bei Ansicht → „Kachelraster …“ passt sich sofort an (blieb nach „Aus“ stehen)
+- Fenster „Neues Sprite“: richtiger Hinweis – öffnet sich in einem neuen Tab, das aktuelle Bild bleibt offen
+
 ## 1.8.3
 - Lupe vergrößert stärker (etwa 15 × 15 Pixel) und ist etwas größer
 - Neuer Regler „Lupen-Zoom“ oben in der Leiste (4× bis 32×), sichtbar solange die Lupe an ist
