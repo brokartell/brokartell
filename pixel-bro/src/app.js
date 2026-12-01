@@ -3531,6 +3531,7 @@ async function dialogTileGrid() {
   if (!ok) return;
   settings.tileGrid = clamp(parseInt(body.querySelector('#tg').value) || 0, 0, 512);
   saveSettings();
+  syncMenuChecks(); // Haken bei „Kachelraster …“ sofort anpassen (blieb vorher bis zum Neustart stehen)
   requestRender();
 }
 
