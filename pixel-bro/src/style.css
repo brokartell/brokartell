@@ -677,3 +677,5 @@ optgroup option { color: var(--text); }
 body.no-tabs #zoom-hud, body.no-tabs #gb-hud, body.no-tabs #gb-legend, body.no-tabs #ref-hud { display: none !important; }
 /* Lupe ist ein Schalter, kein Werkzeug: an = lila Rahmen, damit sie neben dem gewählten Werkzeug unterscheidbar bleibt */
 #tool-loupe.active { background: var(--accent-soft); color: var(--accent-2); box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* Etwas Luft unter den Umschaltern (Feste Farbe / Farbig, Schlagschatten / Bodenschatten) */
+.fx-seg { margin-bottom: 8px; }
