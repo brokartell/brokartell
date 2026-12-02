@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.9.5';
+const APP_VERSION = '1.9.6';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -4264,6 +4264,13 @@ const WN_MAX = 6; // nach langer Pause höchstens so viele Einträge – der Res
 function whatsNewDialog(entries, afterUpdate) {
   if (!entries.length) return;
   const en = settings.lang === 'en';
+  // Kleine Updates ohne eigenen Eintrag (reiner Feinschliff): oben ein kurzer Standard-Eintrag für die aktuelle Version,
+  // damit „Was ist neu?“ nie eine ältere Nummer als die installierte Version ganz oben zeigt
+  if (verNum(APP_VERSION) > verNum(WHATS_NEW[0].v)) {
+    entries = [{ v: APP_VERSION, de: 'Feinschliff & Fehlerbehebungen', en: 'Polish & bug fixes',
+      itemsDe: ['Kleine Verbesserungen und Fehlerbehebungen – Details im Changelog auf der Pixel-Bro-Seite'],
+      itemsEn: ['Small improvements and bug fixes – details in the changelog on the Pixel Bro page'] }, ...entries];
+  }
   const more = Math.max(0, entries.length - WN_MAX);
   entries = entries.slice(0, WN_MAX);
   const body = el(`<div class="wn" data-i18n-skip>
