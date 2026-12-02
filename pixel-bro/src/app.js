@@ -617,6 +617,7 @@ function render() {
   ctx.strokeRect(view.ox - 0.5, view.oy - 0.5, W + 1, H + 1);
 
   // Auswahl
+  drawFillPreview();
   drawSelectionOutline();
   drawScaleHandles();
   drawLoupe();
@@ -1418,6 +1419,47 @@ async function textDialog(p) {
   toast('Text eingefügt – mit der Maus verschieben, Enter setzt ihn fest');
 }
 
+/* ---------- Füll-Vorschau (seit 1.9.4) ----------
+   Mit dem Füll-Eimer über dem Bild: die Fläche, die ein Klick füllen würde, wird lila hervorgehoben –
+   so sieht man vorher, ob sie z. B. über ein einzelnes Pixel an der Tür mit anderen Bereichen zusammenhängt.
+   Berücksichtigt „Zusammenhängend“, Umschalt (= alle Pixel der Farbe) und die Auswahl. Die Fläche wird nur neu
+   berechnet, wenn der Mauszeiger sie verlässt oder sich am Bild etwas ändert. */
+const fillPrev = { key: null, mask: null, canvas: document.createElement('canvas') };
+function fillRegion(buf, x, y, contiguous) {
+  const { w, h } = doc, mask = new Uint8Array(w * h), target = buf[y * w + x];
+  if (!contiguous) { for (let i = 0; i < buf.length; i++) if (buf[i] === target && (!sel || sel.mask[i])) mask[i] = 1; return mask; }
+  const stack = [y * w + x];
+  while (stack.length) {
+    const i = stack.pop();
+    if (mask[i] || buf[i] !== target || (sel && !sel.mask[i])) continue;
+    mask[i] = 1;
+    const px = i % w;
+    if (px > 0) stack.push(i - 1);
+    if (px < w - 1) stack.push(i + 1);
+    if (i >= w) stack.push(i - w);
+    if (i < w * (h - 1)) stack.push(i + w);
+  }
+  return mask;
+}
+function drawFillPreview() {
+  if (activeTool() !== 'bucket' || drag || !hover || float) return;
+  const x = hover.wx ?? hover.x, y = hover.wy ?? hover.y;
+  if (x < 0 || y < 0 || x >= doc.w || y >= doc.h || !inSel(x, y)) return;
+  const contiguous = settings.contiguous && !shiftDown;
+  const key = [doc.w, doc.h, cur.layer, cur.frame, contiguous, sel ? 1 : 0, curTabId].join(',');
+  const i = y * doc.w + x;
+  if (fillPrev.key !== key || !fillPrev.mask || !fillPrev.mask[i]) {
+    fillPrev.mask = fillRegion(curBuf(), x, y, contiguous);
+    fillPrev.key = key;
+    const c = fillPrev.canvas; c.width = doc.w; c.height = doc.h;
+    const img = c.getContext('2d').createImageData(doc.w, doc.h), d = new Uint32Array(img.data.buffer);
+    const col = pack(124, 92, 255, 120);
+    for (let k = 0; k < d.length; k++) if (fillPrev.mask[k]) d[k] = col;
+    c.getContext('2d').putImageData(img, 0, 0);
+  }
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(fillPrev.canvas, view.ox, view.oy, doc.w * view.zoom, doc.h * view.zoom);
+}
 function floodFill(buf, x, y, color, contiguous) {
   if (x < 0 || y < 0 || x >= doc.w || y >= doc.h) return;
   const { w, h } = doc;
@@ -1472,6 +1514,7 @@ function magicWand(x, y, add, sub) {
 function setSelection(mask) {
   if (mask && !mask.some((v) => v)) mask = null;
   sel = mask ? { mask } : null;
+  fillPrev.key = null;
   requestRender();
 }
 
@@ -2248,12 +2291,14 @@ function tagMenu(x, y, i) {
 
 /* ---------- UI-Aktualisierung ---------- */
 function afterPaint() {
+  fillPrev.key = null; // Bild geändert → Füll-Vorschau neu berechnen
   scheduleGbCheck();
   markDirty();
   requestRender();
   scheduleUI(true);
 }
 function afterStructureChange() {
+  fillPrev.key = null;
   scheduleGbCheck();
   updatePreviewTag();
   selPathCache.key = null;
@@ -4394,7 +4439,7 @@ function run(cmd) {
 const GUIDE_TOOLS = {
   pen: ['Stift', 'Pen', 'Zeichnet Pixel. Pinselgröße oben einstellen, „Pixel-Perfect“ glättet Linien. Rechtsklick zeichnet mit der Zweitfarbe.', 'Draws pixels. Set the brush size at the top, “Pixel-Perfect” smooths lines. Right-click draws with the secondary color.'],
   eraser: ['Radierer', 'Eraser', 'Macht Pixel durchsichtig.', 'Makes pixels transparent.'],
-  bucket: ['Füllen', 'Fill', 'Füllt die angeklickte Fläche, so weit dieselbe Farbe ohne Unterbrechung weiterläuft – hängt eine Wiese überall zusammen, wird die ganze Wiese gefüllt. „Zusammenhängend“ aus = jedes Pixel dieser Farbe auf der Ebene. Nur ein Kästchen füllen: erst mit der Auswahl (M) markieren, Füllen bleibt in der Auswahl.', 'Fills the clicked area as far as the same colour continues without a break – if a meadow is connected everywhere, the whole meadow is filled. Turn off “Contiguous” to fill every pixel of that colour on the layer. To fill just a box: select it first (M), filling stays inside the selection.'],
+  bucket: ['Füllen', 'Fill', 'Füllt die angeklickte Fläche, so weit dieselbe Farbe ohne Unterbrechung weiterläuft – hängt eine Wiese überall zusammen, wird die ganze Wiese gefüllt. „Zusammenhängend“ aus = jedes Pixel dieser Farbe auf der Ebene. Nur ein Kästchen füllen: erst mit der Auswahl (M) markieren, Füllen bleibt in der Auswahl. Beim Drüberfahren zeigt eine lila Vorschau, was gefüllt würde.', 'Fills the clicked area as far as the same colour continues without a break – if a meadow is connected everywhere, the whole meadow is filled. Turn off “Contiguous” to fill every pixel of that colour on the layer. To fill just a box: select it first (M), filling stays inside the selection. While hovering, a purple preview shows what would be filled.'],
   gradient: ['Verlauf', 'Gradient', 'Ziehen: Verlauf von Primär- zu Zweitfarbe in 2–16 Stufen, wahlweise mit Dithering. Füllt die Auswahl oder die Fläche.', 'Drag: gradient from primary to secondary color in 2–16 steps, optionally dithered. Fills the selection or area.'],
   picker: ['Pipette', 'Picker', 'Nimmt eine Farbe aus dem Bild. Geht auch jederzeit mit gedrückter Alt-Taste.', 'Picks a color from the image. Also works anytime by holding Alt.'],
   line: ['Linie', 'Line', 'Gerade Linie. Umschalt rastet in 45°-Schritten ein.', 'Straight line. Shift snaps to 45° steps.'],
@@ -4685,6 +4730,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.matches('input[type="text"], input[type="number"], select')) return;
   if (!$('#modal-backdrop').hidden) return;
   const k = e.key.toLowerCase();
+  if (shiftDown !== e.shiftKey && settings.tool === 'bucket') requestRender(); // Füll-Vorschau: Umschalt = alle Pixel der Farbe
   shiftDown = e.shiftKey;
   if (e.key === 'Alt') { e.preventDefault(); altDown = true; updateCursor(); return; }
   if (e.key === ' ') { e.preventDefault(); if (!spaceDown) { spaceDown = true; updateCursor(); } return; }
@@ -4733,6 +4779,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 document.addEventListener('keyup', (e) => {
+  if (shiftDown !== e.shiftKey && settings.tool === 'bucket') requestRender();
   shiftDown = e.shiftKey;
   if (e.key === 'Alt') { altDown = false; updateCursor(); }
   if (e.key === ' ') { spaceDown = false; updateCursor(); }
@@ -4762,7 +4809,7 @@ new ResizeObserver(() => requestRender()).observe(stage);
 $('#brush-size').addEventListener('input', (e) => setBrushSize(+e.target.value));
 $('#opt-filled').addEventListener('change', (e) => { settings.filled = e.target.checked; saveSettings(); });
 $('#opt-pixelperfect').addEventListener('change', (e) => { settings.pixelPerfect = e.target.checked; saveSettings(); });
-$('#opt-contiguous').addEventListener('change', (e) => { settings.contiguous = e.target.checked; saveSettings(); });
+$('#opt-contiguous').addEventListener('change', (e) => { settings.contiguous = e.target.checked; saveSettings(); requestRender(); });
 $('#shade-strength').addEventListener('input', (e) => { settings.shade = +e.target.value; saveSettings(); });
 $('#opt-mirror-x').addEventListener('change', (e) => { settings.mirrorX = e.target.checked; saveSettings(); });
 $('#opt-mirror-y').addEventListener('change', (e) => { settings.mirrorY = e.target.checked; saveSettings(); });
