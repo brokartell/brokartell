@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.9.1';
+const APP_VERSION = '1.9.2';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -233,7 +233,7 @@ function newTab() {
 /* Leerer Startbildschirm, wenn der letzte Tab geschlossen ist (wie bei Pyxel Edit / Aseprite).
    Intern bleibt ein leeres Dokument, damit nichts kaputtgeht – es ist nur verdeckt und gesperrt. */
 let emptyState = false;
-const EMPTY_OK = new Set(['new', 'open', 'import', 'tab-new', 'recent', 'guide', 'shortcuts', 'about', 'update-check', 'toggle-autoupdate', 'toggle-theme', 'lang-de', 'lang-en']);
+const EMPTY_OK = new Set(['new', 'open', 'import', 'tab-new', 'recent', 'guide', 'shortcuts', 'whats-new', 'about', 'update-check', 'toggle-autoupdate', 'toggle-theme', 'lang-de', 'lang-en']);
 function setEmptyState(on) {
   emptyState = on;
   $('#empty-state').hidden = !on;
@@ -1819,7 +1819,7 @@ async function outlineDialog() {
   const col = fxColorField('ol', 'Konturfarbe', fx.outlineColor ?? settings.primary);
   const body = el(`<div class="field"><label>${t('Farbe')}</label>${fxSeg('ol-mode', [['fixed', 'Feste Farbe'], ['shade', 'Farbig (dunkler)']], fx.outlineMode || 'fixed')}</div>
     <div id="ol-fixed">${col.html}</div>
-    <p class="hint" id="ol-shade-hint" hidden>${t('Jeder Konturpixel bekommt eine dunklere Version der Nachbarfarbe (Helligkeit −35 %, Farbton leicht Richtung Blau).')}</p>
+    <p class="hint" id="ol-shade-hint" hidden>${t('Jeder Konturpixel bekommt eine dunklere Version der Nachbarfarbe.')}<br>${t('(Helligkeit −35 %, Farbton leicht Richtung Blau)')}</p>
     ${fxAllFramesField()}
     <p class="hint">${t('1 Pixel um alle nicht-transparenten Pixel der aktuellen Ebene (oben, unten, links, rechts)')}${sel ? ' · ' + t('nur in der Auswahl') : ''}.</p>`);
   const getCol = col.wire(body);
@@ -1995,15 +1995,16 @@ async function replaceColorDialog(from) {
         </div>
       </div>
     </div>
-    ${others.length ? `<div class="field"><label>Farben im Bild – zum Übernehmen anklicken</label><div class="rc-colors">${others.map((c) => `<button type="button" class="rc-c" data-c="${c}" style="background:${cssColor(c)}" title="${toHex(c).toUpperCase()} · ${usedCounts.get(c) || 0} Pixel"></button>`).join('')}</div></div>` : ''}
+    <div class="field rc-field"><label>${others.length ? 'Farben im Bild – zum Übernehmen anklicken' : 'Neue Farbe wählen'}</label><div class="rc-colors"><button type="button" class="rc-c rc-clear" data-c="0" title="${t('Transparent – Farbe aus dem Bild löschen')}"></button>${others.map((c) => `<button type="button" class="rc-c" data-c="${c}" style="background:${cssColor(c)}" title="${toHex(c).toUpperCase()} · ${usedCounts.get(c) || 0} Pixel"></button>`).join('')}</div><p class="hint">${t('Das erste Feld (kariert) = transparent: löscht die Farbe überall, wie mit dem Radierer.')}</p></div>
     <p class="hint">${t('Betrifft')} ${usedCounts.get(from) || 0} ${t('Pixel in allen Ebenen und Frames. Die Deckkraft bleibt erhalten.')}</p>`);
   const hex = body.querySelector('#rc-hex'), nat = body.querySelector('#rc-native'), prev = body.querySelector('#rc-prev');
   let chosen = from;
   const show = (c, from_) => {
     chosen = c;
-    prev.style.background = cssColor(c);
-    if (from_ !== 'hex') hex.value = toHex(c).toUpperCase();
-    if (from_ !== 'native') nat.value = toHex(c).slice(0, 7);
+    prev.style.background = c === 0 ? '' : cssColor(c);
+    prev.classList.toggle('rc-clear', c === 0);
+    if (from_ !== 'hex') hex.value = c === 0 ? t('Transparent') : toHex(c).toUpperCase();
+    if (from_ !== 'native' && c !== 0) nat.value = toHex(c).slice(0, 7);
     hex.classList.remove('bad');
     body.querySelectorAll('.rc-c').forEach((b) => b.classList.toggle('active', +b.dataset.c === c));
   };
@@ -2018,17 +2019,19 @@ async function replaceColorDialog(from) {
   const ok = await modal({ title: 'Farbe überall ersetzen', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Ersetzen', value: true, primary: true }] });
   if (!ok) return;
   const [r, g, b] = unpack(chosen);
-  const to = pack(r, g, b, unpack(from)[3]);
+  const to = chosen === 0 ? 0 : pack(r, g, b, unpack(from)[3]); // transparent = Farbe löschen
   if (to === from) return;
   commitFloat(false);
   pushUndo();
   let n = 0;
   for (const L of doc.layers) for (const f of L.frames) for (let i = 0; i < f.length; i++) if (f[i] === from) { f[i] = to; n++; }
-  if (settings.primary === from) settings.primary = to;
-  if (settings.secondary === from) settings.secondary = to;
+  if (to) { // beim Löschen (transparent) bleiben Primär-/Sekundärfarbe unverändert
+    if (settings.primary === from) settings.primary = to;
+    if (settings.secondary === from) settings.secondary = to;
+  }
   afterPaint();
   updateColorUI();
-  toast(t('{n} Pixel umgefärbt', { n }));
+  toast(to ? t('{n} Pixel umgefärbt', { n }) : t('Farbe gelöscht – {n} Pixel sind jetzt transparent', { n }));
 }
 
 /* ---------- Ebenen ---------- */
@@ -4181,13 +4184,17 @@ const WHATS_NEW = [
 ];
 const verNum = (v) => String(v || '0').split('.').map((x) => parseInt(x, 10) || 0).reduce((a, x) => a * 1000 + x, 0);
 let hadStoredSettings = false;
+const WN_MAX = 6; // nach langer Pause höchstens so viele Einträge – der Rest steht auf der Pixel-Bro-Seite
 function whatsNewDialog(entries, afterUpdate) {
   if (!entries.length) return;
   const en = settings.lang === 'en';
+  const more = Math.max(0, entries.length - WN_MAX);
+  entries = entries.slice(0, WN_MAX);
   const body = el(`<div class="wn" data-i18n-skip>
       ${afterUpdate ? `<p class="wn-lead">${en ? `Pixel Bro has been updated to <b>${APP_VERSION}</b>. Here's what's new:` : `Pixel Bro wurde auf <b>${APP_VERSION}</b> aktualisiert. Das ist neu:`}</p>` : ''}
-      ${entries.map((e) => `<section class="wn-entry"><h4><span class="wn-v">${e.v}</span>${en ? e.en : e.de}</h4>
+      <div class="wn-list">${entries.map((e) => `<section class="wn-entry"><h4><span class="wn-v">${e.v}</span>${en ? e.en : e.de}</h4>
         <ul>${(en ? e.itemsEn : e.itemsDe).map((i) => `<li>${i}</li>`).join('')}</ul></section>`).join('')}
+        ${more ? `<p class="wn-more">${en ? `… and ${more} more update(s) – see the Pixel Bro page` : `… und ${more} weitere Update(s) – siehe Pixel-Bro-Seite`}</p>` : ''}</div>
       <p class="wn-foot"><a href="https://bro-kartell.com/pixel-bro.html" target="_blank" rel="noopener">${en ? 'All changes on the Pixel Bro page' : 'Alle Änderungen auf der Pixel-Bro-Seite'}</a>
         · ${en ? 'Open again any time: Help → What\'s new?' : 'Jederzeit wieder: Hilfe → Was ist neu?'}</p>
     </div>`);
