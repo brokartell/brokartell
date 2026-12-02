@@ -589,7 +589,7 @@ function render() {
     ctx.stroke();
   }
   // Kachelraster
-  if (settings.tileGrid > 1) {
+  if (settings.tileGrid > 1 && settings.tileGrid * z >= 4) { // weit herausgezoomt wären die Linien nur noch ein Teppich
     const t = settings.tileGrid;
     ctx.beginPath();
     ctx.strokeStyle = 'rgba(124,92,255,.55)';
@@ -796,7 +796,8 @@ function drawSelectionOutline() {
 setInterval(() => { if (sel || float) { antsOffset = (antsOffset + 1) % 8; requestRender(); } }, 90);
 
 /* ---------- Ansicht ---------- */
-const ZOOMS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80];
+// Unter 100 % (seit 1.9.3): große Bilder (z. B. 960 × 859) passen komplett aufs Fenster
+const ZOOMS = [0.25, 0.5, 0.75, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80];
 function setZoom(z, cx, cy) {
   z = clamp(z, ZOOMS[0], ZOOMS[ZOOMS.length - 1]);
   if (cx === undefined) { cx = stage.clientWidth / 2; cy = stage.clientHeight / 2; }
@@ -3350,6 +3351,7 @@ function drawGbOverlay(z) {
   const r = gbView.result;
   if (!r) return;
   const s = GB_TILE * z;
+  if (s < 8) return; // unter 100 %: Kachelränder wären nur noch Flimmern – Anzeige oben links und Prüf-Fenster bleiben
   ctx.save();
   ctx.lineWidth = 1;
   const font = Math.max(9, Math.min(14, Math.floor(s * 0.32)));
