@@ -501,6 +501,7 @@ const EN = {
   'In Palette übernehmen': 'Add to palette',
   'Alle Farben der Rampe sind schon in der Palette': 'All ramp colours are already in the palette',
   '{n} Farben der Rampe zur Palette hinzugefügt': '{n} ramp colours added to the palette',
+  'Was ist neu?': "What's new?",
   'Seitenverhältnis beibehalten': 'Keep aspect ratio',
   'Scharf verkleinert/vergrößert, ohne Glätten. Original: {w} × {h} px': 'Scaled sharp, without smoothing. Original: {w} × {h} px',
   'Bitte Breite und Höhe eingeben': 'Please enter width and height',

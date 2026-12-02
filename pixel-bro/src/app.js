@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.9.1';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -4144,13 +4144,77 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx } = settings;
-    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion } = settings;
+    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion }));
   } catch (e) { /* ignorieren */ }
+}
+/* ---------- „Was ist neu?“ (seit 1.9.1) ----------
+   Nach einem Update erscheint beim ersten Start einmal ein Fenster mit den Neuerungen – in der Sprache, die zuletzt
+   eingestellt war (settings.lang). Bei einer Neuinstallation nicht. Wurden Versionen übersprungen, kommen alle
+   Einträge seitdem (neueste oben). Nur Versionen mit echten Neuerungen bekommen einen Eintrag – reiner Feinschliff
+   bleibt still. Neue Version mit Neuerungen: oben in WHATS_NEW einen Eintrag ergänzen (de + en).
+   Hilfe → „Was ist neu?“ zeigt die letzten Einträge jederzeit. */
+const WHATS_NEW = [
+  { v: '1.9.0', de: 'Kontur, Schatten & Farbrampe', en: 'Outline, shadow & colour ramp',
+    itemsDe: ['<b>Bild → Kontur …</b>: 1 Pixel um alles Nicht-Transparente – in fester Farbe oder farbig (dunklere Version der Nachbarfarbe)',
+      '<b>Bild → Schatten …</b>: Schlagschatten (um X/Y versetzt) oder Bodenschatten als flache Ellipse – nur auf freie Pixel',
+      'Kontur und Schatten auf Wunsch für <b>alle Frames</b> einer Animation auf einmal',
+      '<b>Farbrampe</b> (Knopf mit den Balken bei „Farbe &amp; Palette“): aus einer Grundfarbe 3–7 Stufen erzeugen und mit einem Klick in die Palette übernehmen'],
+    itemsEn: ['<b>Image → Outline …</b>: 1 pixel around everything non-transparent – in a fixed colour or coloured (a darker version of the neighbour colour)',
+      '<b>Image → Shadow …</b>: drop shadow (offset by X/Y) or a flat ellipse as ground shadow – only on empty pixels',
+      'Outline and shadow can be applied to <b>all frames</b> of an animation at once',
+      '<b>Colour ramp</b> (button with the bars at “Colour &amp; palette”): create 3–7 steps from a base colour and add them to the palette with one click'] },
+  { v: '1.8.2', de: 'Lupe', en: 'Loupe',
+    itemsDe: ['<b>Lupe</b> in der Werkzeugleiste über der Hand (oder Taste <b>Z</b>): zeigt unten links die Stelle unter dem Mauszeiger stark vergrößert – ideal in großen Bildern',
+      'Stärke oben mit dem Regler <b>„Lupen-Zoom“</b> einstellen'],
+    itemsEn: ['<b>Loupe</b> in the toolbar above the hand (or key <b>Z</b>): shows the spot under the mouse pointer magnified bottom left – ideal for large images',
+      'Set the strength with the <b>“Loupe zoom”</b> slider at the top'] },
+  { v: '1.8.0', de: 'Animationen benennen', en: 'Name animations',
+    itemsDe: ['Frames zu <b>Animationen</b> zusammenfassen – z. B. Idle, Laufen, Springen – mit farbigen Balken über der Zeitleiste (Etikett-Knopf)',
+      'Klick auf eine Animation spielt in der Vorschau <b>nur diese</b> in Schleife',
+      'Spritesheet und GIF für eine einzelne Animation exportieren',
+      'Bild gleich in <b>Wunschgröße</b> importieren, Tabs per <b>Ziehen</b> umsortieren'],
+    itemsEn: ['Group frames into <b>animations</b> – e.g. idle, walk, jump – with coloured bars above the timeline (tag button)',
+      'Click an animation to loop <b>only that one</b> in the preview',
+      'Export a spritesheet or GIF of a single animation',
+      'Import an image right away in the <b>size you need</b>, reorder tabs by <b>dragging</b>'] },
+];
+const verNum = (v) => String(v || '0').split('.').map((x) => parseInt(x, 10) || 0).reduce((a, x) => a * 1000 + x, 0);
+let hadStoredSettings = false;
+function whatsNewDialog(entries, afterUpdate) {
+  if (!entries.length) return;
+  const en = settings.lang === 'en';
+  const body = el(`<div class="wn" data-i18n-skip>
+      ${afterUpdate ? `<p class="wn-lead">${en ? `Pixel Bro has been updated to <b>${APP_VERSION}</b>. Here's what's new:` : `Pixel Bro wurde auf <b>${APP_VERSION}</b> aktualisiert. Das ist neu:`}</p>` : ''}
+      ${entries.map((e) => `<section class="wn-entry"><h4><span class="wn-v">${e.v}</span>${en ? e.en : e.de}</h4>
+        <ul>${(en ? e.itemsEn : e.itemsDe).map((i) => `<li>${i}</li>`).join('')}</ul></section>`).join('')}
+      <p class="wn-foot"><a href="https://bro-kartell.com/pixel-bro.html" target="_blank" rel="noopener">${en ? 'All changes on the Pixel Bro page' : 'Alle Änderungen auf der Pixel-Bro-Seite'}</a>
+        · ${en ? 'Open again any time: Help → What\'s new?' : 'Jederzeit wieder: Hilfe → Was ist neu?'}</p>
+    </div>`);
+  return modal({ title: en ? "What's new in Pixel Bro" : 'Was ist neu in Pixel Bro', body, actions: [{ label: en ? 'Got it' : 'Alles klar', value: true, primary: true }] });
+}
+/** Beim Start: nach einem Update einmal die Neuerungen zeigen */
+function checkWhatsNew() {
+  const seen = settings.seenVersion;
+  if (verNum(seen) >= verNum(APP_VERSION)) return;
+  let entries;
+  if (!seen) entries = hadStoredSettings ? WHATS_NEW.slice(0, 1) : []; // Update von einer Version ohne diese Funktion → neuesten Eintrag zeigen; Neuinstallation → nichts
+  else entries = WHATS_NEW.filter((e) => verNum(e.v) > verNum(seen) && verNum(e.v) <= verNum(APP_VERSION));
+  settings.seenVersion = APP_VERSION;
+  saveSettings();
+  if (!entries.length) return;
+  const show = (tries = 0) => {
+    // nicht über ein anderes offenes Fenster legen (z. B. Wiederherstellen), sonst kurz warten
+    if (!$('#modal-backdrop').hidden && tries < 20) return setTimeout(() => show(tries + 1), 1000);
+    $("#toast").classList.remove("show"); // Hinweis „Letzte Sitzung wiederhergestellt“ nicht über das Fenster legen
+    whatsNewDialog(entries, true);
+  };
+  setTimeout(show, 900);
 }
 function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem('pixelbro.settings') || 'null');
+    hadStoredSettings = !!s;
     if (s) Object.assign(settings, s);
     loadCustomPalettes();
     if (settings.paletteName === 'Eigene Palette' && customPalettes.length) settings.paletteName = CUSTOM_PREFIX + customPalettes[0].id; // alte Einstellung
@@ -4255,6 +4319,7 @@ const commands = {
     syncMenuChecks();
     toast(settings.autoUpdate ? 'Pixel Bro sucht beim Start automatisch nach Updates' : 'Automatische Update-Suche ist aus');
   },
+  'whats-new': () => whatsNewDialog(WHATS_NEW.slice(0, 3), false),
   about: () => modal({
     title: 'Über Pixel Bro',
     body: `<div style="display:flex;gap:14px;align-items:center">
@@ -4940,6 +5005,7 @@ function init() {
   updateTitle();
   requestAnimationFrame(() => { zoomFit(); afterStructureChange(); });
   requestAnimationFrame(previewLoop);
+  checkWhatsNew();
   if (restored) setTimeout(() => toast(tabs.length > 1 ? t('Letzte Sitzung wiederhergestellt ({n} Tabs)', { n: tabs.length }) : 'Letzte Sitzung wiederhergestellt'), 400);
 
   if (nativeApi && nativeApi.onOpenPath) {

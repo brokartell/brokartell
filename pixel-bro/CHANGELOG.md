@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1 – Was ist neu?
+- Nach einem Update erscheint beim ersten Start einmal ein Fenster mit den Neuerungen – in der Sprache, die zuletzt eingestellt war (Deutsch oder Englisch)
+- Übersprungene Versionen werden zusammen gezeigt, bei einer Neuinstallation erscheint nichts
+- Jederzeit wieder aufrufbar: Hilfe → Was ist neu?
+
 ## 1.9.0 – Kontur, Schatten & Farbrampe
 - Bild → Kontur …: 1-Pixel-Kontur um alle nicht-transparenten Pixel der aktuellen Ebene bzw. Auswahl (oben/unten/links/rechts) – feste Farbe oder „farbig“ (dunklere Version der Nachbarfarbe: Helligkeit −35 %, Farbton leicht Richtung Blau). Ersetzt „Umriss hinzufügen“
 - Bild → Schatten …: Schlagschatten (Form um X/Y versetzt, Standard 1/1) oder Bodenschatten (flache Ellipse unter dem Objekt), nur auf transparente Pixel, eigene Schattenfarbe
