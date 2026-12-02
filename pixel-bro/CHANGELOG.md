@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.5
+- Schalter „Füll-Vorschau“ oben in der Leiste beim Füllen (neben „Zusammenhängend“) – Standard an, die Einstellung wird gemerkt
+
 ## 1.9.4 – Füll-Vorschau
 - Füll-Eimer: Beim Drüberfahren wird die Fläche, die ein Klick füllen würde, lila hervorgehoben – beachtet „Zusammenhängend“, Umschalt und die Auswahl
 - Bessere Erklärung am Schalter „Zusammenhängend“ und in der Anleitung, mit Tipp „erst Auswahl (M), dann Füllen“

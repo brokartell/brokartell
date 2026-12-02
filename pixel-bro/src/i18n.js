@@ -511,6 +511,8 @@ const EN = {
   '+{n} weitere Paletten': '+{n} more palettes',
   '… und {n} weitere Paletten – das Bild ist viel zu bunt bzw. zu groß für einen GB-Studio-Hintergrund': '… and {n} more palettes – the image is far too colourful or too large for a GB Studio background',
   'An: füllt nur die angeklickte Fläche, so weit die Farbe ohne Unterbrechung weiterläuft. Aus: färbt jedes Pixel dieser Farbe auf der Ebene. Tipp: Für ein Kästchen erst mit der Auswahl (M) einen Bereich markieren – Füllen bleibt in der Auswahl.': 'On: fills only the clicked area, as far as the colour continues without a break. Off: recolours every pixel of that colour on the layer. Tip: for a box, select an area first (M) – filling stays inside the selection.',
+  'Füll-Vorschau': 'Fill preview',
+  'Zeigt beim Drüberfahren lila, welche Fläche ein Klick füllen würde': 'Shows in purple while hovering which area a click would fill',
   'Seitenverhältnis beibehalten': 'Keep aspect ratio',
   'Scharf verkleinert/vergrößert, ohne Glätten. Original: {w} × {h} px': 'Scaled sharp, without smoothing. Original: {w} × {h} px',
   'Bitte Breite und Höhe eingeben': 'Please enter width and height',
