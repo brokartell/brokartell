@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.9.3';
+const APP_VERSION = '1.9.4';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -4220,6 +4220,11 @@ function saveSettings() {
    bleibt still. Neue Version mit Neuerungen: oben in WHATS_NEW einen Eintrag ergänzen (de + en).
    Hilfe → „Was ist neu?“ zeigt die letzten Einträge jederzeit. */
 const WHATS_NEW = [
+  { v: '1.9.4', de: 'Füll-Vorschau', en: 'Fill preview',
+    itemsDe: ['Mit dem <b>Füll-Eimer</b> über dem Bild leuchtet die Fläche <b>lila</b>, die ein Klick füllen würde – so sieht man vorher, ob sie irgendwo mit anderen Bereichen zusammenhängt',
+      'Nur ein Kästchen füllen: erst mit der <b>Auswahl (M)</b> markieren – Füllen bleibt in der Auswahl'],
+    itemsEn: ['With the <b>fill bucket</b> over the image, the area a click would fill lights up <b>purple</b> – so you can see beforehand whether it connects to other areas somewhere',
+      'To fill just a box: select it first with the <b>selection (M)</b> – filling stays inside the selection'] },
   { v: '1.9.3', de: 'Große Bilder', en: 'Large images',
     itemsDe: ['Zoom jetzt auch <b>unter 100 %</b> (75 %, 50 %, 25 %) – „Einpassen“ zeigt große Bilder komplett',
       'Die <b>GB-Studio-Prüfung</b> ist bei großen, bunten Bildern viel schneller – nichts hängt mehr',
