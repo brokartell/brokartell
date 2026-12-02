@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.6
+- „Was ist neu?“ zeigt bei kleinen Updates oben einen kurzen Eintrag „Feinschliff & Fehlerbehebungen“ für die aktuelle Version – so steht dort nie eine ältere Nummer ganz oben
+
 ## 1.9.5
 - Schalter „Füll-Vorschau“ oben in der Leiste beim Füllen (neben „Zusammenhängend“) – Standard an, die Einstellung wird gemerkt
 
