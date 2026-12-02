@@ -255,6 +255,16 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .gb-mode-btn:hover { color: var(--text); }
 .gb-mode-btn.active { background: var(--accent); color: #fff; }
 .exp-mode { margin-bottom: 2px; }
+/* „Was ist neu?“ */
+.wn { display: flex; flex-direction: column; gap: 12px; color: var(--text-2); }
+.wn-lead { margin: 0; color: var(--text); }
+.wn-entry h4 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }
+.wn-v { padding: 2px 7px; border-radius: 6px; background: var(--accent); color: #fff; font: 600 11px var(--mono); }
+.wn-entry ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.45; }
+.wn-entry b { color: var(--text); }
+.wn-entry + .wn-entry { padding-top: 10px; border-top: 1px solid var(--line); }
+.wn-foot { margin: 2px 0 0; font-size: 11.5px; color: var(--text-3); }
+.wn-foot a { color: var(--accent-2); }
 /* Kontur / Schatten / Farbrampe */
 .fx-color { display: flex; gap: 8px; align-items: center; }
 #modal-body .field-row[hidden] { display: none; }
