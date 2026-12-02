@@ -233,7 +233,7 @@ function newTab() {
 /* Leerer Startbildschirm, wenn der letzte Tab geschlossen ist (wie bei Pyxel Edit / Aseprite).
    Intern bleibt ein leeres Dokument, damit nichts kaputtgeht – es ist nur verdeckt und gesperrt. */
 let emptyState = false;
-const EMPTY_OK = new Set(['new', 'open', 'import', 'tab-new', 'recent', 'guide', 'shortcuts', 'about', 'update-check', 'toggle-autoupdate', 'toggle-theme', 'lang-de', 'lang-en']);
+const EMPTY_OK = new Set(['new', 'open', 'import', 'tab-new', 'recent', 'guide', 'shortcuts', 'whats-new', 'about', 'update-check', 'toggle-autoupdate', 'toggle-theme', 'lang-de', 'lang-en']);
 function setEmptyState(on) {
   emptyState = on;
   $('#empty-state').hidden = !on;
