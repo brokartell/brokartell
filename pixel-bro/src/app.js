@@ -1995,15 +1995,16 @@ async function replaceColorDialog(from) {
         </div>
       </div>
     </div>
-    ${others.length ? `<div class="field"><label>Farben im Bild – zum Übernehmen anklicken</label><div class="rc-colors">${others.map((c) => `<button type="button" class="rc-c" data-c="${c}" style="background:${cssColor(c)}" title="${toHex(c).toUpperCase()} · ${usedCounts.get(c) || 0} Pixel"></button>`).join('')}</div></div>` : ''}
+    <div class="field rc-field"><label>${others.length ? 'Farben im Bild – zum Übernehmen anklicken' : 'Neue Farbe wählen'}</label><div class="rc-colors"><button type="button" class="rc-c rc-clear" data-c="0" title="${t('Transparent – Farbe aus dem Bild löschen')}"></button>${others.map((c) => `<button type="button" class="rc-c" data-c="${c}" style="background:${cssColor(c)}" title="${toHex(c).toUpperCase()} · ${usedCounts.get(c) || 0} Pixel"></button>`).join('')}</div><p class="hint">${t('Das erste Feld (kariert) = transparent: löscht die Farbe überall, wie mit dem Radierer.')}</p></div>
     <p class="hint">${t('Betrifft')} ${usedCounts.get(from) || 0} ${t('Pixel in allen Ebenen und Frames. Die Deckkraft bleibt erhalten.')}</p>`);
   const hex = body.querySelector('#rc-hex'), nat = body.querySelector('#rc-native'), prev = body.querySelector('#rc-prev');
   let chosen = from;
   const show = (c, from_) => {
     chosen = c;
-    prev.style.background = cssColor(c);
-    if (from_ !== 'hex') hex.value = toHex(c).toUpperCase();
-    if (from_ !== 'native') nat.value = toHex(c).slice(0, 7);
+    prev.style.background = c === 0 ? '' : cssColor(c);
+    prev.classList.toggle('rc-clear', c === 0);
+    if (from_ !== 'hex') hex.value = c === 0 ? t('Transparent') : toHex(c).toUpperCase();
+    if (from_ !== 'native' && c !== 0) nat.value = toHex(c).slice(0, 7);
     hex.classList.remove('bad');
     body.querySelectorAll('.rc-c').forEach((b) => b.classList.toggle('active', +b.dataset.c === c));
   };
@@ -2018,17 +2019,19 @@ async function replaceColorDialog(from) {
   const ok = await modal({ title: 'Farbe überall ersetzen', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Ersetzen', value: true, primary: true }] });
   if (!ok) return;
   const [r, g, b] = unpack(chosen);
-  const to = pack(r, g, b, unpack(from)[3]);
+  const to = chosen === 0 ? 0 : pack(r, g, b, unpack(from)[3]); // transparent = Farbe löschen
   if (to === from) return;
   commitFloat(false);
   pushUndo();
   let n = 0;
   for (const L of doc.layers) for (const f of L.frames) for (let i = 0; i < f.length; i++) if (f[i] === from) { f[i] = to; n++; }
-  if (settings.primary === from) settings.primary = to;
-  if (settings.secondary === from) settings.secondary = to;
+  if (to) { // beim Löschen (transparent) bleiben Primär-/Sekundärfarbe unverändert
+    if (settings.primary === from) settings.primary = to;
+    if (settings.secondary === from) settings.secondary = to;
+  }
   afterPaint();
   updateColorUI();
-  toast(t('{n} Pixel umgefärbt', { n }));
+  toast(to ? t('{n} Pixel umgefärbt', { n }) : t('Farbe gelöscht – {n} Pixel sind jetzt transparent', { n }));
 }
 
 /* ---------- Ebenen ---------- */

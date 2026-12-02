@@ -471,6 +471,10 @@ select {
 .rc-c { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line-2); cursor: pointer; padding: 0; }
 .rc-c:hover { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 .rc-c.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* „Transparent“ im Ersetzen-Fenster: Karomuster wie im Bild */
+.rc-clear { background: conic-gradient(var(--checker-a) 25%, var(--checker-b) 0 50%, var(--checker-a) 0 75%, var(--checker-b) 0) 0 0 / 10px 10px !important; }
+.rc-field { margin-top: 10px; }
+.rc-field .hint { margin-top: 6px; }
 #modal-body input[type="color"] { width: 100%; height: 40px; padding: 0; border: 1px solid var(--line-2); border-radius: 8px; background: none; cursor: pointer; }
 
 /* Nur in der Windows-App */
