@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0 – Kontur, Schatten & Farbrampe
+- Bild → Kontur …: 1-Pixel-Kontur um alle nicht-transparenten Pixel der aktuellen Ebene bzw. Auswahl (oben/unten/links/rechts) – feste Farbe oder „farbig“ (dunklere Version der Nachbarfarbe: Helligkeit −35 %, Farbton leicht Richtung Blau). Ersetzt „Umriss hinzufügen“
+- Bild → Schatten …: Schlagschatten (Form um X/Y versetzt, Standard 1/1) oder Bodenschatten (flache Ellipse unter dem Objekt), nur auf transparente Pixel, eigene Schattenfarbe
+- Kontur und Schatten wahlweise auf alle Frames; Einstellungen werden gemerkt; Rückgängig wie gewohnt
+- Farbrampe (Knopf bei „Farbe & Palette“ oder Bild → Farbrampe …): Grundfarbe und 3–7 Stufen, dunkler → Richtung 240°, heller → Richtung 60°, Mitteltöne etwas satter; Klick auf eine Stufe = Primärfarbe, „In Palette übernehmen“ fügt alle hinzu
+- Die Ergebnisse sind normale Pixel und werden von der GB-Studio-Prüfung (Farbe und klassisch) erfasst
+
 ## 1.8.4
 - Spritesheet-Export: „Anordnung“ steht oben, Skalierung und Hinweis zeigen die Größe des ganzen Spritesheets (z. B. 3 Frames → 48 × 16 px)
 - Haken bei Ansicht → „Kachelraster …“ passt sich sofort an (blieb nach „Aus“ stehen)
