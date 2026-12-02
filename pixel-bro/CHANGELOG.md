@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.3 – Große Bilder
+- Zoom unter 100 % (75 %, 50 %, 25 %) – „Einpassen“ zeigt große Bilder (z. B. 960 × 859) komplett; Kachelränder der GB-Prüfung und Kachelraster werden bei kleinem Zoom ausgeblendet
+- GB-Studio-Prüfung bei großen, bunten Bildern viel schneller (hing vorher): Paletten werden weiter genau wie in GB Studio zusammengelegt, nur ohne unnötige Wiederholungen; Tausch-Tipps nur bei knapp zu vielen Paletten; lange Listen gekürzt
+- Schatten-Fenster: mehr Abstand zwischen Farbfeld und Hinweis
+
 ## 1.9.2
 - Farbe überall ersetzen: neues Feld „Transparent“ (kariert) löscht eine Farbe im ganzen Bild – z. B. den Hintergrund eines Logos; mehr Abstand im Fenster
 - Hilfe → Was ist neu? funktioniert auch auf dem Startbildschirm (ohne offenes Bild)

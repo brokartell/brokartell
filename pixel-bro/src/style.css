@@ -679,3 +679,5 @@ body.no-tabs #zoom-hud, body.no-tabs #gb-hud, body.no-tabs #gb-legend, body.no-t
 #tool-loupe.active { background: var(--accent-soft); color: var(--accent-2); box-shadow: inset 0 0 0 1.5px var(--accent); }
 /* Etwas Luft unter den Umschaltern (Feste Farbe / Farbig, Schlagschatten / Bodenschatten) */
 .fx-seg { margin-bottom: 8px; }
+/* Etwas Luft zwischen Farbfeld und Hinweistext (Schatten, Kontur feste Farbe) */
+#modal-body .field:has(.fx-color) { margin-bottom: 6px; }
