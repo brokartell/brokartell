@@ -84,6 +84,7 @@ const settings = {
   mirrorY: false,
   grid: true,
   onion: false,
+  fillPreview: true,
   loupe: false,
   loupeZoom: 14,
   tile: false,
@@ -1442,7 +1443,7 @@ function fillRegion(buf, x, y, contiguous) {
   return mask;
 }
 function drawFillPreview() {
-  if (activeTool() !== 'bucket' || drag || !hover || float) return;
+  if (settings.fillPreview === false || activeTool() !== 'bucket' || drag || !hover || float) return;
   const x = hover.wx ?? hover.x, y = hover.wy ?? hover.y;
   if (x < 0 || y < 0 || x >= doc.w || y >= doc.h || !inSel(x, y)) return;
   const contiguous = settings.contiguous && !shiftDown;
@@ -3635,7 +3636,7 @@ async function gbPaletteDialog() {
 
 /* ---------- Werkzeugauswahl ---------- */
 const TOOL_OPTIONS = {
-  pen: ['size', 'pp'], eraser: ['size'], bucket: ['contig'], picker: [],
+  pen: ['size', 'pp'], eraser: ['size'], bucket: ['contig', 'fillprev'], picker: [],
   line: ['size'], rect: ['size', 'fill'], ellipse: ['size', 'fill'],
   select: [], wand: ['contig'], move: [], dither: ['size'], shade: ['size', 'shade'], hand: [], replace: ['size'],
   gradient: ['grad', 'contig'], spray: ['size', 'spray'], text: [],
@@ -3654,6 +3655,7 @@ function setTool(t) {
   $('#opt-fill').hidden = !opts.includes('fill');
   $('#opt-pp').hidden = !opts.includes('pp');
   $('#opt-contig').hidden = !opts.includes('contig');
+  $('#opt-fillprev').hidden = !opts.includes('fillprev');
   $('#opt-shade').hidden = !opts.includes('shade');
   $('#opt-grad').hidden = !opts.includes('grad');
   $('#opt-spray').hidden = !opts.includes('spray');
@@ -4209,8 +4211,8 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion } = settings;
-    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion, fillPreview } = settings;
+    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion, fillPreview }));
   } catch (e) { /* ignorieren */ }
 }
 /* ---------- „Was ist neu?“ (seit 1.9.1) ----------
@@ -4444,7 +4446,7 @@ function run(cmd) {
 const GUIDE_TOOLS = {
   pen: ['Stift', 'Pen', 'Zeichnet Pixel. Pinselgröße oben einstellen, „Pixel-Perfect“ glättet Linien. Rechtsklick zeichnet mit der Zweitfarbe.', 'Draws pixels. Set the brush size at the top, “Pixel-Perfect” smooths lines. Right-click draws with the secondary color.'],
   eraser: ['Radierer', 'Eraser', 'Macht Pixel durchsichtig.', 'Makes pixels transparent.'],
-  bucket: ['Füllen', 'Fill', 'Füllt die angeklickte Fläche, so weit dieselbe Farbe ohne Unterbrechung weiterläuft – hängt eine Wiese überall zusammen, wird die ganze Wiese gefüllt. „Zusammenhängend“ aus = jedes Pixel dieser Farbe auf der Ebene. Nur ein Kästchen füllen: erst mit der Auswahl (M) markieren, Füllen bleibt in der Auswahl. Beim Drüberfahren zeigt eine lila Vorschau, was gefüllt würde.', 'Fills the clicked area as far as the same colour continues without a break – if a meadow is connected everywhere, the whole meadow is filled. Turn off “Contiguous” to fill every pixel of that colour on the layer. To fill just a box: select it first (M), filling stays inside the selection. While hovering, a purple preview shows what would be filled.'],
+  bucket: ['Füllen', 'Fill', 'Füllt die angeklickte Fläche, so weit dieselbe Farbe ohne Unterbrechung weiterläuft – hängt eine Wiese überall zusammen, wird die ganze Wiese gefüllt. „Zusammenhängend“ aus = jedes Pixel dieser Farbe auf der Ebene. Nur ein Kästchen füllen: erst mit der Auswahl (M) markieren, Füllen bleibt in der Auswahl. Beim Drüberfahren zeigt eine lila Vorschau, was gefüllt würde (oben mit „Füll-Vorschau“ abschaltbar).', 'Fills the clicked area as far as the same colour continues without a break – if a meadow is connected everywhere, the whole meadow is filled. Turn off “Contiguous” to fill every pixel of that colour on the layer. To fill just a box: select it first (M), filling stays inside the selection. While hovering, a purple preview shows what would be filled (can be turned off with “Fill preview” at the top).'],
   gradient: ['Verlauf', 'Gradient', 'Ziehen: Verlauf von Primär- zu Zweitfarbe in 2–16 Stufen, wahlweise mit Dithering. Füllt die Auswahl oder die Fläche.', 'Drag: gradient from primary to secondary color in 2–16 steps, optionally dithered. Fills the selection or area.'],
   picker: ['Pipette', 'Picker', 'Nimmt eine Farbe aus dem Bild. Geht auch jederzeit mit gedrückter Alt-Taste.', 'Picks a color from the image. Also works anytime by holding Alt.'],
   line: ['Linie', 'Line', 'Gerade Linie. Umschalt rastet in 45°-Schritten ein.', 'Straight line. Shift snaps to 45° steps.'],
@@ -4814,6 +4816,7 @@ new ResizeObserver(() => requestRender()).observe(stage);
 $('#brush-size').addEventListener('input', (e) => setBrushSize(+e.target.value));
 $('#opt-filled').addEventListener('change', (e) => { settings.filled = e.target.checked; saveSettings(); });
 $('#opt-pixelperfect').addEventListener('change', (e) => { settings.pixelPerfect = e.target.checked; saveSettings(); });
+$('#opt-fillpreview').addEventListener('change', (e) => { settings.fillPreview = e.target.checked; saveSettings(); requestRender(); });
 $('#opt-contiguous').addEventListener('change', (e) => { settings.contiguous = e.target.checked; saveSettings(); requestRender(); });
 $('#shade-strength').addEventListener('input', (e) => { settings.shade = +e.target.value; saveSettings(); });
 $('#opt-mirror-x').addEventListener('change', (e) => { settings.mirrorX = e.target.checked; saveSettings(); });
@@ -5045,6 +5048,7 @@ function init() {
   $('#opt-filled').checked = settings.filled;
   $('#opt-pixelperfect').checked = settings.pixelPerfect;
   $('#opt-contiguous').checked = settings.contiguous;
+  $('#opt-fillpreview').checked = settings.fillPreview !== false;
   $('#shade-strength').value = settings.shade;
   $('#opt-mirror-x').checked = settings.mirrorX;
   $('#opt-mirror-y').checked = settings.mirrorY;
