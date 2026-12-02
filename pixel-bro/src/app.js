@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.8.4';
+const APP_VERSION = '1.9.0';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -1765,18 +1765,213 @@ function resizeDoc(nw, nh, mode, anchor) {
   zoomFit();
 }
 
-function addOutline() {
+/* ---------- Kontur, Schlagschatten, Farbrampe (seit 1.9.0) ----------
+   Kontur und Schatten wirken auf die aktuelle Ebene (wahlweise alle Frames) und nur innerhalb der Auswahl.
+   Die Ergebnisse sind normale Pixel – die GB-Studio-Prüfung (Farbe und klassisch) erfasst sie automatisch. */
+/** Farbton h (0–1) um höchstens deg Grad Richtung target (Grad) drehen */
+function hueToward(h, target, deg) {
+  const cur = h * 360;
+  const d = ((target - cur + 540) % 360) - 180;
+  return (((cur + Math.sign(d) * Math.min(Math.abs(d), deg)) % 360) + 360) % 360 / 360;
+}
+/** Dunklere Konturfarbe aus einer Nachbarfarbe: Helligkeit −35 %, Farbton leicht Richtung Blau */
+function darkerShade(u) {
+  const [r, g, b] = unpack(u);
+  const [h, s, l] = rgbToHsl(r, g, b);
+  const [nr, ng, nb] = hslToRgb(s < 0.04 ? h : hueToward(h, 240, 12), s, l * 0.65);
+  return pack(nr, ng, nb, 255);
+}
+/** Farbwahl für Dialoge: Farbfeld + HEX-Feld, gibt { html, get } zurück */
+function fxColorField(id, label, value) {
+  const html = `<div class="field"><label>${t(label)}</label><div class="fx-color"><input type="color" id="${id}-c" value="${toHex(value)}"><input type="text" id="${id}-h" class="mono" maxlength="7" spellcheck="false" value="${toHex(value).toUpperCase()}" data-nofocus></div></div>`;
+  const wire = (body) => {
+    const c = body.querySelector(`#${id}-c`), hx = body.querySelector(`#${id}-h`);
+    c.oninput = () => { hx.value = c.value.toUpperCase(); };
+    hx.oninput = () => { const v = parseHex(hx.value); if (v !== null) c.value = toHex(v); };
+    hx.onkeydown = (e) => e.stopPropagation();
+    return () => parseHex(hx.value) ?? parseHex(c.value);
+  };
+  return { html, wire };
+}
+/** Umschalter mit Knöpfen (wie Game Boy Color / klassisch) */
+function fxSeg(id, opts, active) {
+  return `<div class="gb-mode fx-seg" id="${id}" role="group">${opts.map(([v, label]) => `<button type="button" class="gb-mode-btn${v === active ? ' active' : ''}" data-v="${v}">${t(label)}</button>`).join('')}</div>`;
+}
+function wireSeg(body, id, onChange) {
+  const box = body.querySelector('#' + id);
+  box.querySelectorAll('button').forEach((b) => b.onclick = () => {
+    box.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+    if (onChange) onChange(b.dataset.v);
+  });
+  return () => box.querySelector('.active').dataset.v;
+}
+/** Welche Frames der aktuellen Ebene bearbeitet werden */
+function fxFrames(all) {
+  const L = doc.layers[cur.layer];
+  return all ? L.frames : [L.frames[cur.frame]];
+}
+const fxAllFramesField = () => frameCount() > 1
+  ? `<label class="toggle fx-all"><input type="checkbox" id="fx-all"><span>${t('Auf alle Frames anwenden ({n})', { n: frameCount() })}</span></label>` : '';
+
+async function outlineDialog() {
   commitFloat(false);
+  const fx = settings.fx || (settings.fx = {});
+  const col = fxColorField('ol', 'Konturfarbe', fx.outlineColor ?? settings.primary);
+  const body = el(`<div class="field"><label>${t('Farbe')}</label>${fxSeg('ol-mode', [['fixed', 'Feste Farbe'], ['shade', 'Farbig (dunkler)']], fx.outlineMode || 'fixed')}</div>
+    <div id="ol-fixed">${col.html}</div>
+    <p class="hint" id="ol-shade-hint" hidden>${t('Jeder Konturpixel bekommt eine dunklere Version der Nachbarfarbe (Helligkeit −35 %, Farbton leicht Richtung Blau).')}</p>
+    ${fxAllFramesField()}
+    <p class="hint">${t('1 Pixel um alle nicht-transparenten Pixel der aktuellen Ebene (oben, unten, links, rechts)')}${sel ? ' · ' + t('nur in der Auswahl') : ''}.</p>`);
+  const getCol = col.wire(body);
+  const sync = (m) => { body.querySelector('#ol-fixed').hidden = m !== 'fixed'; body.querySelector('#ol-shade-hint').hidden = m !== 'shade'; };
+  const getMode = wireSeg(body, 'ol-mode', sync);
+  sync(fx.outlineMode || 'fixed');
+  const ok = await modal({ title: 'Kontur', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Kontur ziehen', value: true, primary: true }] });
+  if (!ok) return;
+  const mode = getMode(), color = getCol() ?? settings.primary;
+  const all = !!(body.querySelector('#fx-all') && body.querySelector('#fx-all').checked);
+  Object.assign(fx, { outlineMode: mode, outlineColor: color }); saveSettings();
   pushUndo();
-  const buf = curBuf(), src = buf.slice(), { w, h } = doc;
+  let n = 0;
+  for (const buf of fxFrames(all)) n += applyOutline(buf, mode, color);
+  afterPaint();
+  toast(n ? t('Kontur gezogen – {n} Pixel', { n }) : t('Keine Stelle für eine Kontur gefunden'));
+}
+function applyOutline(buf, mode, color) {
+  const src = buf.slice(), { w, h } = doc;
   const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && (src[y * w + x] >>> 24) > 0;
+  let n = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (op(x, y) || !inSel(x, y)) continue;
-    if (op(x - 1, y) || op(x + 1, y) || op(x, y - 1) || op(x, y + 1)) buf[y * w + x] = settings.primary;
+    const nb = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => op(a, b));
+    if (!nb.length) continue;
+    if (mode === 'shade') {
+      // häufigste Nachbarfarbe nehmen (bei Gleichstand die erste)
+      const cnt = new Map();
+      for (const [a, b] of nb) { const u = src[b * w + a] | 0xff000000; cnt.set(u >>> 0, (cnt.get(u >>> 0) || 0) + 1); }
+      let best = 0, bn = -1;
+      for (const [u, c] of cnt) if (c > bn) { best = u; bn = c; }
+      buf[y * w + x] = darkerShade(best);
+    } else buf[y * w + x] = color;
+    n++;
   }
-  afterPaint();
-  toast('Umriss in Primärfarbe hinzugefügt');
+  return n;
 }
+
+async function shadowDialog() {
+  commitFloat(false);
+  const fx = settings.fx || (settings.fx = {});
+  const col = fxColorField('sh', 'Schattenfarbe', fx.shadowColor ?? parseHex('#222034'));
+  const body = el(`<div class="field"><label>${t('Art')}</label>${fxSeg('sh-mode', [['drop', 'Schlagschatten'], ['ground', 'Bodenschatten']], fx.shadowMode || 'drop')}</div>
+    <div class="field-row" id="sh-drop"><div class="field"><label>${t('Versatz X')}</label><input type="number" id="sh-x" min="-16" max="16" value="${fx.shadowX ?? 1}"></div>
+      <div class="field"><label>${t('Versatz Y')}</label><input type="number" id="sh-y" min="-16" max="16" value="${fx.shadowY ?? 1}"></div></div>
+    <div class="field-row" id="sh-ground" hidden><div class="field"><label>${t('Breite (% vom Objekt)')}</label><input type="number" id="sh-w" min="20" max="200" value="${fx.groundW ?? 90}"></div>
+      <div class="field"><label>${t('Höhe (px)')}</label><input type="number" id="sh-h" min="1" max="64" value="${fx.groundH ?? 3}"></div></div>
+    ${col.html}
+    ${fxAllFramesField()}
+    <p class="hint" id="sh-hint"></p>`);
+  const getCol = col.wire(body);
+  const hints = { drop: t('Die Form des Objekts wird versetzt in der Schattenfarbe gezeichnet – nur auf transparente Pixel, das Objekt bleibt unverändert.'),
+    ground: t('Flache Ellipse unter dem Objekt (an der untersten Zeile) – nur auf transparente Pixel.') };
+  const sync = (m) => { body.querySelector('#sh-drop').hidden = m !== 'drop'; body.querySelector('#sh-ground').hidden = m !== 'ground'; body.querySelector('#sh-hint').textContent = hints[m] + (sel ? ' ' + t('Nur das Objekt in der Auswahl.') : ''); };
+  const getMode = wireSeg(body, 'sh-mode', sync);
+  sync(fx.shadowMode || 'drop');
+  const ok = await modal({ title: 'Schatten', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Schatten zeichnen', value: true, primary: true }] });
+  if (!ok) return;
+  const num = (id, d, a, b) => clamp(parseInt(body.querySelector(id).value) || d, a, b);
+  const o = { mode: getMode(), color: getCol() ?? parseHex('#222034'), dx: num('#sh-x', 0, -16, 16), dy: num('#sh-y', 0, -16, 16), gw: num('#sh-w', 90, 20, 200), gh: num('#sh-h', 3, 1, 64) };
+  if (o.mode === 'drop' && !o.dx && !o.dy) return toast('Versatz 0/0 – der Schatten läge unter dem Objekt');
+  const all = !!(body.querySelector('#fx-all') && body.querySelector('#fx-all').checked);
+  Object.assign(fx, { shadowMode: o.mode, shadowColor: o.color, shadowX: o.dx, shadowY: o.dy, groundW: o.gw, groundH: o.gh }); saveSettings();
+  pushUndo();
+  let n = 0;
+  for (const buf of fxFrames(all)) n += applyShadow(buf, o);
+  afterPaint();
+  toast(n ? t('Schatten gezeichnet – {n} Pixel', { n }) : t('Kein Platz für einen Schatten (keine transparenten Pixel daneben)'));
+}
+function applyShadow(buf, o) {
+  const src = buf.slice(), { w, h } = doc;
+  const solid = (i) => (src[i] >>> 24) > 0;
+  let n = 0;
+  const put = (x, y) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const i = y * w + x;
+    if (solid(i) || buf[i] === o.color) return; // nur auf transparente Pixel
+    buf[i] = o.color; n++;
+  };
+  if (o.mode === 'drop') {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid(y * w + x) && inSel(x, y)) put(x + o.dx, y + o.dy);
+    return n;
+  }
+  // Bodenschatten: Ellipse unter dem Objekt (Umriss des Objekts in der Auswahl)
+  let x0 = w, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid(y * w + x) && inSel(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+  if (x1 < 0) return 0;
+  const ew = Math.max(2, Math.round((x1 - x0 + 1) * o.gw / 100)), eh = Math.max(1, o.gh);
+  // Ellipse sitzt größtenteils unter dem Objekt, ein Drittel überlappt die unterste Zeile (wirkt wie Schatten an den Füßen)
+  const cx = (x0 + x1 + 1) / 2, cy = y1 + 1 + eh / 2 - Math.floor(eh / 3);
+  const rx = ew / 2, ry = eh / 2;
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+    const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
+    if (nx * nx + ny * ny <= 1) put(x, y);
+  }
+  return n;
+}
+
+/** Farbrampe aus einer Grundfarbe: dunkler → Farbton Richtung 240°, heller → Richtung 60°, Mitteltöne etwas satter.
+ *  Die Grundfarbe selbst bleibt genau erhalten und sitzt in der Mitte. */
+function buildRamp(base, steps) {
+  const [r, g, b] = unpack(base);
+  const [h, s, l] = rgbToHsl(r, g, b);
+  const mid = Math.floor((steps - 1) / 2);
+  const lMin = Math.max(0.06, l * 0.28), lMax = Math.min(0.94, l + (1 - l) * 0.72);
+  const out = [];
+  for (let i = 0; i < steps; i++) {
+    if (i === mid) { out.push(pack(r, g, b, 255)); continue; }
+    const dark = i < mid;
+    const k = dark ? (mid - i) / mid : (i - mid) / (steps - 1 - mid); // 0 = Grundfarbe, 1 = äußerste Stufe
+    const nl = dark ? l - (l - lMin) * k : l + (lMax - l) * k;
+    const nh = s < 0.04 ? h : hueToward(h, dark ? 240 : 60, (dark ? 28 : 22) * k);
+    const ns = Math.min(1, s * (1.14 - 0.3 * k)); // nah an der Mitte satter, an den Enden etwas weniger
+    const [cr, cg, cb] = hslToRgb(nh, ns, nl);
+    out.push(pack(cr, cg, cb, 255));
+  }
+  return out;
+}
+async function rampDialog() {
+  const fx = settings.fx || (settings.fx = {});
+  const col = fxColorField('rp', 'Grundfarbe', settings.primary);
+  const steps0 = clamp(fx.rampSteps || 5, 3, 7);
+  const body = el(`${col.html}
+    <div class="field"><label>${t('Stufen')}</label><div class="fx-steps"><input type="range" id="rp-n" min="3" max="7" value="${steps0}"><span id="rp-nv" class="mono">${steps0}</span></div></div>
+    <div class="fx-ramp" id="rp-out"></div>
+    <p class="hint">${t('Dunklere Stufen werden kühler (Richtung Blau), hellere wärmer (Richtung Gelb), die Mitte etwas kräftiger. Klick auf eine Farbe = Primärfarbe.')}</p>`);
+  const getCol = col.wire(body);
+  let ramp = [];
+  const draw = () => {
+    const n = +body.querySelector('#rp-n').value;
+    body.querySelector('#rp-nv').textContent = n;
+    ramp = buildRamp(getCol() ?? settings.primary, n);
+    const out = body.querySelector('#rp-out');
+    out.innerHTML = ramp.map((u, i) => `<button type="button" class="fx-rsw" data-i="${i}" style="background:${toHex(u)}" title="${toHex(u).toUpperCase()}"></button>`).join('');
+    out.querySelectorAll('.fx-rsw').forEach((b) => b.onclick = () => { settings.primary = ramp[+b.dataset.i]; updateColorUI(); toast(t('Primärfarbe: {hex}', { hex: toHex(settings.primary).toUpperCase() })); });
+  };
+  body.querySelector('#rp-n').oninput = draw;
+  body.querySelector('#rp-c').addEventListener('input', draw);
+  body.querySelector('#rp-h').addEventListener('input', draw);
+  draw();
+  const ok = await modal({ title: 'Farbrampe', body, actions: [{ label: 'Schließen', value: false }, { label: 'In Palette übernehmen', value: true, primary: true }] });
+  fx.rampSteps = +body.querySelector('#rp-n').value; saveSettings();
+  if (!ok) return;
+  if (isLivePalette()) settings.palette = settings.palette.slice(); // „Benutzte Farben“ → eigene Palette
+  const add = ramp.filter((u) => !settings.palette.includes(u));
+  if (!add.length) return toast('Alle Farben der Rampe sind schon in der Palette');
+  const hadCustom = !!currentCustom();
+  settings.palette.push(...add);
+  paletteEdited(); // bei Vorlagen entsteht eine eigene Kopie (eigene Meldung)
+  if (hadCustom) toast(t('{n} Farben der Rampe zur Palette hinzugefügt', { n: add.length }));
+}
+
 function replaceColor() {
   commitFloat(false);
   pushUndo();
@@ -3949,8 +4144,8 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat } = settings;
-    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx } = settings;
+    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx }));
   } catch (e) { /* ignorieren */ }
 }
 function loadSettings() {
@@ -4028,7 +4223,9 @@ const commands = {
   'flip-v': () => transform('v'),
   rotate: () => transform('r'),
   'replace-color': replaceColor,
-  outline: addOutline,
+  outline: outlineDialog,
+  shadow: shadowDialog,
+  ramp: rampDialog,
   'gb-palettes': gbPaletteDialog,
   'clear-layer': () => { commitFloat(false); pushUndo(); curBuf().fill(0); afterPaint(); },
   'toggle-grid': () => toggleSetting('grid', '#opt-grid'),
@@ -4213,7 +4410,13 @@ const GUIDE = [
         <li>Spiegeln (Umschalt+H / Umschalt+V), 90° drehen (Umschalt+R) – ist etwas ausgewählt oder eingefügt, gilt es nur für die Auswahl (z. B. kopierten Stuhl drehen)</li>
         <li><b>Auswahl stauchen / strecken:</b> an den lila Ecken oder Seiten ziehen – Pixel für Pixel. Pixel Bro nimmt dabei gleichförmige Zeilen und Spalten weg (oder verdoppelt sie), Räder, Ränder und Details bleiben, z. B. ein Kart 2 Pixel kürzer machen</li>
         <li><b>Doppelt so groß / halb so groß:</b> ×2 und ÷2 oben in der Leiste (½ · 2× · 3× · 4×)</li>
-        <li>Farbe ersetzen in allen Frames, Umriss hinzufügen, Ebene leeren</li></ul>
+        <li>Farbe ersetzen in allen Frames, Ebene leeren</li></ul>
+      <h4>Kontur, Schatten, Farbrampe</h4>
+      <ul><li><b>Bild → Kontur …</b>: zieht 1 Pixel um alles Nicht-Transparente der aktuellen Ebene (oder nur in der Auswahl) – in einer <b>festen Farbe</b> oder <b>farbig</b> (jeweils eine dunklere, leicht bläuliche Version der Nachbarfarbe)</li>
+        <li><b>Bild → Schatten …</b>: <b>Schlagschatten</b> (Form um X/Y versetzt, Standard 1/1) oder <b>Bodenschatten</b> (flache Ellipse unter dem Objekt) – gezeichnet nur auf transparente Pixel</li>
+        <li>Beide wahlweise <b>auf alle Frames</b> – praktisch für Animationen</li>
+        <li><b>Farbrampe</b> (Knopf mit den Balken bei „Farbe &amp; Palette“ oder Bild → Farbrampe …): aus einer Grundfarbe 3–7 Stufen erzeugen – dunkler wird kühler, heller wärmer. Klick auf eine Stufe = Primärfarbe, „In Palette übernehmen“ fügt alle hinzu</li>
+        <li>Alles sind normale Pixel – die <b>GB-Studio-Prüfung</b> erfasst sie wie gewohnt (z. B. neue Farben im klassischen Modus)</li></ul>
       <h4>Hilfen beim Zeichnen</h4>
       <ul><li><b>Spiegel ↔ / ↕</b>: zeichnet gleichzeitig gespiegelt – ideal für symmetrische Figuren</li>
         <li><b>Raster</b> (#) zeigt jeden Pixel, <b>Kachelraster</b> (Ansicht) z. B. alle 8 Pixel für Game-Boy-Kacheln</li>
@@ -4225,7 +4428,13 @@ const GUIDE = [
         <li>Flip (Shift+H / Shift+V), rotate 90° (Shift+R) – with a selection or pasted object, only that is flipped or rotated</li>
         <li><b>Squash / stretch a selection:</b> drag the purple corners or sides – pixel by pixel. Pixel Bro removes (or doubles) uniform rows and columns, wheels, edges and details stay, e.g. make a kart 2 pixels shorter</li>
         <li><b>Double / half size:</b> ×2 and ÷2 in the bar at the top (½ · 2× · 3× · 4×)</li>
-        <li>Replace color in all frames, add outline, clear layer</li></ul>
+        <li>Replace color in all frames, clear layer</li></ul>
+      <h4>Outline, shadow, colour ramp</h4>
+      <ul><li><b>Image → Outline …</b>: adds 1 pixel around everything non-transparent on the current layer (or only in the selection) – in a <b>fixed colour</b> or <b>coloured</b> (a darker, slightly bluish version of each neighbour colour)</li>
+        <li><b>Image → Shadow …</b>: <b>drop shadow</b> (shape offset by X/Y, default 1/1) or <b>ground shadow</b> (flat ellipse under the object) – drawn only on transparent pixels</li>
+        <li>Both optionally <b>on all frames</b> – handy for animations</li>
+        <li><b>Colour ramp</b> (button with the bars at “Colour &amp; palette” or Image → Colour ramp …): create 3–7 steps from a base colour – darker gets cooler, lighter warmer. Click a step = primary colour, “Add to palette” adds them all</li>
+        <li>They are normal pixels – the <b>GB Studio check</b> picks them up as usual (e.g. new colours in classic mode)</li></ul>
       <h4>Drawing helpers</h4>
       <ul><li><b>Mirror ↔ / ↕</b>: draws mirrored at the same time – great for symmetric characters</li>
         <li><b>Grid</b> (#) shows every pixel, <b>tile grid</b> (View) e.g. every 8 pixels for Game Boy tiles</li>
@@ -4524,6 +4733,7 @@ $('#pal-add').addEventListener('click', () => {
   paletteEdited();
 });
 $('#pal-from-image').addEventListener('click', paletteFromImageDialog);
+$('#pal-ramp').addEventListener('click', rampDialog);
 $('#gb-hud-open').addEventListener('click', gbPaletteDialog);
 $('#gb-hud-close').addEventListener('click', () => setGbView(false));
 $('#gb-legend').addEventListener('click', (e) => {
