@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.2
+- Farbe überall ersetzen: neues Feld „Transparent“ (kariert) löscht eine Farbe im ganzen Bild – z. B. den Hintergrund eines Logos; mehr Abstand im Fenster
+- Hilfe → Was ist neu? funktioniert auch auf dem Startbildschirm (ohne offenes Bild)
+- „Was ist neu?“: bei vielen Einträgen scrollt nur die Liste, höchstens 6 Einträge
+- Kontur und Schatten: mehr Abstand unter den Umschaltern, Hinweis „(Helligkeit −35 %, …)“ in eigener Zeile
+
 ## 1.9.1 – Was ist neu?
 - Nach einem Update erscheint beim ersten Start einmal ein Fenster mit den Neuerungen – in der Sprache, die zuletzt eingestellt war (Deutsch oder Englisch)
 - Übersprungene Versionen werden zusammen gezeigt, bei einer Neuinstallation erscheint nichts
