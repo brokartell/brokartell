@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4 – Füll-Vorschau
+- Füll-Eimer: Beim Drüberfahren wird die Fläche, die ein Klick füllen würde, lila hervorgehoben – beachtet „Zusammenhängend“, Umschalt und die Auswahl
+- Bessere Erklärung am Schalter „Zusammenhängend“ und in der Anleitung, mit Tipp „erst Auswahl (M), dann Füllen“
+
 ## 1.9.3 – Große Bilder
 - Zoom unter 100 % (75 %, 50 %, 25 %) – „Einpassen“ zeigt große Bilder (z. B. 960 × 859) komplett; Kachelränder der GB-Prüfung und Kachelraster werden bei kleinem Zoom ausgeblendet
 - GB-Studio-Prüfung bei großen, bunten Bildern viel schneller (hing vorher): Paletten werden weiter genau wie in GB Studio zusammengelegt, nur ohne unnötige Wiederholungen; Tausch-Tipps nur bei knapp zu vielen Paletten; lange Listen gekürzt
