@@ -1819,7 +1819,7 @@ async function outlineDialog() {
   const col = fxColorField('ol', 'Konturfarbe', fx.outlineColor ?? settings.primary);
   const body = el(`<div class="field"><label>${t('Farbe')}</label>${fxSeg('ol-mode', [['fixed', 'Feste Farbe'], ['shade', 'Farbig (dunkler)']], fx.outlineMode || 'fixed')}</div>
     <div id="ol-fixed">${col.html}</div>
-    <p class="hint" id="ol-shade-hint" hidden>${t('Jeder Konturpixel bekommt eine dunklere Version der Nachbarfarbe (Helligkeit −35 %, Farbton leicht Richtung Blau).')}</p>
+    <p class="hint" id="ol-shade-hint" hidden>${t('Jeder Konturpixel bekommt eine dunklere Version der Nachbarfarbe.')}<br>${t('(Helligkeit −35 %, Farbton leicht Richtung Blau)')}</p>
     ${fxAllFramesField()}
     <p class="hint">${t('1 Pixel um alle nicht-transparenten Pixel der aktuellen Ebene (oben, unten, links, rechts)')}${sel ? ' · ' + t('nur in der Auswahl') : ''}.</p>`);
   const getCol = col.wire(body);
