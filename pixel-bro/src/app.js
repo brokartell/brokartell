@@ -4184,13 +4184,17 @@ const WHATS_NEW = [
 ];
 const verNum = (v) => String(v || '0').split('.').map((x) => parseInt(x, 10) || 0).reduce((a, x) => a * 1000 + x, 0);
 let hadStoredSettings = false;
+const WN_MAX = 6; // nach langer Pause höchstens so viele Einträge – der Rest steht auf der Pixel-Bro-Seite
 function whatsNewDialog(entries, afterUpdate) {
   if (!entries.length) return;
   const en = settings.lang === 'en';
+  const more = Math.max(0, entries.length - WN_MAX);
+  entries = entries.slice(0, WN_MAX);
   const body = el(`<div class="wn" data-i18n-skip>
       ${afterUpdate ? `<p class="wn-lead">${en ? `Pixel Bro has been updated to <b>${APP_VERSION}</b>. Here's what's new:` : `Pixel Bro wurde auf <b>${APP_VERSION}</b> aktualisiert. Das ist neu:`}</p>` : ''}
-      ${entries.map((e) => `<section class="wn-entry"><h4><span class="wn-v">${e.v}</span>${en ? e.en : e.de}</h4>
+      <div class="wn-list">${entries.map((e) => `<section class="wn-entry"><h4><span class="wn-v">${e.v}</span>${en ? e.en : e.de}</h4>
         <ul>${(en ? e.itemsEn : e.itemsDe).map((i) => `<li>${i}</li>`).join('')}</ul></section>`).join('')}
+        ${more ? `<p class="wn-more">${en ? `… and ${more} more update(s) – see the Pixel Bro page` : `… und ${more} weitere Update(s) – siehe Pixel-Bro-Seite`}</p>` : ''}</div>
       <p class="wn-foot"><a href="https://bro-kartell.com/pixel-bro.html" target="_blank" rel="noopener">${en ? 'All changes on the Pixel Bro page' : 'Alle Änderungen auf der Pixel-Bro-Seite'}</a>
         · ${en ? 'Open again any time: Help → What\'s new?' : 'Jederzeit wieder: Hilfe → Was ist neu?'}</p>
     </div>`);
