@@ -2975,6 +2975,24 @@ function gbsTileCount(tiles, slots, cols, rows, w, h) {
 }
 
 // Wie viele Paletten bildet GB Studio, wenn Farbe from durch to ersetzt wird? (für geprüfte Tausch-Vorschläge)
+/* Paletten zusammenlegen genau wie GB Studio (compressPalettes): immer das erste Paar (i, j), das zusammen
+   höchstens 4 Farben hat, wird zu i vereinigt, j fällt weg – dann von vorn. Schneller nachgebaut (seit 1.9.3):
+   Paare vor i und vor j wurden schon geprüft und passen auch nach dem Vergrößern von i nicht (eine größere
+   Palette passt erst recht nicht) – also geht es bei (i, j) weiter statt ganz von vorn. Gleiches Ergebnis,
+   aber auch bei tausenden Farbkombinationen (große Bilder, 960 × 859) in Sekundenbruchteilen statt Minuten. */
+function gbsMerge(palettes, origins) {
+  const unionSize = (a, b) => { let n = a.length; for (const u of b) if (!a.includes(u)) { if (++n > GB_COLORS) return n; } return n; };
+  for (let i = 0; i < palettes.length; i++) {
+    for (let j = i + 1; j < palettes.length;) {
+      if (unionSize(palettes[i], palettes[j]) <= GB_COLORS) {
+        for (const u of palettes[j]) if (!palettes[i].includes(u)) palettes[i].push(u);
+        if (origins) { origins[i] = origins[i].concat(origins[j]); origins.splice(j, 1); }
+        palettes.splice(j, 1);
+      } else j++;
+    }
+  }
+  return palettes;
+}
 function gbsPaletteCount(tiles, from, to) {
   const seen = new Set(), sets = [];
   for (const tile of tiles) {
@@ -2984,14 +3002,7 @@ function gbsPaletteCount(tiles, from, to) {
     const key = first.slice().sort().join(',');
     if (!seen.has(key)) { seen.add(key); sets.push(first); }
   }
-  for (let merged = true; merged;) {
-    merged = false;
-    for (let i = 0; i < sets.length && !merged; i++) for (let j = i + 1; j < sets.length; j++) {
-      const u = [...new Set([...sets[i], ...sets[j]])];
-      if (u.length <= GB_COLORS) { sets[i] = u; sets.splice(j, 1); merged = true; break; }
-    }
-  }
-  return sets.length;
+  return gbsMerge(sets).length;
 }
 
 const gbClassicSlot = (g) => (g < 65 ? 3 : g < 130 ? 2 : g < 205 ? 1 : 0);
@@ -3147,18 +3158,7 @@ function gbAnalyze() {
   }
   const palettes = gbsSets.map((p) => p.slice());
   const origins = gbsSets.map((p) => [p.slice().sort().join(',')]);
-  for (let merged = true; merged;) {
-    merged = false;
-    for (let i = 0; i < palettes.length && !merged; i++) {
-      for (let j = i + 1; j < palettes.length; j++) {
-        const u = [...new Set([...palettes[i], ...palettes[j]])];
-        if (u.length <= GB_COLORS) {
-          palettes[i] = u; origins[i] = origins[i].concat(origins[j]);
-          palettes.splice(j, 1); origins.splice(j, 1); merged = true; break;
-        }
-      }
-    }
-  }
+  gbsMerge(palettes, origins);
   // Welche Palette GB Studio jeder Kachel wirklich gibt
   const gbsOf = new Map();
   origins.forEach((keys, i) => keys.forEach((k) => gbsOf.set(k, i)));
@@ -3168,9 +3168,17 @@ function gbAnalyze() {
   // Zuordnung Kachel → Palette. Passt eine Kachel in mehrere Paletten (z. B. nur Weiß + Dunkel),
   // bekommt sie die Palette ihrer Nachbarn – so zeigt das Bild, was beim Zeichnen gemeint war.
   // tile.multi = true: Die Kachel würde auch in andere Paletten passen (Anzeige „6+“).
+  // Schnell nachschlagen: welche Paletten enthalten eine Farbe? (aufsteigend – gleiches Ergebnis wie alle durchgehen)
+  const palsWith = new Map();
+  palettes.forEach((p, i) => p.forEach((c2) => { let l = palsWith.get(c2); if (!l) palsWith.set(c2, l = []); l.push(i); }));
   for (const tile of tiles) {
-    tile.candidates = (!tile.colors.length || tile.colors.length > GB_COLORS) ? []
-      : palettes.map((p, i) => (tile.colors.every((c2) => p.includes(c2)) ? i : -1)).filter((i) => i >= 0);
+    let cand = [];
+    if (tile.colors.length && tile.colors.length <= GB_COLORS) {
+      let base = null;
+      for (const c2 of tile.colors) { const l = palsWith.get(c2) || []; if (!base || l.length < base.length) base = l; }
+      cand = base.filter((i) => tile.colors.every((c2) => palettes[i].includes(c2)));
+    }
+    tile.candidates = cand;
     tile.multi = tile.candidates.length > 1;
     tile.palette = tile.candidates.length === 1 ? tile.candidates[0] : -1;
   }
@@ -3256,7 +3264,9 @@ function gbAnalyze() {
   // die Kacheln bekommen dann falsche Farben, z. B. grau statt blau)
   // Fast gleiche Farben: Zusammenlegen spart oft eine Palette
   const near = [];
-  if (palettes.length > GB_MAX_PALETTES) {
+  // Tausch-Tipps nur, wenn es knapp ist: Ein einzelner Farbtausch spart selten mehr als ein paar Paletten. Bei sehr vielen
+  // Paletten (z. B. großes Übersichtsbild) wäre das Durchrechnen jedes Tipps sehr langsam und brächte nichts
+  if (palettes.length > GB_MAX_PALETTES && palettes.length <= GB_MAX_PALETTES * 2) {
     const all = [...new Set(palettes.flat())];
     for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) {
       const A = unpack(all[a]), B = unpack(all[b]);
@@ -3280,7 +3290,9 @@ function gbAnalyze() {
 function scheduleGbCheck() {
   if (!gbView.on) return;
   clearTimeout(gbView.timer);
-  gbView.timer = setTimeout(() => { gbView.result = gbAnalyze(); updateGbHud(); requestRender(); }, 120);
+  // große Bilder: etwas länger warten, damit die Prüfung nicht nach jedem Pixel neu rechnet
+  const delay = doc.w * doc.h > 300000 ? 700 : 120;
+  gbView.timer = setTimeout(() => { gbView.result = gbAnalyze(); updateGbHud(); requestRender(); }, delay);
 }
 
 function setGbView(on) {
@@ -3321,7 +3333,9 @@ function renderGbLegend(r) {
     if (r.foreign.length) rows.push(`<div class="gb-lrow"><span class="gb-ltag warn">!</span>${r.foreign.slice(0, 8).map(([u]) => sw(u)).join('')}${r.foreign.length > 8 ? `<span class="gb-lmore">+${r.foreign.length - 8}</span>` : ''}</div>`);
   } else {
     if (gbView.filter >= r.palettes.length) gbView.filter = -1;
-    rows = r.palettes.map((p, i) => `<div class="gb-lrow${r.over.has(i) ? ' gb-over' : ''}${gbView.filter >= 0 && gbView.filter !== i ? ' dim' : ''}" ${r.over.has(i) ? `title="${t('Palette zu viel – {n} Kacheln bekommen in GB Studio andere Farben', { n: r.uses[i] })}"` : ''}><button class="gb-ltag gb-lpick${gbView.filter === i ? ' active' : ''}" data-pal="${i}" title="${t('Klick: nur Palette {n} im Bild zeigen', { n: i + 1 })}" style="background:${r.over.has(i) ? '#ff3250' : GB_HUES[i % GB_HUES.length]}">${i + 1}</button>${p.map(sw).join('')}${empty.repeat(GB_COLORS - p.length)}</div>`);
+    // Sehr viele Paletten (große Übersichtsbilder): nur die ersten 12 Zeilen, Rest als „+N“
+    rows = r.palettes.slice(0, 12).map((p, i) => `<div class="gb-lrow${r.over.has(i) ? ' gb-over' : ''}${gbView.filter >= 0 && gbView.filter !== i ? ' dim' : ''}" ${r.over.has(i) ? `title="${t('Palette zu viel – {n} Kacheln bekommen in GB Studio andere Farben', { n: r.uses[i] })}"` : ''}><button class="gb-ltag gb-lpick${gbView.filter === i ? ' active' : ''}" data-pal="${i}" title="${t('Klick: nur Palette {n} im Bild zeigen', { n: i + 1 })}" style="background:${r.over.has(i) ? '#ff3250' : GB_HUES[i % GB_HUES.length]}">${i + 1}</button>${p.map(sw).join('')}${empty.repeat(GB_COLORS - p.length)}</div>`);
+    if (r.palettes.length > 12) rows.push(`<div class="gb-lrow gb-lmore-row"><span class="gb-lmore">${t('+{n} weitere Paletten', { n: r.palettes.length - 12 })}</span></div>`);
     if (r.extra.length) rows.push(`<div class="gb-lrow"><span class="gb-ltag warn">!</span>${r.extra.slice(0, 8).map(([u]) => sw(u)).join('')}${r.extra.length > 8 ? `<span class="gb-lmore">+${r.extra.length - 8}</span>` : ''}</div>`);
   }
   if (r.mode !== 'classic' && r.palettes.length) { // leeres Bild: keine Knöpfe, nur die Anzeige oben
@@ -3471,7 +3485,8 @@ async function gbPaletteDialog() {
     stats = stat(t('Paletten'), String(r.palettes.length), GB_MAX_PALETTES, palOk, r.uiClose ? t('8. passt zu deiner Palette 8') : over ? t('GB Studio ersetzt eine still') : t('frei für Hintergründe'))
       + stat(t('Kacheln'), String(r.uniqueTiles), r.tileLimit, tilesOk, r.uniqueTilesNoFlip !== r.uniqueTiles ? t('ohne Spiegeln: {n}', { n: r.uniqueTilesNoFlip }) : '');
     const maxUse = Math.max(1, ...r.uses);
-    const rows = r.palettes.map((p, i) => {
+    const GB_LIST_MAX = 40; // sehr viele Paletten: Liste kürzen, sonst wird das Fenster riesig und langsam
+    const rows = r.palettes.slice(0, GB_LIST_MAX).map((p, i) => {
       const bad = r.over.has(i);
       const mapRow = i === r.uiReplaced ? `<div class="gbx-map ${r.uiClose ? 'ok' : ''}"><span>${t('In GB Studio:')}</span>${r.uiMap.map((m) => `<span class="gb-map${m.same ? '' : ' diff'}">${swatch(m.from)}<b>→</b>${swatch(m.to)}</span>`).join('')}</div>` : '';
       return `<div class="gbx-pal${bad ? ' bad' : ''}${i === r.uiReplaced && r.uiClose ? ' close' : ''}">
@@ -3480,11 +3495,11 @@ async function gbPaletteDialog() {
           <span class="gbx-use"><span class="gbx-bar"><i style="width:${Math.max(3, Math.round((r.uses[i] / maxUse) * 100))}%"></i></span><span class="gbx-n">${pl(r.uses[i], '1 Kachel', '{n} Kacheln')}</span></span>
           ${mapRow}</div>`;
     }).join('');
-    main = `<div class="gbx-section"><div class="gbx-title">${t('Paletten')}</div><div class="gbx-pals">${rows}</div></div>
+    main = `<div class="gbx-section"><div class="gbx-title">${t('Paletten')}</div><div class="gbx-pals">${rows}${r.palettes.length > GB_LIST_MAX ? `<p class="hint">${t('… und {n} weitere Paletten – das Bild ist viel zu bunt bzw. zu groß für einen GB-Studio-Hintergrund', { n: r.palettes.length - GB_LIST_MAX })}</p>` : ''}</div></div>
       ${r.extra.length ? `<div class="gbx-section"><div class="gbx-title warn">${t('Zu viel')}</div><div class="gbx-chips">${r.extra.slice(0, 12).map(([u, n]) => `<span class="gbx-chip">${swatch(u)}<span>${pl(n, '1 Pixel', '{n} Pixel')}</span></span>`).join('')}</div></div>` : ''}`;
     if (r.uiClose) tips.push(t('Palette {p} nutzt in GB Studio deine Palette 8 (Text/UI) – die Farben sind fast gleich, das passt.', { p: r.uiReplaced + 1 }));
     if (r.bad.length) issues.push({ apply: 'extra', label: t('Wie GB Studio übernehmen'), text: pl(r.bad.length, '1 Kachel hat mehr als 4 Farben – die überzähligen Pixel sind im Bild rot markiert. Färbe sie in eine der anderen Farben der Kachel um.', '{n} Kacheln haben mehr als 4 Farben – die überzähligen Pixel sind im Bild rot markiert. Färbe sie in eine der anderen Farben der Kachel um.') });
-    if (over) issues.push(pl(r.palettes.length - GB_MAX_PALETTES, '1 Palette zu viel – GB Studio braucht Platz 8 für Text und gibt dafür still Palette {p} die Farben deiner Palette 8 (siehe unten). Farben angleichen oder ähnliche Kacheln zusammenfassen.', '{n} Paletten zu viel – Kacheln mit Palette {p} bekommen in GB Studio falsche Farben. Farben angleichen oder ähnliche Kacheln zusammenfassen.', { p: [...r.over].map((i) => i + 1).join(', ') }));
+    if (over) issues.push(pl(r.palettes.length - GB_MAX_PALETTES, '1 Palette zu viel – GB Studio braucht Platz 8 für Text und gibt dafür still Palette {p} die Farben deiner Palette 8 (siehe unten). Farben angleichen oder ähnliche Kacheln zusammenfassen.', '{n} Paletten zu viel – Kacheln mit Palette {p} bekommen in GB Studio falsche Farben. Farben angleichen oder ähnliche Kacheln zusammenfassen.', { p: [...r.over].slice(0, 10).map((i) => i + 1).join(', ') + (r.over.size > 10 ? ' …' : '') }));
     if (over) r.near.slice(0, 3).forEach(([a, b], k) => tips.push({ text: t('Geprüfter Tipp – damit reichen 7 Paletten:') + ` <span class="gb-pair">${swatch(a)}${toHex(a).toUpperCase()} → ${swatch(b)}${toHex(b).toUpperCase()}</span>`, apply: 'tip:' + k, label: t('Übernehmen') }));
     if (!tilesOk) issues.push(pl(r.uniqueTiles - r.tileLimit, '1 Kachel zu viel – gleiche Bereiche wiederverwenden.', '{n} Kacheln zu viel – gleiche Bereiche wiederverwenden.'));
     main += `<div class="gbx-section gbx-ui"><div class="gbx-title">${t('Palette 8 · Text/UI deiner Szene')}<span class="hint">${t('HEX wie in GB Studio')}</span></div>

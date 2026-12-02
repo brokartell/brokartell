@@ -508,6 +508,8 @@ const EN = {
   'Transparent': 'Transparent',
   'Neue Farbe wählen': 'Choose new colour',
   'Farbe gelöscht – {n} Pixel sind jetzt transparent': 'Colour deleted – {n} pixels are now transparent',
+  '+{n} weitere Paletten': '+{n} more palettes',
+  '… und {n} weitere Paletten – das Bild ist viel zu bunt bzw. zu groß für einen GB-Studio-Hintergrund': '… and {n} more palettes – the image is far too colourful or too large for a GB Studio background',
   'Seitenverhältnis beibehalten': 'Keep aspect ratio',
   'Scharf verkleinert/vergrößert, ohne Glätten. Original: {w} × {h} px': 'Scaled sharp, without smoothing. Original: {w} × {h} px',
   'Bitte Breite und Höhe eingeben': 'Please enter width and height',
