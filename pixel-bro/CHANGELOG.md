@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.8
+- GB-Studio-Übersicht: Sind die Linien aus, werden auch keine Zahlen gezeigt – der Knopf „Zahlen“ ist dann ausgegraut; mit „Linien an“ kommen sie wie eingestellt zurück
+
 ## 1.9.7
 - GB-Studio-Übersicht: Knopf „Linien aus / an“ blendet die bunten Kachelränder aus – die Palettenliste bleibt, Probleme bleiben rot markiert (auch im klassischen Modus)
 

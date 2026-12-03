@@ -516,6 +516,7 @@ const EN = {
   'Linien aus': 'Lines off',
   'Linien an': 'Lines on',
   'Kachelränder im Bild ein- oder ausblenden – Probleme bleiben rot markiert': 'Show or hide tile borders in the image – problems stay marked in red',
+  'Erst „Linien an“ – Zahlen gehören zu den Kachelrändern': 'Turn “Lines on” first – numbers belong to the tile borders',
   'Seitenverhältnis beibehalten': 'Keep aspect ratio',
   'Scharf verkleinert/vergrößert, ohne Glätten. Original: {w} × {h} px': 'Scaled sharp, without smoothing. Original: {w} × {h} px',
   'Bitte Breite und Höhe eingeben': 'Please enter width and height',
