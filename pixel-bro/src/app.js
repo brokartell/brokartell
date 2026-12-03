@@ -3385,9 +3385,12 @@ function renderGbLegend(r) {
     if (r.palettes.length > 12) rows.push(`<div class="gb-lrow gb-lmore-row"><span class="gb-lmore">${t('+{n} weitere Paletten', { n: r.palettes.length - 12 })}</span></div>`);
     if (r.extra.length) rows.push(`<div class="gb-lrow"><span class="gb-ltag warn">!</span>${r.extra.slice(0, 8).map(([u]) => sw(u)).join('')}${r.extra.length > 8 ? `<span class="gb-lmore">+${r.extra.length - 8}</span>` : ''}</div>`);
   }
-  if (r.mode !== 'classic' && r.palettes.length) { // leeres Bild: keine Knöpfe, nur die Anzeige oben
-    const on = settings.gbLabels !== false;
-    rows.push(`<div class="gb-lbtns">${gbView.filter >= 0 ? `<button class="gb-lall">${t('Alle Paletten zeigen')}</button>` : ''}<button class="gb-lall gb-lnums${on ? '' : ' off'}" title="${t('Palettennummern auf den Kacheln ein- oder ausblenden')}">${on ? t('Zahlen aus') : t('Zahlen an')}</button></div>`);
+  if (r.mode === 'classic' || (r.palettes && r.palettes.length)) { // leeres Bild: keine Knöpfe, nur die Anzeige oben
+    const on = settings.gbLabels !== false, lines = settings.gbLines !== false;
+    const nums = r.mode !== 'classic' ? `<button class="gb-lall gb-lnums${on ? '' : ' off'}" title="${t('Palettennummern auf den Kacheln ein- oder ausblenden')}">${on ? t('Zahlen aus') : t('Zahlen an')}</button>` : '';
+    // Linien aus: bunte Kachelränder weg (ruhiger zum Malen) – Probleme bleiben rot markiert, die Liste bleibt
+    const lineBtn = `<button class="gb-lall gb-llines${lines ? '' : ' off'}" title="${t('Kachelränder im Bild ein- oder ausblenden – Probleme bleiben rot markiert')}">${lines ? t('Linien aus') : t('Linien an')}</button>`;
+    rows.push(`<div class="gb-lbtns">${gbView.filter >= 0 && r.mode !== 'classic' ? `<button class="gb-lall">${t('Alle Paletten zeigen')}</button>` : ''}${nums}${lineBtn}</div>`);
   }
   box.innerHTML = rows.join('');
   box.hidden = !rows.length;
@@ -3411,6 +3414,7 @@ function drawGbOverlay(z) {
     // Kachelraster dezent, Kacheln mit fremden Farben rot umrandet, jeder fremde Pixel rot markiert
     for (const tile of r.tiles) {
       const [x, y, tw, th] = tileBox(tile);
+      if (!tile.foreign && settings.gbLines === false) continue; // Linien aus: nur Problem-Kacheln umranden
       ctx.strokeStyle = tile.foreign ? '#ff3250' : 'rgba(124, 92, 255, .55)';
       ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
     }
@@ -3432,7 +3436,7 @@ function drawGbOverlay(z) {
     for (const tile of r.tiles) {
       const [x, y, tw, th] = tileBox(tile);
       if (tile.gbs !== filter || tile.colors.length > GB_COLORS) { ctx.fillStyle = 'rgba(8, 10, 16, .68)'; ctx.fillRect(x, y, tw, th); continue; }
-      ctx.strokeStyle = col; ctx.strokeRect(x + 1, y + 1, tw - 2, th - 2);
+      if (settings.gbLines !== false) { ctx.strokeStyle = col; ctx.strokeRect(x + 1, y + 1, tw - 2, th - 2); }
       if (s >= 24 && settings.gbLabels !== false) {
         const label = String(filter + 1);
         ctx.fillStyle = col; ctx.fillRect(x + 2, y + 2, ctx.measureText(label).width + 6, font + 4);
@@ -3456,7 +3460,7 @@ function drawGbOverlay(z) {
     if (isOver) {
       ctx.fillStyle = 'rgba(255, 50, 80, .18)'; ctx.fillRect(x, y, tw, th);
       ctx.strokeStyle = col; ctx.strokeRect(x + 1.5, y + 1.5, tw - 3, th - 3);
-    } else {
+    } else if (settings.gbLines !== false) {
       ctx.strokeStyle = col; ctx.globalAlpha = 0.75;
       ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
       ctx.globalAlpha = 1;
@@ -4211,8 +4215,8 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion, fillPreview } = settings;
-    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, exportFormat, fx, seenVersion, fillPreview }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview } = settings;
+    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview }));
   } catch (e) { /* ignorieren */ }
 }
 /* ---------- „Was ist neu?“ (seit 1.9.1) ----------
@@ -4633,7 +4637,7 @@ const GUIDE = [
         <li>Alles lässt sich mit Strg+Z rückgängig machen</li></ul>
       <h4>Im Bild</h4>
       <ul><li><b>Im Bild zeigen</b>: jede Kachel mit ihrer Palettennummer, „6+“ = passt auch in andere Paletten</li>
-        <li>Oben links die Übersicht: <b>Klick auf eine Nummer</b> zeigt nur die Kacheln dieser Palette, Klick auf eine Farbe nimmt sie als Zeichenfarbe</li>
+        <li>Oben links die Übersicht: <b>Klick auf eine Nummer</b> zeigt nur die Kacheln dieser Palette, Klick auf eine Farbe nimmt sie als Zeichenfarbe. <b>Zahlen aus</b> und <b>Linien aus</b> machen das Bild ruhiger zum Malen – die Liste bleibt, Probleme bleiben rot markiert</li>
         <li><b>Paletten speichern</b> legt alle Paletten als eigene Paletten an</li></ul>`,
     enBody: `<p class="gd-lead">The heart of Game Boy projects: Image → <b>Check GB Studio palettes</b> (Shift+G). Pixel Bro calculates <b>exactly like GB Studio</b> – you know before importing whether everything fits.</p>
       <div class="gd-cards">
@@ -4652,7 +4656,7 @@ const GUIDE = [
         <li>Everything can be undone with Ctrl+Z</li></ul>
       <h4>In the image</h4>
       <ul><li><b>Show in image</b>: every tile with its palette number, “6+” = fits other palettes too</li>
-        <li>Overview at the top left: <b>click a number</b> to show only that palette's tiles, click a color to draw with it</li>
+        <li>Overview at the top left: <b>click a number</b> to show only that palette's tiles, click a color to draw with it. <b>Numbers off</b> and <b>Lines off</b> make the image calmer for drawing – the list stays, problems stay marked in red</li>
         <li><b>Save palettes</b> adds all palettes as custom palettes</li></ul>` },
 ];
 
@@ -4897,6 +4901,11 @@ $('#gb-hud-close').addEventListener('click', () => setGbView(false));
 $('#gb-legend').addEventListener('click', (e) => {
   if (e.target.closest('.gb-lnums')) {
     settings.gbLabels = settings.gbLabels === false; saveSettings();
+    updateGbHud(); requestRender();
+    return;
+  }
+  if (e.target.closest('.gb-llines')) {
+    settings.gbLines = settings.gbLines === false; saveSettings();
     updateGbHud(); requestRender();
     return;
   }
