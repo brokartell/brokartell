@@ -3387,7 +3387,8 @@ function renderGbLegend(r) {
   }
   if (r.mode === 'classic' || (r.palettes && r.palettes.length)) { // leeres Bild: keine Knöpfe, nur die Anzeige oben
     const on = settings.gbLabels !== false, lines = settings.gbLines !== false;
-    const nums = r.mode !== 'classic' ? `<button class="gb-lall gb-lnums${on ? '' : ' off'}" title="${t('Palettennummern auf den Kacheln ein- oder ausblenden')}">${on ? t('Zahlen aus') : t('Zahlen an')}</button>` : '';
+    // Ohne Linien keine Zahlen (sie gehörten zu keiner sichtbaren Kachel) – Knopf ausgegraut, Einstellung bleibt gemerkt
+    const nums = r.mode !== 'classic' ? `<button class="gb-lall gb-lnums${on && lines ? '' : ' off'}"${lines ? '' : ' disabled'} title="${lines ? t('Palettennummern auf den Kacheln ein- oder ausblenden') : t('Erst „Linien an“ – Zahlen gehören zu den Kachelrändern')}">${on ? t('Zahlen aus') : t('Zahlen an')}</button>` : '';
     // Linien aus: bunte Kachelränder weg (ruhiger zum Malen) – Probleme bleiben rot markiert, die Liste bleibt
     const lineBtn = `<button class="gb-lall gb-llines${lines ? '' : ' off'}" title="${t('Kachelränder im Bild ein- oder ausblenden – Probleme bleiben rot markiert')}">${lines ? t('Linien aus') : t('Linien an')}</button>`;
     rows.push(`<div class="gb-lbtns">${gbView.filter >= 0 && r.mode !== 'classic' ? `<button class="gb-lall">${t('Alle Paletten zeigen')}</button>` : ''}${nums}${lineBtn}</div>`);
@@ -3437,7 +3438,7 @@ function drawGbOverlay(z) {
       const [x, y, tw, th] = tileBox(tile);
       if (tile.gbs !== filter || tile.colors.length > GB_COLORS) { ctx.fillStyle = 'rgba(8, 10, 16, .68)'; ctx.fillRect(x, y, tw, th); continue; }
       if (settings.gbLines !== false) { ctx.strokeStyle = col; ctx.strokeRect(x + 1, y + 1, tw - 2, th - 2); }
-      if (s >= 24 && settings.gbLabels !== false) {
+      if (s >= 24 && settings.gbLabels !== false && settings.gbLines !== false) {
         const label = String(filter + 1);
         ctx.fillStyle = col; ctx.fillRect(x + 2, y + 2, ctx.measureText(label).width + 6, font + 4);
         ctx.fillStyle = '#fff'; ctx.fillText(label, x + 5, y + 4);
@@ -3451,7 +3452,7 @@ function drawGbOverlay(z) {
     if (tile.colors.length > GB_COLORS) {
       ctx.fillStyle = 'rgba(255, 50, 80, .12)'; ctx.fillRect(x, y, tw, th);
       ctx.strokeStyle = '#ff3250'; ctx.strokeRect(x + 1.5, y + 1.5, tw - 3, th - 3);
-      if (s >= 24 && settings.gbLabels !== false) { ctx.fillStyle = '#ff3250'; ctx.fillRect(x + 2, y + 2, font * 1.6, font + 4); ctx.fillStyle = '#fff'; ctx.fillText(tile.colors.length, x + 4, y + 4); }
+      if (s >= 24 && settings.gbLabels !== false && settings.gbLines !== false) { ctx.fillStyle = '#ff3250'; ctx.fillRect(x + 2, y + 2, font * 1.6, font + 4); ctx.fillStyle = '#fff'; ctx.fillText(tile.colors.length, x + 4, y + 4); }
       continue;
     }
     if (tile.palette < 0) continue;
@@ -3465,7 +3466,7 @@ function drawGbOverlay(z) {
       ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
       ctx.globalAlpha = 1;
     }
-    if (s >= 24 && settings.gbLabels !== false) {
+    if (s >= 24 && settings.gbLabels !== false && settings.gbLines !== false) {
       const label = String(tile.palette + 1) + (tile.multi ? '+' : '');
       ctx.fillStyle = col; ctx.fillRect(x + 2, y + 2, ctx.measureText(label).width + 6, font + 4);
       ctx.fillStyle = '#fff'; ctx.fillText(label, x + 5, y + 4);

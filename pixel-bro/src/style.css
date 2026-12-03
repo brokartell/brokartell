@@ -632,6 +632,7 @@ optgroup option { color: var(--text); }
 .gb-lbtns .gb-lnums { white-space: nowrap; }
 .gb-lnums.off, .gb-llines.off { border-color: var(--accent); color: var(--text); }
 .gb-lbtns .gb-llines { white-space: nowrap; }
+.gb-lnums:disabled { opacity: .4; cursor: default; border-color: var(--line-2); }
 .opt-btn { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font: 600 12px var(--font); cursor: pointer; }
 .opt-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .opt-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
