@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.7
+- GB-Studio-Übersicht: Knopf „Linien aus / an“ blendet die bunten Kachelränder aus – die Palettenliste bleibt, Probleme bleiben rot markiert (auch im klassischen Modus)
+
 ## 1.9.6
 - „Was ist neu?“ zeigt bei kleinen Updates oben einen kurzen Eintrag „Feinschliff & Fehlerbehebungen“ für die aktuelle Version – so steht dort nie eine ältere Nummer ganz oben
 
