@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.10
+- „+“ an den Tabs und Strg+T öffnen das Fenster „Neues Bild“ – Größe wählen statt immer 32 × 32
+
 ## 1.9.9 – Neues Bild & Vorlagen
 - „Neues Bild“ statt „Neues Sprite“ (Menü, Startbildschirm, Import, Anleitung)
 - Vorlagen nach Gruppen: Sprites & Icons · Game Boy (Bildschirm, Kachel, Hintergrund max.) · Godot & andere Engines in 16:9 (320 × 180 bis 960 × 540)

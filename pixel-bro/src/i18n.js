@@ -526,6 +526,8 @@ const EN = {
   'Bildschirm': 'screen',
   'Kachel': 'tile',
   'Hintergrund max.': 'background max.',
+  'Neues Bild in einem neuen Tab (Strg+T)': 'New image in a new tab (Ctrl+T)',
+  'Neues Bild im neuen Tab / Tab schließen': 'New image in a new tab / close tab',
   'Seitenverhältnis beibehalten': 'Keep aspect ratio',
   'Scharf verkleinert/vergrößert, ohne Glätten. Original: {w} × {h} px': 'Scaled sharp, without smoothing. Original: {w} × {h} px',
   'Bitte Breite und Höhe eingeben': 'Please enter width and height',
