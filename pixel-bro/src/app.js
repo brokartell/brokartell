@@ -389,7 +389,7 @@ const endTabDrag = () => {
 $('#tabs').addEventListener('pointerup', endTabDrag);
 $('#tabs').addEventListener('pointercancel', endTabDrag);
 $('#tabs').addEventListener('click', (e) => { const c = e.target.closest('[data-close]'); if (c) closeTab(+c.dataset.close); });
-$('#tab-new').addEventListener('click', () => newTab());
+$('#tab-new').addEventListener('click', () => run('tab-new')); // + fragt nach der Größe (Fenster „Neues Bild“)
 $('#ref-hud-close').addEventListener('click', () => { ref.id = 0; updateRefHud(); requestRender(); });
 
 /* ---------- Canvas & Rendering ---------- */
@@ -4369,7 +4369,7 @@ const commands = {
   reference: () => referenceDialog(),
   'sel-up': () => stepSelectionScale(1),
   'sel-down': () => stepSelectionScale(-1),
-  'tab-new': () => newTab(),
+  'tab-new': () => dialogNew(), // seit 1.9.10: + und Strg+T fragen nach der Größe statt immer 32 × 32
   'tab-close': () => closeTab(activeTab),
   'tab-next': () => tabs.length > 1 && switchTab((activeTab + 1) % tabs.length),
   'tab-prev': () => tabs.length > 1 && switchTab((activeTab - 1 + tabs.length) % tabs.length),
@@ -4493,7 +4493,7 @@ const GUIDE = [
       </div>
       <h4>Tabs – mehrere Bilder gleichzeitig</h4>
       <ul><li>Jedes Bild öffnet sich in einem eigenen <b>Tab</b> über der Zeichenfläche – mit eigener Größe, eigenen Ebenen und eigenem Rückgängig</li>
-        <li>Klick auf einen Tab wechselt das Bild (Strg+Tab), <b>+</b> oder Strg+T öffnet einen neuen Tab, × oder Strg+W schließt ihn</li>
+        <li>Klick auf einen Tab wechselt das Bild (Strg+Tab), <b>+</b> oder Strg+T öffnet „Neues Bild“ – Größe wählen, das Bild kommt in einen neuen Tab. × oder Strg+W schließt ihn</li>
         <li><b>Reihenfolge ändern:</b> Tab gedrückt halten und nach links oder rechts ziehen – z. B. die zwei Bilder, zwischen denen du oft wechselst, nach vorne</li>
         <li><b>Zwischen Bildern kopieren:</b> auswählen, Strg+C, Tab wechseln, Strg+V – z. B. ein Auto aus der Karthalle in den Außenbereich</li>
         <li><b>Vorlage:</b> Ansicht → Vorlage aus anderem Tab – ein anderes Bild scheint halb durchsichtig über deinem, zum Abzeichnen oder Vergleichen</li>
@@ -4516,7 +4516,7 @@ const GUIDE = [
       </div>
       <h4>Tabs – several images at once</h4>
       <ul><li>Every image opens in its own <b>tab</b> above the canvas – with its own size, layers and undo</li>
-        <li>Click a tab to switch (Ctrl+Tab), <b>+</b> or Ctrl+T opens a new tab, × or Ctrl+W closes it</li>
+        <li>Click a tab to switch (Ctrl+Tab), <b>+</b> or Ctrl+T opens “New image” – pick a size, the image opens in a new tab. × or Ctrl+W closes it</li>
         <li><b>Reorder:</b> hold a tab and drag it left or right – e.g. move the two images you switch between most to the front</li>
         <li><b>Copy between images:</b> select, Ctrl+C, switch tab, Ctrl+V – e.g. a kart from one map into another</li>
         <li><b>Reference:</b> View → Reference from another tab – another image shows semi-transparent over yours, for tracing or comparing</li>
@@ -4714,7 +4714,7 @@ function showShortcuts() {
     [', / .', 'Vorheriger / nächster Frame'],
     ['N / Umschalt+N', 'Neuer Frame / Frame duplizieren'],
     ['Strg+N / Strg+O / Strg+I', 'Neues Bild / Projekt öffnen / Bild importieren'],
-    ['Strg+T / Strg+W', 'Neuer Tab / Tab schließen'],
+    ['Strg+T / Strg+W', 'Neues Bild im neuen Tab / Tab schließen'],
     ['Strg+Tab', 'Zum nächsten Tab'],
     ['Pfeiltasten', 'Auswahl um 1 px verschieben'],
     ['Enter / Esc', 'Verschieben bestätigen / Auswahl aufheben'],
