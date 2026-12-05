@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.9.8';
+const APP_VERSION = '1.9.9';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -4232,6 +4232,9 @@ function saveSettings() {
    bleibt still. Neue Version mit Neuerungen: oben in WHATS_NEW einen Eintrag ergänzen (de + en).
    Hilfe → „Was ist neu?“ zeigt die letzten Einträge jederzeit. */
 const WHATS_NEW = [
+  { v: '1.9.9', de: 'Neues Bild & Vorlagen', en: 'New image & templates',
+    itemsDe: ['<b>Datei → Neues Bild</b> (vorher „Neues Sprite“) mit Vorlagen nach Gruppen: Sprites & Icons, Game Boy und <b>Godot & andere Engines</b> (16:9, z. B. 320 × 180 oder 640 × 360)'],
+    itemsEn: ['<b>File → New image</b> (formerly “New sprite”) with grouped templates: sprites & icons, Game Boy and <b>Godot & other engines</b> (16:9, e.g. 320 × 180 or 640 × 360)'] },
   { v: '1.9.4', de: 'Füll-Vorschau', en: 'Fill preview',
     itemsDe: ['Mit dem <b>Füll-Eimer</b> über dem Bild leuchtet die Fläche <b>lila</b>, die ein Klick füllen würde – so sieht man vorher, ob sie irgendwo mit anderen Bereichen zusammenhängt',
       'Nur ein Kästchen füllen: erst mit der <b>Auswahl (M)</b> markieren – Füllen bleibt in der Auswahl'],
