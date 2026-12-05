@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.9 – Neues Bild & Vorlagen
+- „Neues Bild“ statt „Neues Sprite“ (Menü, Startbildschirm, Import, Anleitung)
+- Vorlagen nach Gruppen: Sprites & Icons · Game Boy (Bildschirm, Kachel, Hintergrund max.) · Godot & andere Engines in 16:9 (320 × 180 bis 960 × 540)
+
 ## 1.9.8
 - GB-Studio-Übersicht: Sind die Linien aus, werden auch keine Zahlen gezeigt – der Knopf „Zahlen“ ist dann ausgegraut; mit „Linien an“ kommen sie wie eingestellt zurück
 
