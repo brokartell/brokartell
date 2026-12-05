@@ -436,6 +436,7 @@ select {
 #modal-body input:focus, #modal-body textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
 #modal-body textarea { resize: vertical; min-height: 64px; font: 600 14px var(--mono); color: var(--text); text-transform: uppercase; }
 #modal-body .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-note { color: var(--text-3); font-size: 11px; margin-left: 2px; }
 #modal-body .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel-2); cursor: pointer; font-size: 12px; }
 #modal-body .chip:hover { border-color: var(--accent); color: var(--text); }
 #modal-body table { border-collapse: collapse; width: 100%; font-size: 12px; }

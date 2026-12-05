@@ -3735,20 +3735,25 @@ function modal({ title, body, actions, wide = false }) {
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d; };
 
 async function dialogNew() {
+  // Vorlagen nach Zweck gruppiert (seit 1.9.9): Sprites, Game Boy, 16:9-Auflösungen für Godot & andere Engines
+  const groups = [
+    ['Sprites & Icons', [[16, 16], [24, 24], [32, 32], [48, 48], [64, 64], [128, 128], [256, 256]]],
+    ['Game Boy', [[160, 144, 'Bildschirm'], [8, 8, 'Kachel'], [256, 256, 'Hintergrund max.']]],
+    ['Godot & andere Engines (16:9)', [[320, 180], [384, 216], [480, 270], [640, 360], [960, 540]]],
+  ];
   const body = el(`
-    <div class="field"><label>Vorlagen</label>
-      <div class="chips">${[16, 24, 32, 48, 64, 128, 256].map((s) => `<button class="chip" data-s="${s}">${s} × ${s}</button>`).join('')}
-        <button class="chip" data-w="160" data-h="144">160 × 144 (Handheld)</button></div></div>
+    ${groups.map(([name, list]) => `<div class="field"><label>${t(name)}</label>
+      <div class="chips">${list.map(([w, h, note]) => `<button class="chip" data-w="${w}" data-h="${h}">${w} × ${h}${note ? ` <span class="chip-note">${t(note)}</span>` : ''}</button>`).join('')}</div></div>`).join('')}
     <div class="field-row">
       <div class="field"><label>Breite (px)</label><input type="number" id="nw" min="1" max="1024" value="${doc ? doc.w : 32}"></div>
       <div class="field"><label>Höhe (px)</label><input type="number" id="nh" min="1" max="1024" value="${doc ? doc.h : 32}"></div>
     </div>
     <p class="hint">Öffnet sich in einem neuen Tab – dein aktuelles Bild bleibt offen.</p>`);
   body.querySelectorAll('.chip').forEach((c) => c.onclick = () => {
-    body.querySelector('#nw').value = c.dataset.s || c.dataset.w;
-    body.querySelector('#nh').value = c.dataset.s || c.dataset.h;
+    body.querySelector('#nw').value = c.dataset.w;
+    body.querySelector('#nh').value = c.dataset.h;
   });
-  const ok = await modal({ title: 'Neues Sprite', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Erstellen', value: true, primary: true }] });
+  const ok = await modal({ title: 'Neues Bild', body, wide: true, actions: [{ label: 'Abbrechen', value: false }, { label: 'Erstellen', value: true, primary: true }] });
   if (!ok) return;
   const w = clamp(parseInt(body.querySelector('#nw').value) || 32, 1, 1024);
   const h = clamp(parseInt(body.querySelector('#nh').value) || 32, 1, 1024);
@@ -4126,7 +4131,7 @@ async function handleImageBlob(blob, name) {
   const body = el(`<p>${name} · ${img.width} × ${img.height} px</p>
     ${big ? `<p class="gb-warn imp-big">${t('Zu groß für ein neues Sprite – höchstens {m} × {m} px.', { m: MAXD })}</p>` : ''}
     <div class="field"><label>Importieren als</label><select id="im">
-      <option value="new" selected>Neues Sprite</option>
+      <option value="new" selected>Neues Bild</option>
       <option value="layer">Neue Ebene im aktuellen Frame</option>
       <option value="sheet">Spritesheet → Frames aufteilen</option>
     </select></div>
@@ -4140,7 +4145,7 @@ async function handleImageBlob(blob, name) {
       <div class="field-row"><div class="field"><label>Frame-Breite</label><input type="number" id="fw" value="${Math.min(img.width, img.height)}"></div>
       <div class="field"><label>Frame-Höhe</label><input type="number" id="fh" value="${Math.min(img.width, img.height)}"></div></div>
     </div>`);
-  // Größenfelder nur bei „Neues Sprite“, Frame-Größe nur bei „Spritesheet“
+  // Größenfelder nur bei „Neues Bild“, Frame-Größe nur bei „Spritesheet“
   const imSel = body.querySelector('#im'), nwIn = body.querySelector('#nw'), nhIn = body.querySelector('#nh'), nkIn = body.querySelector('#nk');
   const syncImp = () => { body.querySelector('#imp-size').hidden = imSel.value !== 'new'; body.querySelector('#imp-frame').hidden = imSel.value !== 'sheet'; };
   imSel.addEventListener('change', syncImp);
@@ -4479,7 +4484,7 @@ const GUIDE = [
   { id: 'start', de: 'Erste Schritte', en: 'Getting started',
     deBody: `<p class="gd-lead">Pixel Bro ist ein Editor für Pixel-Art, Animationen und Tilesets – mit einer Prüfung, die genau wie GB Studio rechnet.</p>
       <div class="gd-steps">
-        <div><b>1</b><p><b>Neues Sprite</b> über Datei → Neues Sprite (Strg+N): Breite und Höhe in Pixeln, z. B. 16×16 für Figuren oder 160×144 für einen Game-Boy-Bildschirm.</p></div>
+        <div><b>1</b><p><b>Neues Bild</b> über Datei → Neues Bild (Strg+N): Breite und Höhe in Pixeln oder eine Vorlage – z. B. 16×16 für Figuren, 160×144 für einen Game-Boy-Bildschirm oder 320×180 / 640×360 für Godot und andere Engines (16:9).</p></div>
         <div><b>2</b><p><b>Zeichnen</b> mit den Werkzeugen links. Farben wählst du rechts unter „Farbe &amp; Palette“.</p></div>
         <div><b>3</b><p><b>Speichern</b> als Projekt (.pixelbro, Strg+S) – mit allen Ebenen und Frames. Fertige Bilder über <b>Exportieren</b> oben rechts.</p></div>
       </div>
@@ -4490,7 +4495,7 @@ const GUIDE = [
         <li><b>Zwischen Bildern kopieren:</b> auswählen, Strg+C, Tab wechseln, Strg+V – z. B. ein Auto aus der Karthalle in den Außenbereich</li>
         <li><b>Vorlage:</b> Ansicht → Vorlage aus anderem Tab – ein anderes Bild scheint halb durchsichtig über deinem, zum Abzeichnen oder Vergleichen</li>
         <li><b>Zuletzt geöffnet:</b> Datei → Zuletzt geöffnet … (Windows-App)</li>
-        <li>Sind alle Tabs geschlossen, zeigt Pixel Bro einen Startbildschirm mit Neues Sprite, Projekt öffnen, Bild importieren und Zuletzt geöffnet</li></ul>
+        <li>Sind alle Tabs geschlossen, zeigt Pixel Bro einen Startbildschirm mit Neues Bild, Projekt öffnen, Bild importieren und Zuletzt geöffnet</li></ul>
       <h4>Zeichenfläche</h4>
       <ul><li>Mausrad zoomt, Umschalt + Mausrad scrollt waagerecht, Leertaste halten verschiebt</li>
         <li>„Einpassen“ oben rechts (Taste 0) zeigt das ganze Bild</li>
@@ -4705,7 +4710,7 @@ function showShortcuts() {
     ['+ / − / 0', 'Zoom rein / raus / einpassen'],
     [', / .', 'Vorheriger / nächster Frame'],
     ['N / Umschalt+N', 'Neuer Frame / Frame duplizieren'],
-    ['Strg+N / Strg+O / Strg+I', 'Neues Sprite / Projekt öffnen / Bild importieren'],
+    ['Strg+N / Strg+O / Strg+I', 'Neues Bild / Projekt öffnen / Bild importieren'],
     ['Strg+T / Strg+W', 'Neuer Tab / Tab schließen'],
     ['Strg+Tab', 'Zum nächsten Tab'],
     ['Pfeiltasten', 'Auswahl um 1 px verschieben'],
