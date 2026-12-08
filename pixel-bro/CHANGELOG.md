@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 – Optionsleiste mit Symbolen
+- Pixel-Perfect, Spiegel ↔/↕, Füll-Vorschau, Dithering, Raster, Mitte, Zwiebelhaut und Kachel-Modus als Symbol-Knöpfe – lila = an, Name beim Drüberfahren
+- „Zusammenhängend“ wird zur Wahl aus zwei Symbolen: Fläche oder alle Pixel dieser Farbe; „Gefüllt“ zur Wahl Rahmen oder gefüllt
+- Pinselgröße und Regler bleiben links mit Schrift
+
 ## 1.9.11
 - „Neues Bild“: Vorlagen in einem Aufklappmenü mit Gruppen (Sprites & Icons, Game Boy, Godot & andere Engines, Eigene Größe)
 - „Benutzte Farben (live)“: + speichert alle Farben des Bildes als eigene Palette – auch in anderen Tabs auswählbar
