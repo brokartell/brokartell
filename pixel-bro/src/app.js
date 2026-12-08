@@ -3736,28 +3736,45 @@ function modal({ title, body, actions, wide = false }) {
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d; };
 
 async function dialogNew() {
-  // Vorlagen nach Zweck gruppiert (seit 1.9.9): Sprites, Game Boy, 16:9-Auflösungen für Godot & andere Engines
+  // Vorlagen als Aufklappmenü mit Gruppen (seit 1.9.11, Wunsch izec313 – vorher viele Knöpfe): Sprites, Game Boy,
+  // 16:9-Auflösungen für Godot & andere Engines. Eigene Werte in Breite/Höhe → Menü springt auf „Eigene Größe“
   const groups = [
     ['Sprites & Icons', [[16, 16], [24, 24], [32, 32], [48, 48], [64, 64], [128, 128], [256, 256]]],
     ['Game Boy', [[160, 144, 'Bildschirm'], [8, 8, 'Kachel'], [256, 256, 'Hintergrund max.']]],
-    ['Godot & andere Engines (16:9)', [[320, 180], [384, 216], [480, 270], [640, 360], [960, 540]]],
+    ['Godot & andere Engines', [[320, 180, '16:9'], [384, 216, '16:9'], [480, 270, '16:9'], [640, 360, '16:9'], [960, 540, '16:9']]],
   ];
+  const w0 = doc ? doc.w : 32, h0 = doc ? doc.h : 32;
+  let found = false;
+  const opts = groups.map(([name, list], g) => `<optgroup label="${t(name)}">${list.map(([w, h, note], k) => {
+    const hit = !found && w === w0 && h === h0; if (hit) found = true;
+    return `<option value="${g}:${k}" ${hit ? 'selected' : ''}>${w} × ${h}${note ? ' · ' + t(note) : ''}</option>`;
+  }).join('')}</optgroup>`).join('');
   const body = el(`
-    ${groups.map(([name, list]) => `<div class="field"><label>${t(name)}</label>
-      <div class="chips">${list.map(([w, h, note]) => `<button class="chip" data-w="${w}" data-h="${h}">${w} × ${h}${note ? ` <span class="chip-note">${t(note)}</span>` : ''}</button>`).join('')}</div></div>`).join('')}
+    <div class="field"><label>Vorlage</label><select id="ntpl">${opts}
+      <optgroup label="${t('Eigene')}"><option value="custom" ${found ? '' : 'selected'}>${t('Eigene Größe …')}</option></optgroup></select></div>
     <div class="field-row">
-      <div class="field"><label>Breite (px)</label><input type="number" id="nw" min="1" max="1024" value="${doc ? doc.w : 32}"></div>
-      <div class="field"><label>Höhe (px)</label><input type="number" id="nh" min="1" max="1024" value="${doc ? doc.h : 32}"></div>
+      <div class="field"><label>Breite (px)</label><input type="number" id="nw" min="1" max="1024" value="${w0}"></div>
+      <div class="field"><label>Höhe (px)</label><input type="number" id="nh" min="1" max="1024" value="${h0}"></div>
     </div>
     <p class="hint">Öffnet sich in einem neuen Tab – dein aktuelles Bild bleibt offen.</p>`);
-  body.querySelectorAll('.chip').forEach((c) => c.onclick = () => {
-    body.querySelector('#nw').value = c.dataset.w;
-    body.querySelector('#nh').value = c.dataset.h;
-  });
-  const ok = await modal({ title: 'Neues Bild', body, wide: true, actions: [{ label: 'Abbrechen', value: false }, { label: 'Erstellen', value: true, primary: true }] });
+  const sel_ = body.querySelector('#ntpl'), nw = body.querySelector('#nw'), nh = body.querySelector('#nh');
+  sel_.onchange = () => {
+    if (sel_.value === 'custom') { nw.focus(); nw.select(); return; }
+    const [g, k] = sel_.value.split(':').map(Number);
+    const [w, h] = groups[g][1][k];
+    nw.value = w; nh.value = h;
+  };
+  const toCustom = () => {
+    const w = +nw.value, h = +nh.value;
+    let v = 'custom';
+    groups.forEach(([, list], g) => list.forEach(([a, b], k) => { if (v === 'custom' && a === w && b === h) v = g + ':' + k; }));
+    sel_.value = v;
+  };
+  nw.addEventListener('input', toCustom); nh.addEventListener('input', toCustom);
+  const ok = await modal({ title: 'Neues Bild', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Erstellen', value: true, primary: true }] });
   if (!ok) return;
-  const w = clamp(parseInt(body.querySelector('#nw').value) || 32, 1, 1024);
-  const h = clamp(parseInt(body.querySelector('#nh').value) || 32, 1, 1024);
+  const w = clamp(parseInt(nw.value) || 32, 1, 1024);
+  const h = clamp(parseInt(nh.value) || 32, 1, 1024);
   prepareNewTab();
   newDocument(w, h);
 }
