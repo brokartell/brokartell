@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.2
+- „Neues Bild“: Vorlagen-Liste als eigene Aufklappliste mit höchstens 300 px Höhe – scrollt, statt bis zur Taskleiste zu reichen; klappt nach oben auf, wenn unten kein Platz ist
+
 ## 1.10.1
 - Lupe zeigt die Pinselgröße statt immer nur einen Pixel (Sprühdose: ihr Kreis)
 - Neue Symbole für Fläche / alle Pixel dieser Farbe: 2×2-Kästchen, eins gefüllt / alle gefüllt
