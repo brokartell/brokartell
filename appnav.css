@@ -15,7 +15,9 @@
   .appnav a span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
   .appnav a.on{background:linear-gradient(135deg, var(--accent, #ff7a18), var(--accent2, #ffb000)); color:#1a1000}
   .appnav a:active{transform:scale(.95)}
-  body.has-appnav{padding-bottom:calc(106px + env(safe-area-inset-bottom, 0px))}
+  body.has-appnav{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
+  /* weniger Leerraum unter der Fußzeile – sie endet knapp über der Leiste (Wunsch izec313) */
+  body.has-appnav main{padding-bottom:0}
   /* die großen Knöpfe oben sind jetzt unten in der Leiste */
   body.has-appnav .topbar .cta{display:none}
 }
