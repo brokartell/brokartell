@@ -970,3 +970,9 @@ details.cl > summary .cl-date{
 .gWantT{font-weight:800;color:var(--text)}
 @media (max-width:900px){.gGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.gGrid{grid-template-columns:1fr}}
+
+/* Handy: weniger Abstand zwischen Kopfzeile und erstem Kasten (Wunsch izec313) */
+@media (max-width: 600px){
+  main{padding-top:14px}
+  main .hero:first-child{margin-top:12px}
+}
