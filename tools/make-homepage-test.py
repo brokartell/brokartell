@@ -16,7 +16,7 @@ for src, dst, page in pages:
     s = open(os.path.join(root, src), encoding='utf-8').read()
     s = s.replace('<head>', '<head>\n  <meta name="robots" content="noindex, nofollow">', 1)
     if 'appnav.js' not in s:
-        s = s.replace('</head>', '  <link rel="stylesheet" href="appnav.css?v=2">\n</head>', 1)
+        s = s.replace('</head>', '  <link rel="stylesheet" href="appnav.css?v=4">\n</head>', 1)
         s = s.replace('</body>', f'<script src="appnav.js?v=3" data-page="{page}" defer></script>\n</body>', 1)
     s = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + badge, s, count=1)
     assert 'noindex' in s and 'appnav.js' in s and 'TESTVERSION' in s, dst
