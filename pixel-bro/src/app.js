@@ -2685,6 +2685,7 @@ function swatchTitle(c) {
 }
 
 function renderPalette() {
+  $('#pal-add').title = isLivePalette() ? t('Benutzte Farben als eigene Palette speichern – auch in anderen Tabs nutzbar') : t('Primärfarbe zur Palette hinzufügen (bei Vorlagen: als eigene Kopie)');
   const box = $('#palette');
   box.innerHTML = '';
   const live = isLivePalette();
@@ -4897,7 +4898,20 @@ $('#palette-select').addEventListener('change', (e) => selectPalette(e.target.va
 $('#pal-new').addEventListener('click', newPaletteDialog);
 $('#pal-rename').addEventListener('click', renamePaletteDialog);
 $('#pal-delete').addEventListener('click', deletePaletteDialog);
-$('#pal-add').addEventListener('click', () => {
+$('#pal-add').addEventListener('click', async () => {
+  // „Benutzte Farben (live)“: + speichert alle Farben des Bildes als eigene Palette (seit 1.9.11) –
+  // so stehen sie auch in anderen Tabs zur Verfügung
+  if (isLivePalette()) {
+    if (!settings.palette.length) return toast('Das Bild enthält noch keine Farben');
+    const colors = settings.palette.slice();
+    const defName = fileInfo.name && fileInfo.name !== 'unbenannt' ? baseName() : nextPaletteName();
+    const r = await askPaletteName(t('{n} benutzte Farben als eigene Palette speichern', { n: colors.length }), defName,
+      [{ label: 'Abbrechen', value: false }, { label: 'Speichern', value: true, primary: true }]);
+    if (!r) return;
+    const pal = createCustomPalette(r.name, colors);
+    if (pal) toast(t('Palette „{name}“ mit {n} Farben gespeichert – auch in anderen Tabs auswählbar', { name: pal.name, n: colors.length }));
+    return;
+  }
   if (isLivePalette()) settings.palette = settings.palette.slice(); // wird zur eigenen Palette
   if (settings.palette.includes(settings.primary)) return toast('Farbe ist bereits in der Palette');
   settings.palette.push(settings.primary);
