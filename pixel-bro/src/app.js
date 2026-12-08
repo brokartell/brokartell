@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.9.11';
+const APP_VERSION = '1.10.0';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -4254,6 +4254,13 @@ function saveSettings() {
    bleibt still. Neue Version mit Neuerungen: oben in WHATS_NEW einen Eintrag ergänzen (de + en).
    Hilfe → „Was ist neu?“ zeigt die letzten Einträge jederzeit. */
 const WHATS_NEW = [
+  { v: '1.10.0', de: 'Optionsleiste mit Symbolen', en: 'Option bar with icons',
+    itemsDe: ['Die Schalter oben sind jetzt <b>Symbole</b> – <b>lila = an</b>. Fahr mit der Maus darüber, dann steht der Name dabei',
+      'Füllen: <b>Fläche</b> oder <b>alle Pixel dieser Farbe</b> (vorher „Zusammenhängend“), Rechteck/Ellipse: <b>Rahmen</b> oder <b>Gefüllt</b>',
+      'Spiegel ↔ / ↕ nur noch bei Zeichenwerkzeugen, neue Vorlagen-Auswahl bei „Neues Bild“'],
+    itemsEn: ['The switches at the top are now <b>icons</b> – <b>purple = on</b>. Hover over them to see the name',
+      'Fill: <b>area</b> or <b>all pixels of this colour</b> (formerly “Contiguous”), rectangle/ellipse: <b>outline</b> or <b>filled</b>',
+      'Mirror ↔ / ↕ only for drawing tools, new template picker in “New image”'] },
   { v: '1.9.9', de: 'Neues Bild & Vorlagen', en: 'New image & templates',
     itemsDe: ['<b>Datei → Neues Bild</b> (vorher „Neues Sprite“) mit Vorlagen nach Gruppen: Sprites & Icons, Game Boy und <b>Godot & andere Engines</b> (16:9, z. B. 320 × 180 oder 640 × 360)'],
     itemsEn: ['<b>File → New image</b> (formerly “New sprite”) with grouped templates: sprites & icons, Game Boy and <b>Godot & other engines</b> (16:9, e.g. 320 × 180 or 640 × 360)'] },
@@ -4856,6 +4863,15 @@ new ResizeObserver(() => requestRender()).observe(stage);
 
 /* ---------- Events: Panels ---------- */
 $('#brush-size').addEventListener('input', (e) => setBrushSize(+e.target.value));
+/* Wahl aus zwei Symbolen (Rahmen/Gefüllt, Fläche/Alle) – steuert die versteckte Checkbox, damit alles andere gleich bleibt */
+function syncIseg() {
+  $$('.iseg').forEach((g) => { const on = $('#' + g.dataset.for).checked; g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.v === '1') === on)); });
+}
+$$('.iseg').forEach((g) => g.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  const cb = $('#' + g.dataset.for), v = b.dataset.v === '1';
+  if (cb.checked !== v) { cb.checked = v; cb.dispatchEvent(new Event('change')); }
+  syncIseg();
+})));
 $('#opt-filled').addEventListener('change', (e) => { settings.filled = e.target.checked; saveSettings(); });
 $('#opt-pixelperfect').addEventListener('change', (e) => { settings.pixelPerfect = e.target.checked; saveSettings(); });
 $('#opt-fillpreview').addEventListener('change', (e) => { settings.fillPreview = e.target.checked; saveSettings(); requestRender(); });
@@ -5118,6 +5134,7 @@ function init() {
   $('#opt-center').checked = settings.center;
   $('#grad-steps').value = settings.gradSteps; $('#grad-steps-val').textContent = settings.gradSteps;
   $('#opt-grad-dither').checked = settings.gradDither;
+  syncIseg();
   $('#spray-density').value = settings.sprayDensity; $('#spray-density-val').textContent = settings.sprayDensity;
   setBrushSize(settings.size);
 

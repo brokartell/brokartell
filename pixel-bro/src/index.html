@@ -120,17 +120,17 @@
         <input type="range" id="brush-size" min="1" max="16" value="1">
         <span id="brush-size-val" class="mono">1 px</span>
       </div>
-      <div class="opt-group" id="opt-fill">
-        <label class="toggle"><input type="checkbox" id="opt-filled"><span>Gefüllt</span></label>
+      <div class="opt-group icons" id="opt-fill">
+        <input type="checkbox" id="opt-filled" hidden><div class="iseg" data-for="opt-filled"><button type="button" data-v="0" title="Nur Rahmen"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" data-v="1" title="Gefüllt"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5" fill="currentColor" stroke="none"/></svg></button></div>
       </div>
-      <div class="opt-group" id="opt-pp">
-        <label class="toggle" title="Entfernt doppelte Eckpixel bei 1-px-Linien"><input type="checkbox" id="opt-pixelperfect" checked><span>Pixel-Perfect</span></label>
+      <div class="opt-group icons" id="opt-pp">
+        <label class="itog" title="Pixel-Perfect – entfernt doppelte Eckpixel bei 1-px-Linien"><input type="checkbox" id="opt-pixelperfect" checked><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h3v-3h3v-3h3v-3h3V8h3V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></span></label>
       </div>
-      <div class="opt-group" id="opt-contig">
-        <label class="toggle" title="An: füllt nur die angeklickte Fläche, so weit die Farbe ohne Unterbrechung weiterläuft. Aus: färbt jedes Pixel dieser Farbe auf der Ebene. Tipp: Für ein Kästchen erst mit der Auswahl (M) einen Bereich markieren – Füllen bleibt in der Auswahl."><input type="checkbox" id="opt-contiguous" checked><span>Zusammenhängend</span></label>
+      <div class="opt-group icons" id="opt-contig">
+        <input type="checkbox" id="opt-contiguous" checked hidden><div class="iseg" data-for="opt-contiguous"><button type="button" data-v="1" title="Nur diese Fläche – so weit die Farbe ohne Unterbrechung weiterläuft (Tipp: für ein Kästchen erst mit der Auswahl M markieren)"><svg viewBox="0 0 24 24"><path d="M4 6h9v4h7v8H4z" fill="currentColor" stroke="none"/></svg></button><button type="button" data-v="0" title="Alle Pixel dieser Farbe auf der Ebene (oder Umschalt gedrückt halten)"><svg viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="3" y="4" width="6" height="6" rx="1"/><rect fill="currentColor" stroke="none" x="14" y="3" width="7" height="5" rx="1"/><rect fill="currentColor" stroke="none" x="5" y="14" width="5" height="7" rx="1"/><rect fill="currentColor" stroke="none" x="13" y="12" width="8" height="8" rx="1"/></svg></button></div>
       </div>
-      <div class="opt-group" id="opt-fillprev">
-        <label class="toggle" title="Zeigt beim Drüberfahren lila, welche Fläche ein Klick füllen würde"><input type="checkbox" id="opt-fillpreview" checked><span>Füll-Vorschau</span></label>
+      <div class="opt-group icons" id="opt-fillprev">
+        <label class="itog" title="Füll-Vorschau – zeigt beim Drüberfahren lila, welche Fläche ein Klick füllen würde"><input type="checkbox" id="opt-fillpreview" checked><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span></label>
       </div>
       <div class="opt-group" id="opt-shade">
         <label>Stärke</label>
@@ -140,7 +140,7 @@
         <label title="Anzahl der Farbstufen im Verlauf">Stufen</label>
         <input type="range" id="grad-steps" min="2" max="16" value="4">
         <span id="grad-steps-val" class="mono">4</span>
-        <label class="toggle" title="Weicher Übergang mit Pixel-Muster"><input type="checkbox" id="opt-grad-dither" checked><span>Dithering</span></label>
+        <label class="itog" title="Dithering – weicher Übergang mit Pixel-Muster"><input type="checkbox" id="opt-grad-dither" checked><span class="ico"><svg viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="3" y="3" width="3" height="3"/><rect fill="currentColor" stroke="none" x="9" y="3" width="3" height="3"/><rect fill="currentColor" stroke="none" x="6" y="6" width="3" height="3"/><rect fill="currentColor" stroke="none" x="12" y="6" width="3" height="3"/><rect fill="currentColor" stroke="none" x="3" y="9" width="3" height="3"/><rect fill="currentColor" stroke="none" x="9" y="9" width="3" height="3"/><rect fill="currentColor" stroke="none" x="6" y="12" width="3" height="3"/><rect fill="currentColor" stroke="none" x="15" y="3" width="6" height="18" opacity=".55"/><rect fill="currentColor" stroke="none" x="3" y="15" width="12" height="6" opacity=".25"/></svg></span></label>
       </div>
       <div class="opt-group" id="opt-spray">
         <label title="Wie viele Pixel pro Sprühstoß">Dichte</label>
@@ -155,9 +155,9 @@
         <button class="opt-btn" data-cmd="sel-down" title="Auswahl halb so groß (½) – Details können verloren gehen">÷2</button>
         <button class="opt-btn" data-cmd="sel-up" title="Auswahl vergrößern (2× · 3× · 4×) – an den Ecken ziehen ändert die Größe pixelweise">×2</button>
       </div>
-      <div class="opt-group" id="opt-mirror">
-        <label class="toggle" title="Horizontal gespiegelt zeichnen"><input type="checkbox" id="opt-mirror-x"><span>Spiegel ↔</span></label>
-        <label class="toggle" title="Vertikal gespiegelt zeichnen"><input type="checkbox" id="opt-mirror-y"><span>Spiegel ↕</span></label>
+      <div class="opt-group icons" id="opt-mirror">
+        <label class="itog" title="Spiegel ↔ – waagerecht gespiegelt zeichnen"><input type="checkbox" id="opt-mirror-x"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M8 7 4 12l4 5"/><path d="m16 7 4 5-4 5"/></svg></span></label>
+        <label class="itog" title="Spiegel ↕ – senkrecht gespiegelt zeichnen"><input type="checkbox" id="opt-mirror-y"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18" stroke-dasharray="2 2.5"/><path d="M7 8l5-4 5 4"/><path d="M7 16l5 4 5-4"/></svg></span></label>
       </div>
       <div class="opt-group" id="opt-loupe" hidden>
         <label title="Wie stark die Lupe vergrößert">Lupen-Zoom</label>
@@ -165,11 +165,11 @@
         <span id="loupe-zoom-val" class="mono" data-i18n-skip>14×</span>
       </div>
       <div class="opt-spacer"></div>
-      <div class="opt-group">
-        <label class="toggle"><input type="checkbox" id="opt-grid" checked><span>Raster</span></label>
-        <label class="toggle" title="Mittellinien: waagerecht und senkrecht durch die Bildmitte"><input type="checkbox" id="opt-center"><span>Mitte</span></label>
-        <label class="toggle"><input type="checkbox" id="opt-onion"><span>Zwiebelhaut</span></label>
-        <label class="toggle"><input type="checkbox" id="opt-tile"><span>Kachel-Modus</span></label>
+      <div class="opt-group icons">
+        <label class="itog" title="Pixelraster (#)"><input type="checkbox" id="opt-grid" checked><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg></span></label>
+        <label class="itog" title="Mittellinien durch die Bildmitte (Umschalt+M)"><input type="checkbox" id="opt-center"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M4 12h16" stroke-dasharray="2 2"/></svg></span></label>
+        <label class="itog" title="Zwiebelhaut – vorheriger und nächster Frame durchscheinend (Umschalt+O)"><input type="checkbox" id="opt-onion"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9.5" cy="12" r="6" opacity=".45"/><circle cx="14.5" cy="12" r="6"/></svg></span></label>
+        <label class="itog" title="Kachel-Modus – nahtlos zeichnen (T)"><input type="checkbox" id="opt-tile"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></span></label>
       </div>
     </div>
 
