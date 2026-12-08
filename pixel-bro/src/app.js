@@ -850,6 +850,8 @@ function setPx(buf, x, y, color, rec) {
 }
 function mirrorPoints(x, y) {
   const pts = [[x, y]];
+  // Spiegeln nur bei Werkzeugen, die den Schalter zeigen – sonst würde z. B. der Radierer unsichtbar gespiegelt
+  if (!(TOOL_OPTIONS[activeTool()] || []).includes('mirror')) return pts;
   const mx = doc.w - 1 - x, my = doc.h - 1 - y;
   if (settings.mirrorX) pts.push([mx, y]);
   if (settings.mirrorY) pts.push([x, my]);
@@ -3642,10 +3644,11 @@ async function gbPaletteDialog() {
 
 /* ---------- Werkzeugauswahl ---------- */
 const TOOL_OPTIONS = {
-  pen: ['size', 'pp'], eraser: ['size'], bucket: ['contig', 'fillprev'], picker: [],
-  line: ['size'], rect: ['size', 'fill'], ellipse: ['size', 'fill'],
-  select: [], wand: ['contig'], move: [], dither: ['size'], shade: ['size', 'shade'], hand: [], replace: ['size'],
-  gradient: ['grad', 'contig'], spray: ['size', 'spray'], text: [],
+  // 'mirror' = Spiegel ↔ / ↕ nur bei Werkzeugen, die damit zeichnen (seit 1.9.11 – nicht bei Radierer, Füllen, Pipette, Hand …)
+  pen: ['size', 'pp', 'mirror'], eraser: ['size'], bucket: ['contig', 'fillprev'], picker: [],
+  line: ['size', 'mirror'], rect: ['size', 'fill', 'mirror'], ellipse: ['size', 'fill', 'mirror'],
+  select: [], wand: ['contig'], move: [], dither: ['size', 'mirror'], shade: ['size', 'shade', 'mirror'], hand: [], replace: ['size', 'mirror'],
+  gradient: ['grad', 'contig'], spray: ['size', 'spray', 'mirror'], text: [],
 };
 const TOOL_NAMES = {
   pen: 'Stift', eraser: 'Radierer', bucket: 'Füllen', picker: 'Pipette', line: 'Linie', rect: 'Rechteck',
@@ -3665,6 +3668,7 @@ function setTool(t) {
   $('#opt-shade').hidden = !opts.includes('shade');
   $('#opt-grad').hidden = !opts.includes('grad');
   $('#opt-spray').hidden = !opts.includes('spray');
+  $('#opt-mirror').hidden = !opts.includes('mirror');
   updateCursor();
   status(TOOL_NAMES[t]);
   requestRender();
