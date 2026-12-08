@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bro Kartell">
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Pixel Bro — Bro Kartell Games</title>
+  <meta name="description" content="Pixel Bro – kostenloser Pixel-Art- und Animations-Editor auf Deutsch und Englisch von Bro Kartell Games. Download für Windows oder direkt im Browser testen." />
+  <meta name="theme-color" content="#0b0d14" />
+  <link rel="icon" href="pixel-bro/src/icon.png?v=2" />
+  <link rel="stylesheet" href="style.css?v=208" />
+  <style>
+        /* Screenshot-Galerie */
+    .shots{position:relative}
+    .shots .shots__img{display:none}
+    .shots .shots__img.is-active{display:block}
+    .shots__nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
+      border:1px solid #ffffff40;background:linear-gradient(180deg,#f4f5f7,#c7cbd1);color:#111318;
+      display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);
+      opacity:.85;transition:opacity .15s, transform .15s}
+    .shots__nav:hover{opacity:1;transform:translateY(calc(-50% - 2px))}
+    .shots__nav svg{width:18px;height:18px;display:block}
+    .shots__nav--prev{left:10px}
+    .shots__nav--next{right:10px}
+    .shots__dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
+    .shots__dots span{width:7px;height:7px;border-radius:50%;background:#ffffff55}
+    .shots__dots span.is-active{background:#e3e6ea}
+    /* Pixel-Bro-Look: Lila wie im Programm (statt Chrom der Spieleseite) */
+    :root{--accent:#9b82ff;--accent2:#ff7ac6}
+    body::before{background:
+      radial-gradient(1200px 700px at 20% 10%, #7c5cff22, transparent 55%),
+      radial-gradient(900px 600px at 80% 30%, #ff7ac614, transparent 55%),
+      radial-gradient(700px 500px at 50% 90%, #7c5cff18, transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2))}
+    .dot{background:#9b82ff;box-shadow:0 0 12px #9b82ffaa}
+    .btn--primary,.btn--primary:hover,.btn--primary:active{
+      background-image:linear-gradient(135deg,#8b6dff 0%,#6a4cf0 100%) !important;
+      color:#fff !important;border:1px solid #b9a8ff55 !important;
+      box-shadow:inset 0 1px 0 #ffffff40,0 10px 30px rgba(124,92,255,.35) !important;text-shadow:none !important}
+    .btn--primary:hover{filter:brightness(1.08)}
+    /* Pixel-Bro-Logo im Header: quadratisch, ohne den schwarzen Schatten der anderen Logos, nur leichtes Lila-Leuchten */
+    .brand__logo.pbBrandLogo{width:46px;height:46px;object-fit:cover;image-rendering:pixelated;border-radius:10px;filter:none;box-shadow:0 0 16px #7c5cff59}
+    .pbBrandName{background:linear-gradient(90deg,#9b82ff,#ff7ac6);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .badge{border-color:#9b82ff66;color:#cfc3ff;background:#7c5cff1f}
+
+    /* Nur fuer diese Seite – alles andere kommt aus style.css */
+    .gamesHead{padding:26px 22px;margin-top:18px}
+    .gamesHead h1{margin:14px 0 12px}
+    .gamesHead .sub{margin-bottom:12px;max-width:none}
+    .gamesHead h1 .muted{font-size:inherit;display:inline;font-weight:inherit;color:var(--accent)}
+    .signature{font-style:italic;color:var(--accent2)}
+    .journey{align-items:center;margin-top:6px}
+    .journey__arrow{color:var(--accent);font-weight:800}
+    @media (max-width: 600px){ .journey__arrow{display:none} }
+    /* Silber-Chrom statt Orange für das Bro-Kartell-Games-Logo */
+    .logoBox{background:
+      radial-gradient(600px 240px at 30% 20%, #ffffff14, transparent 60%),
+      radial-gradient(420px 240px at 80% 60%, #c8d0e012, transparent 60%),
+      linear-gradient(180deg, #0b0d14, #050608)}
+    .logoBig{filter:
+      drop-shadow(0 0 10px rgba(255,255,255,.22))
+      drop-shadow(0 0 24px rgba(190,200,220,.14))
+      drop-shadow(0 14px 28px rgba(0,0,0,.85))}
+    .logoBox:hover .logoBig{filter:
+      drop-shadow(0 0 14px rgba(255,255,255,.38))
+      drop-shadow(0 0 34px rgba(200,210,230,.24))
+      drop-shadow(0 18px 36px rgba(0,0,0,.9))}
+    .spin{background:conic-gradient(from 200deg, transparent,
+      rgba(255,255,255,.22), transparent, rgba(180,190,210,.16), transparent)}
+    .gameRow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;padding:18px;margin-top:18px;align-items:start}
+    .gameRow__img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:14px;background:#07080c80;image-rendering:pixelated;display:block}
+    .gameRow__body{display:flex;flex-direction:column;gap:12px;padding:6px 4px}
+    .gameRow__top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .gameRow h2{margin:0;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.3px}
+    .gameRow p{margin:0;color:var(--muted);line-height:1.55}
+    .gameRow--soon{opacity:.8}
+    .gameRow--soon .gameRow__img{filter:grayscale(.3)}
+    .soonBadge{display:inline-block;padding:10px 16px;border-radius:999px;border:1px dashed #ffffff3a;
+               color:var(--muted);font-weight:800;letter-spacing:.5px}
+    .more{border-top:1px solid var(--line);padding-top:10px}
+    .more summary{cursor:pointer;font-weight:700;color:var(--text)}
+    .more[open] summary{margin-bottom:10px}
+    .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;color:var(--muted)}
+    .keys kbd{border:1px solid rgba(255,255,255,.18);border-bottom-width:3px;border-radius:6px;
+              padding:1px 8px;font-family:inherit;font-size:.85em;white-space:nowrap}
+    @media (max-width: 760px){ .gameRow{grid-template-columns:1fr} .gameRow__img{aspect-ratio:4/3} }
+    /* Pixel Bro (Werkzeug) */
+    .gameRow--tool .gameRow__img{aspect-ratio:16/10;object-fit:cover;object-position:left top;image-rendering:auto}
+    .gameRow--tool .gameRow__img.is-icon{object-fit:contain;image-rendering:pixelated;padding:18% 30%}
+    .dlNote{font-size:.9em;color:var(--muted)}
+    .dlNote a{color:var(--text)}
+
+    /* Pixel Bro – eigene Seite */
+    .pbHero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:22px;margin-top:18px;align-items:center}
+    .pbHero h1{margin:14px 0 12px;font-size:clamp(30px,4.4vw,52px);letter-spacing:-.5px}
+    .pbHero h1 .muted{display:block;font-size:.42em;font-weight:700;color:#b9a8ff;letter-spacing:0;margin-top:6px}
+    .pbHero__shot{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:left top;border-radius:14px;
+      display:block;border:1px solid #7c5cff44;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px #7c5cff22}
+    .pbIcon{width:64px;height:64px;image-rendering:pixelated;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    .pbHead{display:flex;align-items:center;gap:14px}
+    .dlNote{font-size:.92em;color:var(--muted);margin:0}
+    .dlNote a{color:var(--text)}
+    .pbGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+    .pbGrid .card h3{margin:0 0 6px}
+    .pbGrid .card p{margin:0;color:var(--muted);line-height:1.5}
+    .pbFiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+    .pbFile{display:flex;flex-direction:column;gap:8px}
+    .pbFile p{margin:0;color:var(--muted);line-height:1.5;flex:1}
+    .pbFile .btn{justify-content:center}
+    .section p.lead{color:var(--muted);line-height:1.6;margin:8px 0 0;max-width:70ch}
+    .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;color:var(--muted)}
+    .keys kbd{border:1px solid rgba(255,255,255,.18);border-bottom-width:3px;border-radius:6px;
+              padding:1px 8px;font-family:inherit;font-size:.85em;white-space:nowrap}
+    .more{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+    .more summary{cursor:pointer;font-weight:700;color:var(--text)}
+    .more[open] summary{margin-bottom:10px}
+    .links a[aria-current="page"]{color:var(--text)}
+    @media (max-width: 900px){ .pbGrid,.pbFiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    .pbMobileOnly{display:none}
+    @media (max-width: 760px){ .pbHero{grid-template-columns:1fr} .pbGrid,.pbFiles{grid-template-columns:1fr}
+      .pbDesktopOnly{display:none} .pbMobileOnly{display:block} }
+  </style>
+  <link rel="stylesheet" href="appnav.css">
+</head>
+
+<body>
+<div style="position:fixed;right:6px;top:4px;z-index:9999;padding:2px 8px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none">TESTVERSION</div>
+
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Pixel Bro">
+        <img class="brand__logo pbBrandLogo" src="assets/pixel-bro-logo.png?v=1" alt="Pixel Bro Logo">
+        <div class="brand__text">
+          <div class="brand__name pbBrandName">PIXEL BRO</div>
+          <div class="brand__tag">Pixel-Art • by Bro Kartell</div>
+        </div>
+      </a>
+
+      <!-- Menü springt zu den Abschnitten dieser Seite (wie auf der Startseite) -->
+      <nav class="links" aria-label="Navigation">
+        <a href="#funktionen">Funktionen</a>
+        <a href="#downloads">Downloads</a>
+        <a href="#kontakt">Feedback &amp; Bugs</a>
+      </nav>
+
+      <!-- Knöpfe zurück zu Bro Kartell und Bro Kartell Games (am PC und am Handy) -->
+      <div class="cta">
+        <a class="btn btn--primary" href="index.html">Bro Kartell</a>
+        <a class="btn btn--primary" href="games.html">Bro Kartell Games</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+
+      <section class="panel pbHero">
+        <div>
+          <div class="kicker"><span class="dot"></span>Werkzeug • Kostenlos • Deutsch &amp; Englisch</div>
+          <div class="pbHead" style="margin-top:14px">
+            <span class="badge">Version 1.10.2</span>
+          </div>
+          <h1>PIXEL BRO<span class="muted">Pixel-Art &amp; Animationen – made by Bro Kartell</span></h1>
+          <p class="sub">
+            Unser eigener Pixel-Art- und Animations-Editor, auf Deutsch und Englisch. Damit entstehen Sprites,
+            Tilesets und Animationen für unsere Spiele – und jetzt auch für deine.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="https://github.com/brokartell/brokartell/releases/latest/download/Pixel-Bro-Setup.exe">⬇ Download für Windows</a>
+            <a class="btn pbDesktopOnly" href="pixel-bro/src/index.html" target="_blank" rel="noopener">▶︎ Im Browser testen</a>
+          </div>
+          <p class="dlNote pbMobileOnly" style="margin-top:12px">🖥️ Pixel Bro ist für den PC gemacht – öffne diese Seite am Rechner zum Herunterladen.</p>
+          <p class="dlNote" style="margin-top:12px">
+            Windows 10 / 11 (64 Bit) · Kostenlos ·
+            <a href="#downloads">weitere Downloads</a> ·
+            <a href="https://github.com/brokartell/brokartell/releases" target="_blank" rel="noreferrer">alle Versionen</a>
+          </p>
+        </div>
+        <div>
+          <img class="pbHero__shot" src="pixel-bro/screens/editor.png?v=7"
+               alt="Pixel Bro: Editor mit animiertem Pixel-Charakter, Zeitleiste, Ebenen und Live-Palette">
+        </div>
+      </section>
+
+      <section class="panel section" id="funktionen">
+        <div class="section__head"><h2>Funktionen</h2></div>
+        <div class="pbGrid">
+          <div class="panel card">
+            <h3>✏️ Werkzeuge</h3>
+            <p>Stift mit Pixel-Perfect, Radierer, Füllen, Pipette, Linie, Rechteck, Ellipse, Verlauf, Sprühdose, Text, Dithering, Aufhellen/Abdunkeln und Farbe ersetzen – dazu Auswahl drehen, spiegeln, stauchen und strecken.</p>
+          </div>
+          <div class="panel card">
+            <h3>🎞️ Animation</h3>
+            <p>Frames per Drag &amp; Drop sortieren, Live-Vorschau mit einstellbaren FPS und Zwiebelhaut.</p>
+          </div>
+          <div class="panel card">
+            <h3>📚 Ebenen &amp; Tabs</h3>
+            <p>Ebenen hinzufügen, sortieren, zusammenführen und ausblenden. Mehrere Bilder in Tabs öffnen, zwischen ihnen kopieren oder ein anderes Bild als Vorlage durchscheinen lassen.</p>
+          </div>
+          <div class="panel card">
+            <h3>🧱 Tilesets</h3>
+            <p>Kachel-Modus für nahtlose Tiles mit 3×3-Vorschau und einstellbares Kachelraster.</p>
+          </div>
+          <div class="panel card">
+            <h3>🎨 Farben</h3>
+            <p>PICO-8, Endesga 32, Game Boy, GB Studio &amp; mehr, bis zu 20 eigene Paletten mit Namen – plus Live-Palette, die alle benutzten Farben erkennt.</p>
+          </div>
+          <div class="panel card">
+            <h3>💾 Import &amp; Export</h3>
+            <p>Bilder und Spritesheets importieren, exportieren als PNG, Spritesheet oder animiertes GIF.</p>
+          </div>
+          <div class="panel card">
+            <h3>🎮 GB Studio</h3>
+            <p>Paletten für Sprites und Hintergründe – plus Prüfung für Game Boy Color (Paletten pro Kachel, 7 frei) und klassischen Game Boy (nur 4 Farben), mit Kachel-Zähler und Markierung direkt im Bild.</p>
+          </div>
+          <div class="panel card">
+            <h3>🌍 Deutsch &amp; Englisch</h3>
+            <p>Komplett auf Deutsch, mit einem Klick auf Englisch umschaltbar – Menüs, Dialoge und Hinweise.</p>
+          </div>
+          <div class="panel card">
+            <h3>🔄 Automatische Updates</h3>
+            <p>Die installierte Version lädt neue Versionen selbst – ein Klick auf „Jetzt neu starten“ genügt, deine Arbeit wird vorher gesichert.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel section" id="downloads">
+        <div class="section__head"><h2>Downloads</h2></div>
+        <p class="lead">Alle Varianten enthalten dasselbe Programm. Die Links zeigen immer auf die neueste Version.</p>
+        <div class="pbFiles">
+          <div class="panel card pbFile">
+            <h3>Installer</h3>
+            <p>Empfohlen. Aktualisiert sich automatisch, mit Startmenü- und Desktop-Verknüpfung, <code>.pixelbro</code>-Dateien öffnen per Doppelklick.</p>
+            <a class="btn btn--primary" href="https://github.com/brokartell/brokartell/releases/latest/download/Pixel-Bro-Setup.exe">⬇ Pixel-Bro-Setup.exe</a>
+          </div>
+          <div class="panel card pbFile">
+            <h3>Portable</h3>
+            <p>Eine einzelne EXE ohne Installation – perfekt für den USB-Stick. Meldet neue Versionen, Update per Download.</p>
+            <a class="btn" href="https://github.com/brokartell/brokartell/releases/latest/download/Pixel-Bro-Portable.exe">⬇ Pixel-Bro-Portable.exe</a>
+          </div>
+          <div class="panel card pbFile">
+            <h3>ZIP</h3>
+            <p>Zum Entpacken. Danach einfach <b>Pixel Bro.exe</b> starten.</p>
+            <a class="btn" href="https://github.com/brokartell/brokartell/releases/latest/download/Pixel-Bro-Windows.zip">⬇ Pixel-Bro-Windows.zip</a>
+          </div>
+        </div>
+
+        <details class="more">
+          <summary>Windows-Warnung beim ersten Start?</summary>
+          <p class="lead">Pixel Bro ist ein Hobby-Projekt und nicht digital signiert. Windows SmartScreen zeigt deshalb evtl.
+             eine Warnung. Einfach auf <b>„Weitere Informationen“</b> und dann <b>„Trotzdem ausführen“</b> klicken.</p>
+        </details>
+        <details class="more">
+          <summary>Wichtige Tastenkürzel</summary>
+          <div class="keys">
+            <span><kbd>B</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>I</kbd></span><span>Stift · Radierer · Füllen · Pipette</span>
+            <span><kbd>Rechtsklick</kbd></span><span>Mit der Zweitfarbe zeichnen</span>
+            <span><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></span><span>Rückgängig · Wiederholen</span>
+            <span><kbd>J</kbd> <kbd>K</kbd> <kbd>S</kbd></span><span>Verlauf · Text · Sprühdose</span>
+            <span><kbd>N</kbd></span><span>Neuer Frame</span>
+            <span><kbd>T</kbd></span><span>Kachel-Modus</span>
+            <span><kbd>F1</kbd></span><span>Alle Tastenkürzel in der App</span>
+          </div>
+        </details>
+        <details class="more">
+          <summary>Changelog</summary>
+          <div class="changelog">
+            <details open class="cl">
+              <summary><b>v1.10.0 – v1.10.2</b> <span class="cl-title">• Optionsleiste mit Symbolen</span></summary>
+              <ul>
+                <li>Die Schalter oben sind jetzt Symbole – lila = an, der Name erscheint beim Drüberfahren</li>
+                <li>Füllen: Fläche oder alle Pixel dieser Farbe; Rechteck/Ellipse: Rahmen oder gefüllt</li>
+                <li>Lupe zeigt die Pinselgröße, die Sprühdose ihren Kreis; neue Symbole für Fläche / alle Pixel dieser Farbe</li>
+                <li>„Neues Bild“: Vorlagen-Liste mit begrenzter Höhe, scrollt statt bis zur Taskleiste zu reichen</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.9.0 – v1.9.11</b> <span class="cl-title">• Kontur, Schatten &amp; Farbrampe</span></summary>
+              <ul>
+                <li>Kontur: 1 Pixel um alles Nicht-Transparente – feste Farbe oder farbig (dunklere Version der Nachbarfarbe)</li>
+                <li>Schatten: Schlagschatten versetzt um X/Y oder Bodenschatten als flache Ellipse – nur auf freie Pixel</li>
+                <li>Beides wahlweise auf alle Frames einer Animation</li>
+                <li>Farbrampe: aus einer Grundfarbe 3–7 Stufen erzeugen und mit einem Klick in die Palette übernehmen</li>
+                <li>Nach einem Update zeigt Pixel Bro einmal, was neu ist – in der eingestellten Sprache (Hilfe → Was ist neu?)</li>
+                <li>Farbe überall ersetzen: Feld „Transparent“ löscht eine Farbe im ganzen Bild</li>
+                <li>Zoom unter 100 % für große Bilder, GB-Studio-Prüfung bei großen Bildern viel schneller</li>
+                <li>Füll-Vorschau: der Eimer zeigt vor dem Klick, welche Fläche gefüllt wird – oben ein- und ausschaltbar</li>
+                <li>„Neues Bild“ mit Vorlagen für Sprites, Game Boy und Godot &amp; andere Engines (16:9)</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.8.0 – v1.8.4</b> <span class="cl-title">• Animationen benennen</span></summary>
+              <ul>
+                <li>Frames zu Animationen zusammenfassen und benennen – z. B. Idle, Laufen, Springen, Schlag – mit farbigen Balken über der Zeitleiste</li>
+                <li>Klick auf eine Animation spielt in der Vorschau nur diese in Schleife</li>
+                <li>Spritesheet und GIF für eine einzelne Animation exportieren</li>
+                <li>Bild gleich in Wunschgröße importieren, z. B. ein großes Logo als kleines Plakat</li>
+                <li>Tabs per Ziehen in eine andere Reihenfolge bringen</li>
+                <li>Frames einer Animation leuchten in deren Farbe</li>
+                <li>Lupe über der Hand: zeigt die Stelle unter dem Mauszeiger vergrößert, Stärke oben per Regler – ideal in großen Bildern</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.7.0 – v1.7.6</b> <span class="cl-title">• Neue Funktionen</span></summary>
+              <ul>
+                <li>Vorlage: ein anderes Bild aus einem Tab halb durchsichtig darüberlegen – gilt jeweils für den Tab</li>
+                <li>Zuletzt geöffnet im Datei-Menü</li>
+                <li>Neues Werkzeug „Farbe ersetzen“ – malt nur über eine Farbe</li>
+                <li>Auswahl an Ecken und Seiten pixelweise stauchen oder strecken – Details bleiben erhalten; ×2 / ÷2 für doppelte oder halbe Größe</li>
+                <li>Startbildschirm, wenn alle Tabs geschlossen sind</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.6.0 – v1.6.1</b> <span class="cl-title">• Tabs</span></summary>
+              <ul>
+                <li>Mehrere Bilder gleichzeitig in Tabs öffnen – jedes mit eigener Größe, eigenen Ebenen und eigenem Rückgängig</li>
+                <li>Zwischen Bildern kopieren: auswählen, Strg+C, Tab wechseln, Strg+V</li>
+                <li>Strg+T neuer Tab, Strg+W Tab schließen, Strg+Tab nächster Tab – die automatische Sicherung merkt sich alle Tabs</li>
+                <li>Scrollleisten erscheinen, sobald ein Teil des Bildes aus dem Fenster ragt</li>
+                <li>„Über Pixel Bro“ mit Link zur Pixel Bro Homepage und Feedback-Adresse</li>
+                <li>Aktiver Tab hellila hinterlegt, GB-Übersicht bei leerem Bild ausgeblendet</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.5.0 – v1.5.15</b> <span class="cl-title">• Game Boy Color &amp; klassisch prüfen</span></summary>
+              <ul>
+                <li>Umschalter Game Boy Color / Game Boy (klassisch) im Prüf-Dialog – die Auswahl bleibt gespeichert</li>
+                <li>Game Boy Color: Paletten pro 8×8-Kachel (7 frei) und verschiedene Kacheln (max. 384)</li>
+                <li>Game Boy (klassisch): nur die 4 Grüntöne erlaubt, fremde Farben werden rot markiert, verschiedene Kacheln (max. 192)</li>
+                <li>Knopf „Einpassen“ oben rechts – Bild mit einem Klick wieder mittig</li>
+                <li>„Exportieren“ mit Umschalter PNG · Spritesheet · GIF, merkt sich das letzte Format</li>
+                <li>Spritesheet: Spalten automatisch passend zur Anzahl der Frames</li>
+                <li>Vorschau zoomen mit dem Mausrad – kleine Bewegungen in großen Bildern gut sichtbar</li>
+                <li>Paletten-Übersicht direkt im Bild, solange die GB-Prüfung an ist – Farben mit einem Klick übernehmen</li>
+                <li>Game Boy Color: überzählige Farben werden pixelgenau rot markiert, Paletten über 7 ebenfalls rot</li>
+                <li>Kacheln, die in mehrere Paletten passen, übernehmen die Palette ihrer Nachbarn und zeigen ein „+“</li>
+                <li>„Farbe überall ersetzen“: HEX einfügen oder Farbe aus dem Bild anklicken</li>
+                <li>Die Paletten-Prüfung rechnet jetzt exakt wie GB Studio – inklusive Tipp, welche fast gleichen Farben man zusammenlegen kann</li>
+                <li>Bei 8 Paletten wird die Palette rot markiert, deren Kacheln in GB Studio wirklich andere Farben bekommen – inklusive Vorschau der Farben</li>
+                <li>Neue Kopfzeile: Menü links, Pixel Bro mittig · zu große Bilder lassen sich verkleinert importieren</li>
+                <li>Auswahl per Knopf drehen und spiegeln, Zoom in der Infoleiste, Palettennummern im Bild ein- und ausblendbar</li>
+                <li>Anleitung unter Hilfe: alle Werkzeuge, Import &amp; Export und die GB-Studio-Prüfung erklärt</li>
+                <li>Klick auf eine Palettennummer in der Übersicht zeigt nur deren Kacheln im Bild</li>
+                <li>Korrekturen direkt aus dem Prüf-Fenster übernehmen; Game Boy (klassisch) rechnet wie GB Studio nach Helligkeit</li>
+                <li>Neues Prüf-Fenster: großes Ergebnis, Paletten und Kacheln mit Balken, Probleme und Tipps übersichtlich getrennt</li>
+                <li>Eigene Palette 8 (Text/UI) eintragbar – die Prüfung zeigt, welche Farben betroffene Kacheln in GB Studio bekommen; Tausch-Tipps werden vorher durchgerechnet</li>
+                <li>Verschiedene Kacheln werden wie in GB Studio gezählt – gespiegelte Kacheln und gleiche Muster mit anderer Palette zählen nur einmal</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.4.0 – v1.4.1</b> <span class="cl-title">• GB-Studio-Paletten prüfen</span></summary>
+              <ul>
+                <li>Zeigt, wie viele 4-Farben-Paletten dein Bild für GB Studio braucht (7 sind frei) und welche Farben dazugehören</li>
+                <li>Kacheln mit mehr als 4 Farben werden rot markiert, jede Kachel zeigt ihre Palettennummer</li>
+                <li>Gefundene Paletten mit einem Klick als eigene Paletten speichern</li>
+                <li>Pixelraster auch auf hellen Bildern gut sichtbar</li>
+                <li>Lila Mauszeiger jetzt auch für Pipette und Verschieben</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.3.0 – v1.3.3</b> <span class="cl-title">• Neue Werkzeuge &amp; Englisch</span></summary>
+              <ul>
+                <li>Verlauf – von Primär- zu Sekundärfarbe, mit Dithering-Muster oder in harten Stufen</li>
+                <li>Sprühdose – zufällige Pixel für Gras, Rauch oder Schmutz</li>
+                <li>Text – eingebaute Pixel-Schrift mit Umlauten, Ziffern und Satzzeichen</li>
+                <li>Mittellinien durch die Bildmitte – Schalter „Mitte“ neben „Raster“</li>
+                <li>Englisch als zweite Sprache – Ansicht → English</li>
+                <li>Text mit wählbarer Schriftgröße (5 bis 50 Pixel hoch), keine Umrandung mehr nach dem Festsetzen</li>
+                <li>Kompaktere Werkzeugleiste – alle Werkzeuge passen ohne Scrollbalken</li>
+                <li>Lila Mauszeiger mit Rand – auch auf hellen Bildern gut zu sehen</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.2.1 – v1.2.6</b> <span class="cl-title">• Feinschliff</span></summary>
+              <ul>
+                <li>Neues App-Icon – gezeichnet mit Pixel Bro selbst</li>
+                <li>GB-Studio-Paletten: „Sprites“ mit #65FF00 für Transparenz und „Hintergründe“</li>
+                <li>Breitere Seitenleiste – alle Palettennamen passen ins Auswahlfeld</li>
+                <li>Update-Hinweis unten rechts, verdeckt beim Zeichnen nichts mehr</li>
+                <li>Gelöschte eigene Paletten bleiben nach einem Neustart gelöscht</li>
+                <li>Frames verzerren beim Drüberfahren nicht mehr, Vorschau zeigt auch große Bilder komplett</li>
+                <li>Nur die Ebenen-Liste scrollt, nicht mehr die ganze Seitenleiste – und „100 %“ bei Deckkraft passt ins Feld</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.2.0</b> <span class="cl-title">• Eigene Paletten</span></summary>
+              <ul>
+                <li>Bis zu 20 eigene Paletten, jede mit eigenem Namen – anlegen, umbenennen, löschen</li>
+                <li>„Farben aus dem Bild übernehmen“ legt eine neue benannte Palette an</li>
+                <li>Änderungen an Vorlagen landen automatisch in einer eigenen Kopie</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.1.0 – v1.1.5</b> <span class="cl-title">• Automatische Updates</span></summary>
+              <ul>
+                <li>Die installierte Version aktualisiert sich selbst – ein Klick auf „Jetzt neu starten“ genügt</li>
+                <li>Portable und ZIP zeigen einen Hinweis, wenn es eine neue Version gibt</li>
+                <li>Verständlicher Dialog beim Schließen, Arbeit wird sofort gesichert</li>
+                <li>Versionsnummer immer sichtbar neben „Pixel Bro“, breitere Menüs</li>
+                <li>Update ohne Fehlermeldung, auch wenn ein Virenscanner Dateien prüft</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v1.0 – v1.0.3</b> <span class="cl-title">• Release</span></summary>
+              <ul>
+                <li>Pixel Bro veröffentlicht</li>
+                <li>Über-Fenster mit Entwickler, Homepage und Impressum</li>
+                <li>Live-Palette „Benutzte Farben“, Doppelklick ersetzt eine Farbe überall</li>
+                <li>Scrollleisten an der Zeichenfläche, Schalter komplett lila</li>
+              </ul>
+            </details>
+          </div>
+        </details>
+        <details class="more">
+          <summary>Credits</summary>
+          <ul class="list">
+            <li>Idee &amp; Umsetzung: Jens Niebisch</li>
+            <li>Gebaut mit Electron</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="panel section" id="kontakt">
+        <div class="section__head"><h2>Feedback &amp; Bugs</h2></div>
+        <div class="panel card" style="margin-top:14px">
+          <h3>Bug gefunden oder Idee für Pixel Bro?</h3>
+          <p>Schreib uns – neue Werkzeuge und Wünsche nehmen wir gern mit in die nächste Version.</p>
+          <div class="row" style="margin-top:12px">
+            <a class="btn btn--primary" id="gamesMail" href="#">E-Mail an Pixel Bro</a>
+            <span class="badge">pixelbro[@]bro-kartell.com</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        © <span id="year"></span> Pixel Bro · by Bro Kartell
+        <a href="impressum.html"> • Impressum</a>
+        <a href="datenschutz.html"> • Datenschutz</a>
+      </footer>
+    </div>
+  </main>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="script.js?v=199"></script>
+  <script>
+    (() => {
+      const btn = document.getElementById("gamesMail");
+      if (btn) btn.href = `mailto:${"pixelbro"}@${"bro-kartell.com"}?subject=Pixel%20Bro%20Feedback`;
+    })();
+  </script>
+
+<script src="appnav.js" data-page="pixelbro" defer></script>
+</body>
+</html>
