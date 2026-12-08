@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1
+- Lupe zeigt die Pinselgröße statt immer nur einen Pixel (Sprühdose: ihr Kreis)
+- Neue Symbole für Fläche / alle Pixel dieser Farbe: 2×2-Kästchen, eins gefüllt / alle gefüllt
+
 ## 1.10.0 – Optionsleiste mit Symbolen
 - Pixel-Perfect, Spiegel ↔/↕, Füll-Vorschau, Dithering, Raster, Mitte, Zwiebelhaut und Kachel-Modus als Symbol-Knöpfe – lila = an, Name beim Drüberfahren
 - „Zusammenhängend“ wird zur Wahl aus zwei Symbolen: Fläche oder alle Pixel dieser Farbe; „Gefüllt“ zur Wahl Rahmen oder gefüllt
