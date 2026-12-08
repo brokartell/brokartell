@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.11
+- „Neues Bild“: Vorlagen in einem Aufklappmenü mit Gruppen (Sprites & Icons, Game Boy, Godot & andere Engines, Eigene Größe)
+- „Benutzte Farben (live)“: + speichert alle Farben des Bildes als eigene Palette – auch in anderen Tabs auswählbar
+- Spiegel ↔ / ↕ nur noch bei Zeichenwerkzeugen sichtbar und wirksam (nicht bei Radierer, Füllen, Pipette, Hand …)
+- Werkzeugleiste: Trennstrich über Lupe und Hand
+
 ## 1.9.10
 - „+“ an den Tabs und Strg+T öffnen das Fenster „Neues Bild“ – Größe wählen statt immer 32 × 32
 
