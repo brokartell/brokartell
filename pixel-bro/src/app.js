@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -482,11 +482,20 @@ function drawLoupe() {
     lc.strokeRect(Math.round((b.x - sx) * cell) + 0.5, Math.round((b.y - sy) * cell) + 0.5, Math.round(b.w * cell) - 1, Math.round(b.h * cell) - 1);
     lc.setLineDash([]);
   }
-  // Pixel unter dem Mauszeiger
-  const hx = Math.round(half * cell), hs = Math.round(cell);
+  // Pixel unter dem Mauszeiger – bei Werkzeugen mit Pinselgröße der ganze Pinsel
+  // (gleiche Werkzeuge wie beim Cursor auf der Zeichenfläche; Sprühdose zeigt ihren Kreis)
+  const lt = activeTool();
+  const bs = ['pen', 'eraser', 'dither', 'shade', 'line', 'rect', 'ellipse', 'replace'].includes(lt) ? Math.max(1, settings.size | 0) : 1;
+  const bo = Math.floor((bs - 1) / 2);
+  const hx = Math.round((half - bo) * cell), hs = Math.round(bs * cell);
   lc.lineWidth = Math.max(2, Math.round(2 * dpr));
   lc.strokeStyle = 'rgba(0,0,0,.7)'; lc.strokeRect(hx - 1, hx - 1, hs + 2, hs + 2);
   lc.strokeStyle = '#fff'; lc.strokeRect(hx + 1, hx + 1, hs - 2, hs - 2);
+  if (lt === 'spray') {
+    lc.beginPath(); lc.arc((half + 0.5) * cell, (half + 0.5) * cell, sprayRadius() * cell, 0, Math.PI * 2);
+    lc.strokeStyle = 'rgba(0,0,0,.6)'; lc.stroke();
+    lc.setLineDash([4 * dpr, 4 * dpr]); lc.strokeStyle = 'rgba(255,255,255,.9)'; lc.stroke(); lc.setLineDash([]);
+  }
   $('#loupe-pos').textContent = hover ? `${p.x}, ${p.y}` : '';
   // Liegt der Mauszeiger über der Lupe, weicht sie nach rechts aus
   if (hover) {
