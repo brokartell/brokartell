@@ -9,7 +9,7 @@
   const P = { clan: url('index.html', 'test-start.html'), games: url('games.html', 'test-games.html'), pixelbro: url('pixel-bro.html', 'test-pixelbro.html') };
   const I = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-    pad: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13.5" r="1" fill="currentColor"/>',
+    pad: '<path d="M6.5 6.5h11a4.5 4.5 0 0 1 4.4 3.6l1 5.2a2.7 2.7 0 0 1-4.6 2.4L16 15.5H8l-2.3 2.2a2.7 2.7 0 0 1-4.6-2.4l1-5.2a4.5 4.5 0 0 1 4.4-3.6z"/><path d="M7.5 9.5v4M5.5 11.5h4"/><circle cx="15.2" cy="12.6" r="1.25" fill="currentColor" stroke="none"/><circle cx="18" cy="10.2" r="1.25" fill="currentColor" stroke="none"/>',
     pixel: '<rect x="4" y="4" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/><rect x="14" y="4" width="5" height="5"/><rect x="4" y="14" width="5" height="5"/><rect x="14" y="14" width="5" height="5"/>',
     wall: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
     yt: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
