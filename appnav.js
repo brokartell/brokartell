@@ -17,9 +17,9 @@
     down: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   };
   const NAV = {
-    clan: [['home', 'Start', '#top'], ['pad', 'Games', P.games], ['wall', 'Wallpaper', '#media'], ['yt', 'YouTube', 'https://www.youtube.com/@Bro-Kartell']],
-    games: [['home', 'Start', '#top'], ['pad', 'Spiele', '#first-strike'], ['pixel', 'Pixel Bro', P.pixelbro], ['clan', 'Clan', P.clan]],
-    pixelbro: [['home', 'Start', '#top'], ['down', 'Download', '#downloads'], ['pad', 'Studio', P.games], ['clan', 'Clan', P.clan]],
+    clan: [['home', 'Start', '#top'], ['wall', 'Wallpaper', '#media'], ['yt', 'YouTube', 'https://www.youtube.com/@Bro-Kartell'], ['pad', 'Studio', P.games]],
+    games: [['home', 'Start', '#top'], ['pad', 'Spiele', '#first-strike'], ['clan', 'Clan', P.clan], ['pixel', 'Pixel Bro', P.pixelbro]],
+    pixelbro: [['home', 'Start', '#top'], ['down', 'Download', '#downloads'], ['clan', 'Clan', P.clan], ['pad', 'Studio', P.games]],
   };
   const items = NAV[page];
   if (!items) return;
