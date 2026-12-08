@@ -3748,64 +3748,6 @@ function modal({ title, body, actions, wide = false }) {
 }
 const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d; };
 
-// Eigene Aufklappliste statt der Windows-Liste (seit 1.10.2, Wunsch izec313): die normale <select>-Liste lässt sich
-// nicht in der Höhe begrenzen und reichte bis zur Taskleiste. Diese hier ist höchstens 300 px hoch und scrollt.
-// Das echte <select> bleibt versteckt im Hintergrund (value + change-Ereignis wie gehabt).
-function fancySelect(sel, maxH = 300) {
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'fsel';
-  sel.hidden = true; sel.after(btn);
-  const refresh = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span>${o ? o.textContent : ''}</span>`; };
-  sel._fsRefresh = refresh; refresh();
-  let list = null, items = [], hi = -1;
-  const close = () => {
-    if (!list) return;
-    list.remove(); list = null;
-    window.removeEventListener('keydown', onKey, true); window.removeEventListener('mousedown', onDown, true); window.removeEventListener('resize', close);
-    btn.classList.remove('open');
-  };
-  const pick = (o) => { sel.value = o.value; refresh(); sel.dispatchEvent(new Event('change')); close(); btn.focus(); };
-  const mark = (i) => {
-    items.forEach((it, k) => it.classList.toggle('hi', k === i)); hi = i;
-    if (items[i]) items[i].scrollIntoView({ block: 'nearest' });
-  };
-  const onKey = (e) => {
-    e.stopPropagation();
-    if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); close(); btn.focus(); }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); mark(Math.min(items.length - 1, hi + 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); mark(Math.max(0, hi - 1)); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (items[hi]) pick(items[hi]._opt); }
-  };
-  const onDown = (e) => { if (list && !list.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); };
-  const open = () => {
-    list = document.createElement('div'); list.className = 'fsel-list'; items = [];
-    for (const g of sel.children) {
-      const opts = g.tagName === 'OPTGROUP' ? [...g.children] : [g];
-      if (g.tagName === 'OPTGROUP') { const h = document.createElement('div'); h.className = 'fsel-group'; h.textContent = g.label; list.appendChild(h); }
-      for (const o of opts) {
-        const it = document.createElement('div');
-        it.className = 'fsel-opt' + (o.selected ? ' on' : ''); it.textContent = o.textContent; it._opt = o;
-        it.onmousemove = () => { if (hi !== items.indexOf(it)) mark(items.indexOf(it)); };
-        it.onclick = () => pick(o);
-        list.appendChild(it); items.push(it);
-      }
-    }
-    document.body.appendChild(list);
-    const r = btn.getBoundingClientRect(), gap = 16;
-    const below = innerHeight - r.bottom - gap, above = r.top - gap;
-    const up = below < 180 && above > below;
-    const h = Math.min(maxH, up ? above : below);
-    Object.assign(list.style, { left: r.left + 'px', width: r.width + 'px', maxHeight: h + 'px' });
-    if (up) list.style.bottom = (innerHeight - r.top + 4) + 'px'; else list.style.top = (r.bottom + 4) + 'px';
-    btn.classList.add('open');
-    mark(Math.max(0, items.findIndex((it) => it._opt.selected)));
-    window.addEventListener('keydown', onKey, true); window.addEventListener('mousedown', onDown, true); window.addEventListener('resize', close);
-  };
-  btn.onclick = () => (list ? close() : open());
-  btn.onkeydown = (e) => { if (!list && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); open(); } };
-  // Liste schließen, wenn der Dialog zugeht
-  const mo = new MutationObserver(() => { if (!btn.isConnected) { close(); mo.disconnect(); } }); mo.observe(document.body, { childList: true, subtree: true });
-}
 async function dialogNew() {
   // Vorlagen als Aufklappmenü mit Gruppen (seit 1.9.11, Wunsch izec313 – vorher viele Knöpfe): Sprites, Game Boy,
   // 16:9-Auflösungen für Godot & andere Engines. Eigene Werte in Breite/Höhe → Menü springt auf „Eigene Größe“
@@ -3839,10 +3781,9 @@ async function dialogNew() {
     const w = +nw.value, h = +nh.value;
     let v = 'custom';
     groups.forEach(([, list], g) => list.forEach(([a, b], k) => { if (v === 'custom' && a === w && b === h) v = g + ':' + k; }));
-    sel_.value = v; sel_._fsRefresh();
+    sel_.value = v;
   };
   nw.addEventListener('input', toCustom); nh.addEventListener('input', toCustom);
-  fancySelect(sel_);
   const ok = await modal({ title: 'Neues Bild', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Erstellen', value: true, primary: true }] });
   if (!ok) return;
   const w = clamp(parseInt(nw.value) || 32, 1, 1024);
