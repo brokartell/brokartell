@@ -12,7 +12,7 @@ Unterschiede zur echten Version:
 
 Aufruf (im Repository-Ordner):  python3 pixel-bro/scripts/make-test-copy.py
 """
-import os, shutil, re
+import os, shutil, re, hashlib
 
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = os.path.join(root, 'pixel-bro', 'src')
@@ -38,7 +38,12 @@ for name in os.listdir(src):
                      'padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;'
                      'letter-spacing:.04em;pointer-events:none" data-i18n-skip>TESTVERSION – noch nicht veröffentlicht</div>\n')
             s = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + badge, s, count=1)
-            assert 'test-badge' in s and 'noindex' in s
+            # Versionsnummer an Skripte/CSS hängen, damit der Browser nach jedem Update die neuen Dateien lädt
+            # (sonst zeigt er bis zu 10 Minuten lang die alten aus dem Zwischenspeicher)
+            for dep in ('style.css', 'gif.js', 'i18n.js', 'app.js'):
+                h = hashlib.md5(open(os.path.join(src, dep), 'rb').read()).hexdigest()[:8]
+                s = s.replace(f'"{dep}"', f'"{dep}?v={h}"', 1)
+            assert 'test-badge' in s and 'noindex' in s and 'app.js?v=' in s
         open(os.path.join(dst, name), 'w', encoding='utf-8').write(s)
     else:
         shutil.copyfile(p, os.path.join(dst, name))
