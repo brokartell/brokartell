@@ -1,6 +1,7 @@
 /* Navigationsleiste unten wie in einer App – nur auf dem Handy (Wunsch izec313, Entwurf B „schwebende Pille“) */
 .appnav{display:none}
-@media (max-width: 600px){
+/* Handy hochkant (schmal) und Handy quer (Touch, wenig Höhe) */
+@media (max-width: 600px), (hover: none) and (pointer: coarse) and (max-height: 500px){
   .appnav{
     position:fixed; left:12px; right:12px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:999;
     display:flex; justify-content:space-around; gap:4px; padding:7px;
@@ -20,4 +21,9 @@
   body.has-appnav main{padding-bottom:0}
   /* die großen Knöpfe oben sind jetzt unten in der Leiste */
   body.has-appnav .topbar .cta{display:none}
+}
+/* Handy quer: Leiste nicht über die ganze Breite ziehen */
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) and (min-width: 601px){
+  .appnav{left:50%; right:auto; width:440px; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom, 0px))}
+  body.has-appnav{padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
 }
