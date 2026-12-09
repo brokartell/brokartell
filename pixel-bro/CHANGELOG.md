@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.3
+- Lupe lässt sich auch ohne offenes Bild an- und ausschalten (Knopf und Taste Z)
+- Pixel-Perfect-Symbol als saubere Pixel-Diagonale
+- Dithering-Symbol beim Verlauf neu: voller Block → Schachbrett → ausdünnend
+
 ## 1.10.2
 - „Neues Bild“: Vorlagen-Liste als eigene Aufklappliste mit höchstens 300 px Höhe – scrollt, statt bis zur Taskleiste zu reichen; klappt nach oben auf, wenn unten kein Platz ist
 

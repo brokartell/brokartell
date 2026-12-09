@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.10.2';
+const APP_VERSION = '1.10.3';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -234,7 +234,7 @@ function newTab() {
 /* Leerer Startbildschirm, wenn der letzte Tab geschlossen ist (wie bei Pyxel Edit / Aseprite).
    Intern bleibt ein leeres Dokument, damit nichts kaputtgeht – es ist nur verdeckt und gesperrt. */
 let emptyState = false;
-const EMPTY_OK = new Set(['new', 'open', 'import', 'tab-new', 'recent', 'guide', 'shortcuts', 'whats-new', 'about', 'update-check', 'toggle-autoupdate', 'toggle-theme', 'lang-de', 'lang-en']);
+const EMPTY_OK = new Set(['new', 'open', 'import', 'tab-new', 'recent', 'guide', 'shortcuts', 'whats-new', 'about', 'update-check', 'toggle-autoupdate', 'toggle-theme', 'lang-de', 'lang-en', 'toggle-loupe']);
 function setEmptyState(on) {
   emptyState = on;
   $('#empty-state').hidden = !on;
@@ -4862,6 +4862,7 @@ document.addEventListener('keydown', (e) => {
     const em = { n: 'new', o: 'open', i: 'import', t: 'tab-new' };
     if ((e.ctrlKey || e.metaKey) && em[k]) { e.preventDefault(); run(em[k]); }
     else if (e.key === 'F1') { e.preventDefault(); run('shortcuts'); }
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey && k === 'z') run('toggle-loupe'); // Lupe auch ohne Bild an/aus
     return;
   }
 
