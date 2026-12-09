@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.4
+- Dithering-Schalter beim Verlauf im grauen Kasten wie die anderen Symbole
+- Spiegel ↔/↕: gestrichelte Linie ragt auf beiden Seiten gleich weit über die Pfeile
+
 ## 1.10.3
 - Lupe lässt sich auch ohne offenes Bild an- und ausschalten (Knopf und Taste Z)
 - Pixel-Perfect-Symbol als saubere Pixel-Diagonale
