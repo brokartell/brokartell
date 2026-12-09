@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="robots" content="noindex">
+  <title>Offline – Bro Kartell</title>
+  <!-- Wird vom Service Worker (sw.js) gezeigt, wenn kein Internet da ist. Alles steht hier drin,
+       damit die Seite auch ohne Netz vollständig aussieht. -->
+  <style>
+    :root{color-scheme:dark}
+    html,body{height:100%;margin:0}
+    body{
+      display:grid;place-items:center;padding:24px;box-sizing:border-box;
+      background:radial-gradient(ellipse at 50% 30%, #2a1708 0%, #0b0d14 60%) #0b0d14;
+      color:#e9eefb;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;
+    }
+    .box{max-width:360px;padding:32px 24px;border:1px solid #ffffff1a;border-radius:22px;background:#0e1220cc;box-shadow:0 18px 60px #00000080}
+    img{width:120px;height:120px;border-radius:24px;filter:drop-shadow(0 0 18px #ff7a1866)}
+    h1{margin:18px 0 8px;font-size:24px;letter-spacing:.02em}
+    p{margin:0 0 22px;color:#a7b0c8;line-height:1.5}
+    .dot{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#ff3250;box-shadow:0 0 10px #ff3250}
+    .tag{display:inline-flex;align-items:center;padding:5px 12px;border:1px solid #ffffff1a;border-radius:999px;color:#a7b0c8;font-size:13px}
+    button{
+      display:block;width:100%;margin-top:22px;padding:13px 18px;border:0;border-radius:14px;cursor:pointer;
+      background:linear-gradient(135deg,#ff7a18,#ffb000);color:#1a1000;font-family:inherit;font-weight:700;font-size:16px;
+    }
+    button:active{transform:scale(.98)}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img src="/assets/icon-192.png" alt="Bro Kartell">
+    <h1>Kein Internet, Bro</h1>
+    <p>Gerade ist keine Verbindung da. Sobald du wieder online bist, geht's automatisch weiter.</p>
+    <span class="tag"><span class="dot"></span>Offline</span>
+    <button onclick="location.reload()">Nochmal versuchen</button>
+  </div>
+  <script>addEventListener('online', () => location.reload());</script>
+</body>
+</html>

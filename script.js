@@ -382,3 +382,9 @@ window.addEventListener("resize", () => {
   };
   addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
 })();
+
+/* Web-App: Service Worker (sw.js) – zeigt ohne Internet schon besuchte Seiten bzw. die Offline-Seite.
+   Erst nur auf den Test-Seiten (Ordner test/) aktiv, bis izec313 es getestet hat. */
+if ('serviceWorker' in navigator && /\/test\//.test(location.pathname)) {
+  navigator.serviceWorker.register('/sw.js', { scope: '/test/' }).catch(() => {});
+}
