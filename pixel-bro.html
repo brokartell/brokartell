@@ -15,7 +15,7 @@
   <meta name="description" content="Pixel Bro – kostenloser Pixel-Art- und Animations-Editor auf Deutsch und Englisch von Bro Kartell Games. Download für Windows oder direkt im Browser testen." />
   <meta name="theme-color" content="#0b0d14" />
   <link rel="icon" href="pixel-bro/src/icon.png?v=2" />
-  <link rel="stylesheet" href="style.css?v=208" />
+  <link rel="stylesheet" href="style.css?v=209" />
   <style>
         /* Screenshot-Galerie */
     .shots{position:relative}
@@ -127,10 +127,9 @@
     @media (max-width: 760px){ .pbHero{grid-template-columns:1fr} .pbGrid,.pbFiles{grid-template-columns:1fr}
       .pbDesktopOnly{display:none} .pbMobileOnly{display:block} }
   </style>
-  <link rel="stylesheet" href="appnav.css?v=6" />
 </head>
 
-<body>
+<body data-appnav="pixelbro">
 
   <div class="noise" aria-hidden="true"></div>
 
@@ -449,7 +448,7 @@
   </main>
 
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script src="script.js?v=199"></script>
+  <script src="script.js?v=200"></script>
   <script>
     (() => {
       const btn = document.getElementById("gamesMail");
@@ -457,6 +456,5 @@
     })();
   </script>
 
-<script src="appnav.js?v=3" data-page="pixelbro" defer></script>
 </body>
 </html>

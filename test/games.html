@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
+  <base href="../">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,7 +17,7 @@
   <meta name="description" content="Bro Kartell Games — die Spiele des Bro Kartells. First Strike jetzt im Browser spielen, Second Punch kommt bald." />
   <meta name="theme-color" content="#0b0d14" />
   <link rel="icon" href="assets/logo.png" />
-  <link rel="stylesheet" href="style.css?v=208" />
+  <link rel="stylesheet" href="style.css?v=209" />
   <style>
         /* Screenshot-Galerie */
     .shots{position:relative}
@@ -93,10 +94,9 @@
     .cardLink{color:inherit;text-decoration:none}
     .cardLink:hover{text-decoration:underline;text-underline-offset:3px}
   </style>
-  <link rel="stylesheet" href="appnav.css?v=6" />
 </head>
 
-<body>
+<body data-appnav="games">
 <div style="position:fixed;right:6px;top:4px;z-index:9999;padding:2px 8px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none">TESTVERSION</div>
 
   <div class="noise" aria-hidden="true"></div>
@@ -370,7 +370,7 @@
     show(0);
   });
 </script>
-<script src="script.js?v=199"></script>
+<script src="script.js?v=200"></script>
 
 <script>
   (() => {
@@ -383,6 +383,5 @@
   })();
 </script>
 
-<script src="appnav.js?v=3" data-page="games" defer></script>
 </body>
 </html>

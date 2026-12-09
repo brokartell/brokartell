@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Baut die Test-Seite bro-kartell.com/pixel-bro-test/ aus pixel-bro/src.
+"""Baut die Test-Seite bro-kartell.com/test/pixel-bro-app/ aus pixel-bro/src.
 
 So kann izec313 neue Funktionen im Browser ausprobieren, bevor ein echtes Update rauskommt.
-Der Ordner liegt bewusst außerhalb von pixel-bro/, damit der Release-Workflow nicht anspringt.
+Der Ordner liegt bewusst außerhalb von pixel-bro/ (in test/), damit der Release-Workflow nicht anspringt.
 
 Unterschiede zur echten Version:
 - eigene Speicher-Schlüssel (pixelbro-test.*) – Einstellungen, Paletten und Sicherung der echten
@@ -16,7 +16,7 @@ import os, shutil, re
 
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = os.path.join(root, 'pixel-bro', 'src')
-dst = os.path.join(root, 'pixel-bro-test')
+dst = os.path.join(root, 'test', 'pixel-bro-app')
 os.makedirs(dst, exist_ok=True)
 
 for name in os.listdir(src):
