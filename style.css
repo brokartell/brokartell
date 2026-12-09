@@ -976,3 +976,33 @@ details.cl > summary .cl-date{
   main{padding-top:14px}
   main .hero:first-child{margin-top:12px}
 }
+
+/* Navigationsleiste unten wie in einer App – nur auf dem Handy (Wunsch izec313, Entwurf B „schwebende Pille“) */
+.appnav{display:none}
+/* Handy hochkant (schmal) und Handy quer (Touch, wenig Höhe) */
+@media (max-width: 600px), (hover: none) and (pointer: coarse) and (max-height: 500px){
+  .appnav{
+    position:fixed; left:12px; right:12px; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); z-index:999;
+    display:flex; justify-content:space-around; gap:4px; padding:7px;
+    background:rgba(18,21,32,.88); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+    border:1px solid #ffffff22; border-radius:999px; box-shadow:0 12px 40px #000a;
+  }
+  .appnav a{
+    flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0;
+    border-radius:999px; color:var(--muted, #a7b0c8); font-size:11px; font-weight:600; text-decoration:none;
+    -webkit-tap-highlight-color:transparent; transition:background .2s, color .2s;
+  }
+  .appnav a span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .appnav a.on{background:linear-gradient(135deg, var(--accent, #ff7a18), var(--accent2, #ffb000)); color:#1a1000}
+  .appnav a:active{transform:scale(.95)}
+  body.has-appnav{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
+  /* weniger Leerraum unter der Fußzeile – sie endet knapp über der Leiste (Wunsch izec313) */
+  body.has-appnav main{padding-bottom:0}
+  /* die großen Knöpfe oben sind jetzt unten in der Leiste */
+  body.has-appnav .topbar .cta{display:none}
+}
+/* Handy quer: Leiste nicht über die ganze Breite ziehen */
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) and (min-width: 601px){
+  .appnav{left:50%; right:auto; width:440px; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom, 0px))}
+  body.has-appnav{padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
+}
