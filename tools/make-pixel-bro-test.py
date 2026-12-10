@@ -10,11 +10,11 @@ Unterschiede zur echten Version:
 - Hinweis „Testversion“ unten in der Mitte, Fenstertitel „Pixel Bro – Testversion“
 - für Suchmaschinen gesperrt (noindex)
 
-Aufruf (im Repository-Ordner):  python3 pixel-bro/scripts/make-test-copy.py
+Aufruf (im Repository-Ordner):  python3 tools/make-pixel-bro-test.py
 """
 import os, shutil, re, hashlib
 
-root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = os.path.join(root, 'pixel-bro', 'src')
 dst = os.path.join(root, 'test', 'pixel-bro-app')
 os.makedirs(dst, exist_ok=True)
