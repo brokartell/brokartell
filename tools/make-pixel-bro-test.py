@@ -10,12 +10,17 @@ Unterschiede zur echten Version:
 - Hinweis „Testversion“ unten in der Mitte, Fenstertitel „Pixel Bro – Testversion“
 - für Suchmaschinen gesperrt (noindex)
 
-Aufruf (im Repository-Ordner):  python3 tools/make-pixel-bro-test.py
+Aufruf (im Repository-Ordner):  python3 tools/make-pixel-bro-test.py [Pfad zu src]
+Pixel Bro wird seit 1.11.0 im eigenen Repo brokartell/pixel-bro entwickelt. Für eine Testversion VOR dem Release
+den Branch dort auschecken und dessen src angeben, z. B.:  python3 tools/make-pixel-bro-test.py ../pixel-bro/src
+Ohne Pfad wird pixel-bro/src aus diesem Repo genommen (= die veröffentlichte Browser-Version).
 """
-import os, shutil, re, hashlib
+import os, sys, shutil, re, hashlib
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-src = os.path.join(root, 'pixel-bro', 'src')
+src = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(root, 'pixel-bro', 'src')
+if not os.path.isfile(os.path.join(src, 'app.js')):
+    sys.exit('src nicht gefunden: ' + src)
 dst = os.path.join(root, 'test', 'pixel-bro-app')
 os.makedirs(dst, exist_ok=True)
 
