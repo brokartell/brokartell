@@ -61,6 +61,8 @@ for name in sorted(os.listdir(src)):
         for dep in sorted(f for f in os.listdir(src) if f.endswith(('.js', '.css'))):
             h = hashlib.md5(open(os.path.join(src, dep), 'rb').read()).hexdigest()[:8]
             s = s.replace(f'"{dep}"', f'"{dep}?v={h}"', 1)
+        ih = hashlib.md5(open(os.path.join(src, 'icon.png'), 'rb').read()).hexdigest()[:8]
+        s = s.replace('src="icon.png"', f'src="icon.png?v={ih}"').replace('href="icon.png"', f'href="icon.png?v={ih}"')
         assert 'noindex' in s and 'app.js?v=' in s and (not test or 'test-badge' in s)
     open(os.path.join(dst, name), 'w', encoding='utf-8').write(s)
 
