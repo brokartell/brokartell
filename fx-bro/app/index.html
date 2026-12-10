@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:">
+  <title>FX Bro</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css?v=ebb37210">
+</head>
+<body>
+  <header class="titlebar">
+    <nav id="menubar">
+      <div class="mb-menu" data-menu="file">
+        <button class="mb-btn" data-i18n="mFile">Datei</button>
+        <div class="mb-list">
+          <button data-cmd="new"><span data-i18n="mNew">Neues Projekt</span><kbd>Strg+N</kbd></button>
+          <button data-cmd="open"><span data-i18n="mOpen">Projekt öffnen …</span><kbd>Strg+O</kbd></button>
+          <button data-cmd="save"><span data-i18n="mSave">Projekt speichern</span><kbd>Strg+S</kbd></button>
+          <button data-cmd="save-as"><span data-i18n="mSaveAs">Speichern unter …</span><kbd>Strg+Umschalt+S</kbd></button>
+          <hr>
+          <button data-cmd="exp-wav"><span data-i18n="mExpWav">Als WAV exportieren …</span></button>
+          <button data-cmd="exp-vgm"><span data-i18n="mExpVgm">Als VGM für GB Studio exportieren …</span></button>
+          <button data-cmd="exp-wav-all"><span data-i18n="mExpWavAll">Alle Effekte als WAV …</span></button>
+          <button data-cmd="exp-vgm-all"><span data-i18n="mExpVgmAll">Alle Effekte als VGM …</span></button>
+        </div>
+      </div>
+      <div class="mb-menu" data-menu="edit">
+        <button class="mb-btn" data-i18n="mEdit">Bearbeiten</button>
+        <div class="mb-list">
+          <button data-cmd="undo"><span data-i18n="mUndo">Rückgängig</span><kbd>Strg+Z</kbd></button>
+          <button data-cmd="redo"><span data-i18n="mRedo">Wiederholen</span><kbd>Strg+Y</kbd></button>
+          <hr>
+          <button data-cmd="eff-add"><span data-i18n="mEffAdd">Neuer Effekt</span></button>
+          <button data-cmd="eff-dup"><span data-i18n="mEffDup">Effekt duplizieren</span></button>
+          <button data-cmd="eff-del"><span data-i18n="mEffDel">Effekt löschen</span></button>
+          <hr>
+          <button data-cmd="step-add"><span data-i18n="mStepAdd">Schritt einfügen</span><kbd>Einfg</kbd></button>
+          <button data-cmd="step-dup"><span data-i18n="mStepDup">Schritt duplizieren</span><kbd>Strg+D</kbd></button>
+          <button data-cmd="step-del"><span data-i18n="mStepDel">Schritt löschen</span><kbd>Strg+Entf</kbd></button>
+        </div>
+      </div>
+      <div class="mb-menu" data-menu="sound">
+        <button class="mb-btn" data-i18n="mSound">Sound</button>
+        <div class="mb-list">
+          <button data-cmd="play"><span data-i18n="mPlay">Abspielen / Stoppen</span><kbd>Leertaste</kbd></button>
+          <button data-cmd="loop"><span data-i18n="mLoop">Schleife</span></button>
+          <hr>
+          <button data-cmd="mutate"><span data-i18n="mMutate">Variieren</span></button>
+          <hr>
+          <button data-cmd="gbs"><span data-i18n="gbs">GB-Studio-kompatibel</span></button>
+        </div>
+      </div>
+      <div class="mb-menu" data-menu="view">
+        <button class="mb-btn" data-i18n="mView">Ansicht</button>
+        <div class="mb-list">
+          <button data-cmd="theme"><span data-i18n="mTheme">Helles / dunkles Design</span></button>
+          <hr>
+          <button data-cmd="lang-de"><span>Deutsch</span><kbd>DE</kbd></button>
+          <button data-cmd="lang-en"><span>English</span><kbd>EN</kbd></button>
+        </div>
+      </div>
+      <div class="mb-menu" data-menu="help">
+        <button class="mb-btn" data-i18n="mHelp">Hilfe</button>
+        <div class="mb-list">
+          <button data-cmd="update-check" class="desktop-only"><span data-i18n="mUpdCheck">Nach Updates suchen …</span></button>
+          <button data-cmd="auto-update" class="desktop-only"><span data-i18n="mUpdAuto">Automatisch nach Updates suchen</span></button>
+          <hr class="desktop-only">
+          <button data-cmd="about"><span data-i18n="mAbout">Über FX Bro</span></button>
+        </div>
+      </div>
+    </nav>
+    <button id="brandBtn" class="brand" data-i18n-title="aboutTitle">
+      <img src="icon.png" width="22" height="22" alt="" class="brand-icon">
+      <span class="brand-name">FX Bro</span>
+    </button>
+    <div class="top-actions">
+      <button id="btnUndo" class="btn icon" data-i18n-title="undoTitle">
+        <svg viewBox="0 0 16 16" width="15" height="15"><path d="M5 3 2 6l3 3M2.5 6H10a3.5 3.5 0 0 1 0 7H6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btnRedo" class="btn icon" data-i18n-title="redoTitle">
+        <svg viewBox="0 0 16 16" width="15" height="15"><path d="m11 3 3 3-3 3M13.5 6H6a3.5 3.5 0 0 0 0 7h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="divider"></span>
+      <div class="menu-wrap">
+        <button id="btnExport" class="btn primary" aria-haspopup="menu" aria-expanded="false" data-i18n-title="exportTitle">
+          <svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2v8m0 0-3-3m3 3 3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="export">Exportieren</span>
+          <svg viewBox="0 0 16 16" width="10" height="10"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div id="exportMenu" class="menu" role="menu" hidden>
+          <button role="menuitem" data-export="wav"><b data-i18n="expWav">WAV</b><span data-i18n="expWavSub">Dieser Effekt – für jede Engine, Videos usw.</span></button>
+          <button role="menuitem" data-export="vgm"><b data-i18n="expVgm">VGM für GB Studio</b><span data-i18n="expVgmSub">Dieser Effekt – in den Ordner assets/sounds legen</span></button>
+          <hr>
+          <button role="menuitem" data-export="wav-all"><b data-i18n="expWavAll">Alle Effekte als WAV …</b><span data-i18n="expAllSub">In einen Ordner, eine Datei pro Effekt</span></button>
+          <button role="menuitem" data-export="vgm-all"><b data-i18n="expVgmAll">Alle Effekte als VGM …</b><span data-i18n="expAllSub">In einen Ordner, eine Datei pro Effekt</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="topbar">
+    <input id="effectName" class="name-input" type="text" maxlength="64" spellcheck="false" data-i18n-title="nameTitle">
+    <div class="group">
+      <button id="btnPlay" class="btn primary play" data-i18n-title="playTitle">
+        <svg viewBox="0 0 16 16" width="14" height="14"><path class="ico-play" d="M4 2.5v11l9-5.5z" fill="currentColor"/><path class="ico-stop" d="M3.5 3.5h9v9h-9z" fill="currentColor"/></svg>
+        <span data-i18n="play">Abspielen</span>
+      </button>
+      <button id="btnLoop" class="btn toggle" aria-pressed="false" data-i18n-title="loopTitle">
+        <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 6a3 3 0 0 1 3-3h6l-2-2M13 10a3 3 0 0 1-3 3H4l2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="loop">Schleife</span>
+      </button>
+      <label class="vol" data-i18n-title="volumeTitle">
+        <svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="masterVol" type="range" min="0" max="100" value="70">
+      </label>
+    </div>
+  </div>
+
+  <main class="layout">
+    <aside class="panel sidebar">
+      <div class="panel-head">
+        <h2 data-i18n="effects">Effekte</h2>
+        <span id="effectCount" class="muted"></span>
+      </div>
+      <div class="side-tools">
+        <button id="btnAddEffect" class="btn small" data-i18n-title="addEffectTitle">+ <span data-i18n="addEffect">Neu</span></button>
+        <button id="btnDupEffect" class="btn small icon" data-i18n-title="dupEffectTitle">
+          <svg viewBox="0 0 16 16" width="13" height="13"><path d="M5.5 5.5h8v8h-8z M10.5 5.5v-3h-8v8h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btnDelEffect" class="btn small icon" data-i18n-title="delEffectTitle">
+          <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btnEffUp" class="btn small icon" data-i18n-title="effUpTitle">↑</button>
+        <button id="btnEffDown" class="btn small icon" data-i18n-title="effDownTitle">↓</button>
+      </div>
+      <ol id="effectList" class="effect-list"></ol>
+      <div class="generator">
+        <h3 data-i18n="generator">Generator</h3>
+        <div id="genButtons" class="gen-buttons"></div>
+        <button id="btnMutate" class="btn small wide" data-i18n-title="mutateTitle">
+          <svg viewBox="0 0 16 16" width="13" height="13"><path d="M2 11c2-6 4 2 6-3s4 3 6-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span data-i18n="mutate">Variieren</span>
+        </button>
+        <select id="exampleSelect" class="btn small select wide"></select>
+      </div>
+    </aside>
+
+    <section class="panel steps">
+      <div class="panel-head">
+        <h2 data-i18n="steps">Schritte</h2>
+        <div class="tools">
+          <button id="btnAddStep" class="btn small" data-i18n-title="addStepTitle">+ <span data-i18n="addStep">Schritt</span></button>
+          <button id="btnDupStep" class="btn small" data-i18n-title="dupStepTitle" data-i18n="dupStep">Duplizieren</button>
+          <button id="btnDelStep" class="btn small" data-i18n-title="delStepTitle" data-i18n="delStep">Löschen</button>
+          <button id="btnUp" class="btn small icon" data-i18n-title="upTitle">↑</button>
+          <button id="btnDown" class="btn small icon" data-i18n-title="downTitle">↓</button>
+        </div>
+        <div id="stepInfo" class="muted"></div>
+      </div>
+      <div class="grid-wrap">
+        <table id="grid" class="grid">
+          <thead>
+            <tr>
+              <th class="c-num">#</th>
+              <th class="c-frames" data-i18n="frames">Frames</th>
+              <th class="ch ch1"><span class="dot"></span><span data-i18n="ch1">K1 · Puls + Sweep</span></th>
+              <th class="ch ch2"><span class="dot"></span><span data-i18n="ch2">K2 · Puls</span></th>
+              <th class="ch ch3"><span class="dot"></span><span data-i18n="ch3">K3 · Wave</span></th>
+              <th class="ch ch4"><span class="dot"></span><span data-i18n="ch4">K4 · Rauschen</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint muted" data-i18n="gridHint">Klick auf ein Feld wählt es aus · Pfeiltasten bewegen · Leertaste spielt ab · Entf setzt auf „weiter“</div>
+    </section>
+
+    <aside class="panel inspector" id="inspector"></aside>
+  </main>
+
+  <footer class="panel scopes">
+    <div class="overview-wrap">
+      <canvas id="overview"></canvas>
+    </div>
+    <div class="chan-scopes">
+      <div class="scope ch1"><span data-i18n="s1">K1</span><canvas></canvas></div>
+      <div class="scope ch2"><span data-i18n="s2">K2</span><canvas></canvas></div>
+      <div class="scope ch3"><span data-i18n="s3">K3</span><canvas></canvas></div>
+      <div class="scope ch4"><span data-i18n="s4">K4</span><canvas></canvas></div>
+    </div>
+  </footer>
+
+  <input id="fileInput" type="file" accept=".fxbro,application/json" hidden>
+
+  <div id="confirm" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+      <p id="confirmText"></p>
+      <div class="modal-buttons">
+        <button id="confirmCancel" class="btn"></button>
+        <button id="confirmOk" class="btn primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="about" class="modal" hidden>
+    <div class="modal-box about-box" role="dialog" aria-modal="true" aria-labelledby="aboutName">
+      <div class="about-head">
+        <img src="icon.png" width="56" height="56" alt="" class="brand-icon">
+        <div>
+          <div id="aboutName" class="about-name">FX Bro</div>
+          <div id="aboutVersion" class="muted"></div>
+        </div>
+      </div>
+      <p data-i18n="aboutText">Editor für Game-Boy-Soundeffekte.</p>
+      <p class="about-credit"><span data-i18n="aboutBy">Entwickelt von</span> <b>Jens Niebisch</b><br>
+        <span data-i18n="aboutFor">für</span> <a href="https://bro-kartell.com/games.html" target="_blank" rel="noopener"><b>Bro Kartell Games</b></a></p>
+      <p class="about-credit"><a href="https://bro-kartell.com/fx-bro.html" target="_blank" rel="noopener">FX Bro Homepage</a> ·
+        <a href="https://bro-kartell.com/impressum.html" target="_blank" rel="noopener" data-i18n="aboutImprint">Impressum</a></p>
+      <p class="about-credit">Feedback &amp; Bugs: <a href="mailto:fxbro@bro-kartell.com?subject=FX%20Bro%20Feedback" target="_blank" rel="noopener">fxbro@bro-kartell.com</a></p>
+      <div id="aboutUpdates" class="about-updates">
+        <button id="btnCheckUpdates" class="btn" data-i18n="checkUpdates">Nach Updates suchen</button>
+        <label class="switch">
+          <input id="autoUpdate" type="checkbox">
+          <span class="track"><span class="knob"></span></span>
+          <span data-i18n="autoUpdate">Beim Start automatisch suchen</span>
+        </label>
+      </div>
+      <div class="modal-buttons">
+        <button id="aboutClose" class="btn primary" data-i18n="close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="updateBanner" class="update-banner" role="status" hidden>
+    <div class="ub-icon"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="ub-body">
+      <b id="ubTitle"></b>
+      <span id="ubText"></span>
+      <div id="ubProgress" class="ub-progress" hidden><div id="ubBar"></div></div>
+    </div>
+    <div id="ubActions" class="ub-actions"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="engine.js?v=e2b7fa9a"></script>
+  <script src="examples.js?v=37eb2733"></script>
+  <script src="project.js?v=b4cf4b96"></script>
+  <script src="generator.js?v=8a6a7a86"></script>
+  <script src="i18n.js?v=673c8f6c"></script>
+  <script src="app.js?v=28fdf4ab"></script>
+</body>
+</html>
