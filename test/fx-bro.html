@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <base href="../">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bro Kartell">
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>FX Bro — Bro Kartell Games</title>
+  <meta name="description" content="FX Bro – kostenloser Editor für Game-Boy-Soundeffekte von Bro Kartell Games. Alle 4 Kanäle, Zufallsgenerator, Export als WAV oder VGM für GB Studio. Download für Windows." />
+  <meta name="theme-color" content="#0b0d14" />
+  <link rel="icon" href="assets/fx-bro-icon.png?v=1" />
+  <link rel="stylesheet" href="style.css?v=209" />
+  <style>
+        /* Screenshot-Galerie */
+    .shots{position:relative}
+    .shots .shots__img{display:none}
+    .shots .shots__img.is-active{display:block}
+    .shots__nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
+      border:1px solid #ffffff40;background:linear-gradient(180deg,#f4f5f7,#c7cbd1);color:#111318;
+      display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);
+      opacity:.85;transition:opacity .15s, transform .15s}
+    .shots__nav:hover{opacity:1;transform:translateY(calc(-50% - 2px))}
+    .shots__nav svg{width:18px;height:18px;display:block}
+    .shots__nav--prev{left:10px}
+    .shots__nav--next{right:10px}
+    .shots__dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
+    .shots__dots span{width:7px;height:7px;border-radius:50%;background:#ffffff55}
+    .shots__dots span.is-active{background:#e3e6ea}
+    /* FX-Bro-Look: Orange wie im Programm */
+    :root{--accent:#ffb020;--accent2:#ffd166}
+    body::before{background:
+      radial-gradient(1200px 700px at 20% 10%, #ffa00022, transparent 55%),
+      radial-gradient(900px 600px at 80% 30%, #ffd16614, transparent 55%),
+      radial-gradient(700px 500px at 50% 90%, #ffa00018, transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2))}
+    .dot{background:#ffb020;box-shadow:0 0 12px #ffb020aa}
+    .btn--primary,.btn--primary:hover,.btn--primary:active{
+      background-image:linear-gradient(135deg,#ffbe3d 0%,#f08c00 100%) !important;
+      color:#1a1305 !important;border:1px solid #ffd27a55 !important;
+      box-shadow:inset 0 1px 0 #ffffff40,0 10px 30px rgba(255,160,0,.35) !important;text-shadow:none !important}
+    .btn--primary:hover{filter:brightness(1.08)}
+    /* FX-Bro-Logo im Header: quadratisch, leichtes Orange-Leuchten */
+    .brand__logo.pbBrandLogo{width:46px;height:46px;margin:4px 0;object-fit:cover;image-rendering:pixelated;border-radius:10px;filter:none;box-shadow:0 0 16px #ffa00059}
+    .pbBrandName{background:linear-gradient(90deg,#ffb020,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .badge{border-color:#ffb02066;color:#ffe0a3;background:#ffa0001f}
+
+    /* Nur fuer diese Seite – alles andere kommt aus style.css */
+    .gamesHead{padding:26px 22px;margin-top:18px}
+    .gamesHead h1{margin:14px 0 12px}
+    .gamesHead .sub{margin-bottom:12px;max-width:none}
+    .gamesHead h1 .muted{font-size:inherit;display:inline;font-weight:inherit;color:var(--accent)}
+    .signature{font-style:italic;color:var(--accent2)}
+    .journey{align-items:center;margin-top:6px}
+    .journey__arrow{color:var(--accent);font-weight:800}
+    @media (max-width: 600px){ .journey__arrow{display:none} }
+    /* Silber-Chrom statt Orange für das Bro-Kartell-Games-Logo */
+    .logoBox{background:
+      radial-gradient(600px 240px at 30% 20%, #ffffff14, transparent 60%),
+      radial-gradient(420px 240px at 80% 60%, #c8d0e012, transparent 60%),
+      linear-gradient(180deg, #0b0d14, #050608)}
+    .logoBig{filter:
+      drop-shadow(0 0 10px rgba(255,255,255,.22))
+      drop-shadow(0 0 24px rgba(190,200,220,.14))
+      drop-shadow(0 14px 28px rgba(0,0,0,.85))}
+    .logoBox:hover .logoBig{filter:
+      drop-shadow(0 0 14px rgba(255,255,255,.38))
+      drop-shadow(0 0 34px rgba(200,210,230,.24))
+      drop-shadow(0 18px 36px rgba(0,0,0,.9))}
+    .spin{background:conic-gradient(from 200deg, transparent,
+      rgba(255,255,255,.22), transparent, rgba(180,190,210,.16), transparent)}
+    .gameRow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;padding:18px;margin-top:18px;align-items:start}
+    .gameRow__img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:14px;background:#07080c80;image-rendering:pixelated;display:block}
+    .gameRow__body{display:flex;flex-direction:column;gap:12px;padding:6px 4px}
+    .gameRow__top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .gameRow h2{margin:0;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.3px}
+    .gameRow p{margin:0;color:var(--muted);line-height:1.55}
+    .gameRow--soon{opacity:.8}
+    .gameRow--soon .gameRow__img{filter:grayscale(.3)}
+    .soonBadge{display:inline-block;padding:10px 16px;border-radius:999px;border:1px dashed #ffffff3a;
+               color:var(--muted);font-weight:800;letter-spacing:.5px}
+    .more{border-top:1px solid var(--line);padding-top:10px}
+    .more summary{cursor:pointer;font-weight:700;color:var(--text)}
+    .more[open] summary{margin-bottom:10px}
+    .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;color:var(--muted)}
+    .keys kbd{border:1px solid rgba(255,255,255,.18);border-bottom-width:3px;border-radius:6px;
+              padding:1px 8px;font-family:inherit;font-size:.85em;white-space:nowrap}
+    @media (max-width: 760px){ .gameRow{grid-template-columns:1fr} .gameRow__img{aspect-ratio:4/3} }
+    /* Pixel Bro (Werkzeug) */
+    .gameRow--tool .gameRow__img{aspect-ratio:16/10;object-fit:cover;object-position:left top;image-rendering:auto}
+    .gameRow--tool .gameRow__img.is-icon{object-fit:contain;image-rendering:pixelated;padding:18% 30%}
+    .dlNote{font-size:.9em;color:var(--muted)}
+    .dlNote a{color:var(--text)}
+
+    /* FX Bro – eigene Seite (Aufbau wie pixel-bro.html) */
+    .pbHero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:22px;margin-top:18px;align-items:center}
+    .pbHero h1{margin:14px 0 12px;font-size:clamp(30px,4.4vw,52px);letter-spacing:-.5px}
+    .pbHero h1 .muted{display:block;font-size:.42em;font-weight:700;color:#ffd27a;letter-spacing:0;margin-top:6px}
+    .pbHero__shot{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:left top;border-radius:14px;
+      display:block;border:1px solid #ffa00044;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px #ffa00022}
+    .pbIcon{width:64px;height:64px;image-rendering:pixelated;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    .pbHead{display:flex;align-items:center;gap:14px}
+    .dlNote{font-size:.92em;color:var(--muted);margin:0}
+    .dlNote a{color:var(--text)}
+    .pbGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+    .pbGrid .card h3{margin:0 0 6px}
+    .pbGrid .card p{margin:0;color:var(--muted);line-height:1.5}
+    .pbFiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+    .pbFile{display:flex;flex-direction:column;gap:8px}
+    .pbFile p{margin:0;color:var(--muted);line-height:1.5;flex:1}
+    .pbFile .btn{justify-content:center}
+    .section p.lead{color:var(--muted);line-height:1.6;margin:8px 0 0;max-width:70ch}
+    .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;color:var(--muted)}
+    .keys kbd{border:1px solid rgba(255,255,255,.18);border-bottom-width:3px;border-radius:6px;
+              padding:1px 8px;font-family:inherit;font-size:.85em;white-space:nowrap}
+    .more{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+    .more summary{cursor:pointer;font-weight:700;color:var(--text)}
+    .more[open] summary{margin-bottom:10px}
+    .links a[aria-current="page"]{color:var(--text)}
+    @media (max-width: 900px){ .pbGrid,.pbFiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    .pbMobileOnly{display:none}
+    @media (max-width: 760px){ .pbHero{grid-template-columns:1fr} .pbGrid,.pbFiles{grid-template-columns:1fr}
+      .pbDesktopOnly{display:none} .pbMobileOnly{display:block} }
+      .fxSteps{margin:14px 0 0;padding-left:22px;color:var(--muted);line-height:1.7}
+    .fxSteps b{color:var(--text)}
+    .fxGbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center;margin-top:6px}
+    @media (max-width: 760px){ .fxGbs{grid-template-columns:1fr} }
+  </style>
+</head>
+
+<body data-appnav="fxbro">
+<div style="position:fixed;right:6px;top:4px;z-index:9999;padding:2px 8px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none">TESTVERSION</div>
+
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="FX Bro">
+        <img class="brand__logo pbBrandLogo" src="assets/fx-bro-icon.png?v=1" alt="FX Bro Logo">
+        <div class="brand__text">
+          <div class="brand__name pbBrandName">FX BRO</div>
+          <div class="brand__tag">Game-Boy-Sounds • by Bro Kartell</div>
+        </div>
+      </a>
+
+      <!-- Menü springt zu den Abschnitten dieser Seite (wie auf der Pixel-Bro-Seite) -->
+      <nav class="links" aria-label="Navigation">
+        <a href="#funktionen">Funktionen</a>
+        <a href="#gbstudio">GB Studio</a>
+        <a href="#downloads">Downloads</a>
+        <a href="#kontakt">Feedback &amp; Bugs</a>
+      </nav>
+
+      <div class="cta">
+        <a class="btn btn--primary" href="index.html">Bro Kartell</a>
+        <a class="btn btn--primary" href="games.html">Bro Kartell Games</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+
+      <section class="panel pbHero">
+        <div>
+          <div class="kicker"><span class="dot"></span>Werkzeug • Kostenlos • Deutsch &amp; Englisch</div>
+          <div class="pbHead" style="margin-top:14px">
+            <span class="badge">Version 0.4.1</span>
+          </div>
+          <h1>FX BRO<span class="muted">Game-Boy-Soundeffekte – made by Bro Kartell</span></h1>
+          <p class="sub">
+            Unser eigener Editor für Soundeffekte im Game-Boy-Klang. Münzen, Sprünge, Laser und Explosionen –
+            Schritt für Schritt gebaut oder per Zufallsgenerator, und direkt als Soundeffekt in GB Studio benutzbar.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="https://github.com/brokartell/fx-bro/releases/latest/download/FX-Bro-Setup.exe">⬇ Download für Windows</a>
+          </div>
+          <p class="dlNote pbMobileOnly" style="margin-top:12px">🖥️ FX Bro ist für den PC gemacht – öffne diese Seite am Rechner zum Herunterladen.</p>
+          <p class="dlNote" style="margin-top:12px">
+            Windows 10 / 11 (64 Bit) · Kostenlos ·
+            <a href="#downloads">weitere Downloads</a> ·
+            <a href="https://github.com/brokartell/fx-bro/releases" target="_blank" rel="noreferrer">alle Versionen</a>
+          </p>
+        </div>
+        <div>
+          <img class="pbHero__shot" src="assets/fx-bro/editor.png?v=1"
+               alt="FX Bro: Effektliste, Schritte der vier Kanäle, Einstellungen und Oszilloskope">
+        </div>
+      </section>
+
+      <section class="panel section" id="funktionen">
+        <div class="section__head"><h2>Funktionen</h2></div>
+        <div class="pbGrid">
+          <div class="panel card">
+            <h3>🔊 Alle 4 Kanäle</h3>
+            <p>Puls mit Sweep (Tonhöhe gleitet), zweiter Puls, Wave mit selbst gezeichneter Wellenform und Rauschen – wie im echten Game Boy.</p>
+          </div>
+          <div class="panel card">
+            <h3>🎚️ Schritt für Schritt</h3>
+            <p>Bis zu 64 Schritte, je Kanal anschlagen, ändern oder ausschalten. Tonhöhe, Pulsbreite, Lautstärke, Hüllkurve und Panorama pro Schritt.</p>
+          </div>
+          <div class="panel card">
+            <h3>🎲 Zufallsgenerator</h3>
+            <p>Münze, Sprung, Laser, Explosion, Treffer, Power-up, Blip oder ganz zufällig – plus „Variieren“ für kleine Abwandlungen.</p>
+          </div>
+          <div class="panel card">
+            <h3>🎮 VGM für GB Studio</h3>
+            <p>Export als VGM, den GB Studio (ab 3.1) direkt als Soundeffekt einliest – einzeln oder alle Effekte auf einmal.</p>
+          </div>
+          <div class="panel card">
+            <h3>💾 WAV-Export</h3>
+            <p>Jeder Effekt als WAV-Datei für andere Engines, Videos oder zum Teilen.</p>
+          </div>
+          <div class="panel card">
+            <h3>📁 Projekte</h3>
+            <p>Bis zu 100 Effekte pro Projekt in einer <code>.fxbro</code>-Datei, mit Rückgängig/Wiederholen und automatischer Sicherung.</p>
+          </div>
+          <div class="panel card">
+            <h3>📈 Live-Anzeige</h3>
+            <p>Übersicht des ganzen Effekts mit Abspielposition und ein Oszilloskop für jeden Kanal.</p>
+          </div>
+          <div class="panel card">
+            <h3>🌍 Deutsch &amp; Englisch</h3>
+            <p>Komplett auf Deutsch, mit einem Klick auf Englisch – helles und dunkles Design inklusive.</p>
+          </div>
+          <div class="panel card">
+            <h3>🔄 Automatische Updates</h3>
+            <p>Die installierte Version lädt neue Versionen selbst und fragt vor dem Neustart nach ungespeicherten Änderungen.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel section" id="gbstudio">
+        <div class="section__head"><h2>Effekte in GB Studio benutzen</h2></div>
+        <div class="fxGbs">
+          <div>
+            <ol class="fxSteps">
+              <li>In FX Bro <b>Exportieren → VGM für GB Studio</b> wählen (oder <b>Alle Effekte als VGM …</b>).</li>
+              <li>Die <code>.vgm</code>-Datei in den Ordner <b>assets/sounds</b> deines GB-Studio-Projekts legen.</li>
+              <li>In GB Studio mit dem Ereignis <b>„Soundeffekt abspielen“</b> auswählen – fertig.</li>
+            </ol>
+            <p class="lead">Effekte dürfen alle 4 Kanäle benutzen. GB Studio schaltet während des Effekts nur die Musik auf
+              den Kanälen ab, die er wirklich braucht. Wer Kanal 1 und 3 für die Musik freihalten will, schaltet in FX Bro
+              <b>„GB-Studio-kompatibel“</b> ein – dann klingt alles nur über Kanal 2 und 4.</p>
+          </div>
+          <div>
+            <img class="pbHero__shot" src="assets/fx-bro/export.png?v=1" loading="lazy"
+                 alt="FX Bro: Export-Menü mit WAV, VGM für GB Studio und Export aller Effekte">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel section" id="downloads">
+        <div class="section__head"><h2>Downloads</h2></div>
+        <p class="lead">Alle Varianten enthalten dasselbe Programm. Die Links zeigen immer auf die neueste Version.</p>
+        <div class="pbFiles">
+          <div class="panel card pbFile">
+            <h3>Installer</h3>
+            <p>Empfohlen. Aktualisiert sich automatisch, mit Startmenü- und Desktop-Verknüpfung, <code>.fxbro</code>-Dateien öffnen per Doppelklick.</p>
+            <a class="btn btn--primary" href="https://github.com/brokartell/fx-bro/releases/latest/download/FX-Bro-Setup.exe">⬇ FX-Bro-Setup.exe</a>
+          </div>
+          <div class="panel card pbFile">
+            <h3>Portable</h3>
+            <p>Eine einzelne EXE ohne Installation – perfekt für den USB-Stick. Meldet neue Versionen, Update per Download.</p>
+            <a class="btn" href="https://github.com/brokartell/fx-bro/releases/latest/download/FX-Bro-Portable.exe">⬇ FX-Bro-Portable.exe</a>
+          </div>
+          <div class="panel card pbFile">
+            <h3>ZIP</h3>
+            <p>Zum Entpacken. Danach einfach <b>FX Bro.exe</b> starten.</p>
+            <a class="btn" href="https://github.com/brokartell/fx-bro/releases/latest/download/FX-Bro-Windows.zip">⬇ FX-Bro-Windows.zip</a>
+          </div>
+        </div>
+
+        <details class="more">
+          <summary>Windows-Warnung beim ersten Start?</summary>
+          <p class="lead">FX Bro ist ein Hobby-Projekt und nicht digital signiert. Windows SmartScreen zeigt deshalb evtl.
+             eine Warnung. Einfach auf <b>„Weitere Informationen“</b> und dann <b>„Trotzdem ausführen“</b> klicken.</p>
+        </details>
+        <details class="more">
+          <summary>Wichtige Tastenkürzel</summary>
+          <div class="keys">
+            <span><kbd>Leertaste</kbd></span><span>Abspielen · Stoppen</span>
+            <span><kbd>Pfeiltasten</kbd></span><span>Feld wählen</span>
+            <span><kbd>Enter</kbd></span><span>Feld anschlagen ↔ weiter</span>
+            <span><kbd>Entf</kbd></span><span>Feld auf „weiter“ setzen</span>
+            <span><kbd>Einfg</kbd> · <kbd>Strg</kbd> + <kbd>D</kbd></span><span>Schritt einfügen · duplizieren</span>
+            <span><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></span><span>Rückgängig · Wiederholen</span>
+            <span><kbd>Strg</kbd> + <kbd>S</kbd></span><span>Projekt speichern</span>
+            <span><kbd>Bild↑</kbd> / <kbd>Bild↓</kbd></span><span>Voriger · nächster Effekt</span>
+          </div>
+        </details>
+        <details class="more">
+          <summary>Changelog</summary>
+          <div class="changelog">
+            <details open class="cl">
+              <summary><b>v0.4.0 – v0.4.1</b> <span class="cl-title">• Export für GB Studio</span></summary>
+              <ul>
+                <li>Effekte als VGM-Datei, die GB Studio (ab 3.1) als Soundeffekt einliest – mit allen 4 Kanälen</li>
+                <li>Export-Menü: WAV oder VGM, für einen Effekt oder alle auf einmal in einen Ordner</li>
+                <li>VGM-Effekte laufen in GB Studio im richtigen Tempo</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v0.3.0</b> <span class="cl-title">• Windows-Version</span></summary>
+              <ul>
+                <li>Installer, portable EXE und ZIP</li>
+                <li>Automatische Updates, Doppelklick auf <code>.fxbro</code>-Dateien</li>
+                <li>Info-Fenster mit Version und Update-Suche, eigenes Programm-Symbol</li>
+              </ul>
+            </details>
+            <details class="cl">
+              <summary><b>v0.1.0 – v0.2.0</b> <span class="cl-title">• Die Anfänge</span></summary>
+              <ul>
+                <li>Klang-Engine: Nachbau des Game-Boy-Soundchips mit allen 4 Kanälen</li>
+                <li>Projekte mit bis zu 100 Effekten, Rückgängig/Wiederholen</li>
+                <li>Zufallsgenerator und „Variieren“, Beispiele, WAV-Export, Deutsch/Englisch, hell/dunkel</li>
+              </ul>
+            </details>
+          </div>
+        </details>
+        <details class="more">
+          <summary>Credits</summary>
+          <ul class="list">
+            <li>Idee &amp; Umsetzung: Jens Niebisch</li>
+            <li>Gebaut mit Electron</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="panel section" id="kontakt">
+        <div class="section__head"><h2>Feedback &amp; Bugs</h2></div>
+        <div class="panel card" style="margin-top:14px">
+          <h3>Bug gefunden oder Idee für FX Bro?</h3>
+          <p>Schreib uns – neue Funktionen und Wünsche nehmen wir gern mit in die nächste Version.</p>
+          <div class="row" style="margin-top:12px">
+            <a class="btn btn--primary" id="gamesMail" href="#">E-Mail an Bro Kartell Games</a>
+            <span class="badge">games[@]bro-kartell.com</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        © <span id="year"></span> FX Bro · by Bro Kartell
+        <a href="impressum.html"> • Impressum</a>
+        <a href="datenschutz.html"> • Datenschutz</a>
+      </footer>
+    </div>
+  </main>
+
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="test/script.js?v=6ba92120"></script>
+  <script>
+    (() => {
+      const btn = document.getElementById("gamesMail");
+      if (btn) btn.href = `mailto:${"games"}@${"bro-kartell.com"}?subject=FX%20Bro%20Feedback`;
+    })();
+  </script>
+
+</body>
+</html>

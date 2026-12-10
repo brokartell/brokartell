@@ -338,7 +338,7 @@ window.addEventListener("resize", () => {
 })();
 
 /* Navigationsleiste unten wie in einer App (nur Handy, Aussehen in style.css unter „.appnav“).
-   Welche Punkte: <body data-appnav="clan|games|pixelbro">. Ohne das Attribut keine Leiste (z. B. Impressum).
+   Welche Punkte: <body data-appnav="clan|games|pixelbro|fxbro">. Ohne das Attribut keine Leiste (z. B. Impressum).
    Auf den Test-Seiten (Ordner test/) zeigen die Links auf die anderen Test-Seiten. */
 (function () {
   const page = document.body && document.body.dataset.appnav;
@@ -358,6 +358,7 @@ window.addEventListener("resize", () => {
     clan: [['home', 'Start', '#top'], ['wall', 'Wallpaper', '#media'], ['yt', 'YouTube', 'https://www.youtube.com/@Bro-Kartell'], ['pad', 'Studio', P.games]],
     games: [['home', 'Start', '#top'], ['pad', 'Spiele', '#first-strike'], ['pixel', 'Software', '#software'], ['clan', 'Clan', P.clan]],
     pixelbro: [['home', 'Start', '#top'], ['down', 'Download', '#downloads'], ['pad', 'Studio', P.games], ['clan', 'Clan', P.clan]],
+    fxbro: [['home', 'Start', '#top'], ['down', 'Download', '#downloads'], ['pad', 'Studio', P.games], ['clan', 'Clan', P.clan]],
   };
   const items = NAV[page];
   if (!items) return;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Baut die Test-Seiten der Homepage im Ordner test/:
-   bro-kartell.com/test/start.html, test/games.html, test/pixel-bro.html
+   bro-kartell.com/test/start.html, test/games.html, test/pixel-bro.html, test/fx-bro.html
 
 So kann izec313 Änderungen an der Homepage auf dem Handy ausprobieren, bevor die echten Seiten
 geändert werden. Ablauf: Änderung in die echten Dateien schreiben, dieses Skript laufen lassen,
@@ -16,7 +16,7 @@ import os, re, shutil, hashlib
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.join(root, 'test')
 os.makedirs(out, exist_ok=True)
-pages = [('index.html', 'start.html'), ('games.html', 'games.html'), ('pixel-bro.html', 'pixel-bro.html')]
+pages = [('index.html', 'start.html'), ('games.html', 'games.html'), ('pixel-bro.html', 'pixel-bro.html'), ('fx-bro.html', 'fx-bro.html')]
 # script.js bekommt eine eigene Test-Kopie (test/script.js), damit Änderungen daran erst auf den
 # Test-Seiten landen und nicht sofort auf den echten Seiten. Der Hash im ?v= umgeht den Browser-Cache.
 shutil.copy(os.path.join(root, 'script.js'), os.path.join(out, 'script.js'))
