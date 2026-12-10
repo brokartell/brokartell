@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.5
+- „Über Pixel Bro“: entwickelt für Bro Kartell Games
+
 ## 1.10.4
 - Dithering-Schalter beim Verlauf im grauen Kasten wie die anderen Symbole
 - Spiegel ↔/↕: gestrichelte Linie ragt auf beiden Seiten gleich weit über die Pfeile
