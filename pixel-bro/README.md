@@ -48,7 +48,7 @@ Die App läuft auch direkt im Browser: `src/index.html` öffnen.
 
 ---
 
-Entwickelt von **Jens Niebisch** für **[Bro Kartell Games](https://bro-kartell.com/games.html)**.
+Entwickelt von **Jens Niebisch** für **[Bro Kartell](https://bro-kartell.com)** – Multigaming Clan seit 2013.
 
 ## Automatische Updates
 

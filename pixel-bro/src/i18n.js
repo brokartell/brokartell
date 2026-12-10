@@ -295,6 +295,7 @@ const EN = {
   'Moderner Pixel-Art- und Animations-Editor auf Deutsch und Englisch': 'Modern pixel art and animation editor in German and English',
   'Entwickelt von': 'Developed by',
   'für': 'for',
+  '– Multigaming Clan seit 2013': '– multigaming clan since 2013',
   'Impressum': 'Legal notice',
   'Jens Niebisch · Bro Kartell. Alle Rechte vorbehalten.': 'Jens Niebisch · Bro Kartell. All rights reserved.',
   'Projekte werden als': 'Projects are saved as a',
