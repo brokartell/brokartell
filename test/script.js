@@ -356,7 +356,7 @@ window.addEventListener("resize", () => {
   };
   const NAV = {
     clan: [['home', 'Start', '#top'], ['wall', 'Wallpaper', '#media'], ['yt', 'YouTube', 'https://www.youtube.com/@Bro-Kartell'], ['pad', 'Studio', P.games]],
-    games: [['home', 'Start', '#top'], ['pad', 'Spiele', '#first-strike'], ['pixel', 'Pixel Bro', P.pixelbro], ['clan', 'Clan', P.clan]],
+    games: [['home', 'Start', '#top'], ['pad', 'Spiele', '#first-strike'], ['pixel', 'Software', '#software'], ['clan', 'Clan', P.clan]],
     pixelbro: [['home', 'Start', '#top'], ['down', 'Download', '#downloads'], ['pad', 'Studio', P.games], ['clan', 'Clan', P.clan]],
   };
   const items = NAV[page];
