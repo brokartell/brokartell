@@ -52,7 +52,7 @@ Entwickelt von **Jens Niebisch** für **[Bro Kartell Games](https://bro-kartell.
 
 ## Automatische Updates
 
-- Quelle: `https://github.com/brokartell/brokartell/releases/latest/download/latest.yml` (lädt der Release-Workflow mit hoch)
+- Quelle: `https://github.com/brokartell/pixel-bro/releases/latest/download/latest.yml` – ab 1.11.0 wird Pixel Bro im eigenen Repo **brokartell/pixel-bro** entwickelt und veröffentlicht
 - Installierte Version (`Uninstall Pixel Bro.exe` liegt neben der EXE): `electron-updater` lädt das neue Setup und installiert es still
 - Portable (`PORTABLE_EXECUTABLE_DIR`) und ZIP: nur Hinweis mit Link auf bro-kartell.com/pixel-bro.html
 - Logik in `updater.js`, Oberfläche in `src/app.js` (Abschnitt „Updates“)
