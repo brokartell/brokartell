@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.0
+- Pixel Bro hat jetzt ein eigenes Zuhause auf GitHub (brokartell/pixel-bro) – Updates kommen ab jetzt von dort, an der App ändert sich nichts
+
 ## 1.10.5
 - „Über Pixel Bro“: entwickelt für Bro Kartell Games
 

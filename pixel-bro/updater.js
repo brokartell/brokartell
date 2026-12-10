@@ -11,7 +11,7 @@ const path = require('path');
 const fs = require('fs');
 
 const FEED = (!app.isPackaged && process.env.PIXELBRO_UPDATE_URL)
-  || 'https://github.com/brokartell/brokartell/releases/latest/download';
+  || 'https://github.com/brokartell/pixel-bro/releases/latest/download';
 const DOWNLOAD_PAGE = 'https://bro-kartell.com/pixel-bro.html';
 
 let win = null;
