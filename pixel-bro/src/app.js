@@ -4527,7 +4527,7 @@ const commands = {
         <div><b style="font-size:16px;color:var(--text)">Pixel Bro ${APP_VERSION}</b><br>Moderner Pixel-Art- und Animations-Editor auf Deutsch und Englisch</div>
       </div>
       <p>Entwickelt von <b style="color:var(--text)">Jens Niebisch</b><br>
-        für <b style="color:var(--text)">Bro Kartell</b> – Multigaming Clan seit 2013</p>
+        für <b style="color:var(--text)">Bro Kartell Games</b></p>
       <p><a href="https://bro-kartell.com/pixel-bro.html" target="_blank" rel="noopener">Pixel Bro Homepage</a> ·
         <a href="https://bro-kartell.com/impressum.html" target="_blank" rel="noopener">Impressum</a></p>
       <p>Feedback &amp; Bugs: <a href="mailto:pixelbro@bro-kartell.com?subject=Pixel%20Bro%20Feedback" target="_blank" rel="noopener">pixelbro@bro-kartell.com</a></p>
