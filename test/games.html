@@ -93,6 +93,15 @@
     .sub a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
     .cardLink{color:inherit;text-decoration:none}
     .cardLink:hover{text-decoration:underline;text-underline-offset:3px}
+    /* Unsere Software – je Programm eine Karte, die große Seite bleibt die Programmseite */
+    .swGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+    .swCard{display:flex;gap:16px;align-items:flex-start;text-decoration:none;color:inherit;
+      transition:transform .15s, border-color .15s}
+    .swCard:hover{transform:translateY(-2px);border-color:#ffffff40}
+    .swCard__icon{width:64px;height:64px;flex:none;image-rendering:pixelated;border-radius:12px}
+    .swCard__top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+    .swCard__top h3{margin:0}
+    .swCard__more{display:inline-block;margin-top:10px;font-weight:700;color:var(--accent2, #ffb000)}
   </style>
 </head>
 
@@ -115,12 +124,12 @@
       <nav class="links" aria-label="Navigation">
         <a href="#top">Über uns</a>
         <a href="#first-strike">Unsere Spiele</a>
+        <a href="#software">Software</a>
         <a href="#kontakt">Kontakt</a>
       </nav>
 
       <div class="cta">
         <a class="btn btn--primary" href="index.html">Bro Kartell</a>
-        <a class="btn btn--primary" href="pixel-bro.html">Pixel Bro</a>
       </div>
     </div>
   </header>
@@ -314,6 +323,27 @@
         </div>
       </section>
 
+      <!-- Unsere Software: kurze Übersicht, Details auf der jeweiligen Programmseite -->
+      <section class="panel section" id="software">
+        <div class="section__head">
+          <h2>Unsere Software</h2>
+        </div>
+        <div class="swGrid">
+          <a class="panel card swCard" href="pixel-bro.html">
+            <img class="swCard__icon" src="pixel-bro/src/icon.png?v=2" alt="" width="64" height="64">
+            <div>
+              <div class="swCard__top">
+                <h3>Pixel Bro</h3>
+                <span class="badge">Windows &amp; Browser</span>
+              </div>
+              <p>Unser Pixel-Art- und Animations-Editor, kostenlos, auf Deutsch und Englisch.
+                 Damit entstehen Sprites, Tilesets und Animationen für unsere Spiele.</p>
+              <span class="swCard__more">Mehr zu Pixel Bro →</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
       <!-- Feedback & Kontakt -->
       <section class="panel section" id="kontakt">
         <div class="section__head">
@@ -371,7 +401,7 @@
     show(0);
   });
 </script>
-<script src="test/script.js?v=939e08a5"></script>
+<script src="test/script.js?v=9fc6d57d"></script>
 
 <script>
   (() => {
