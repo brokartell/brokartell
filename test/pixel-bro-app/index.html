@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="style.css?v=34612fa0">
 </head>
 <body>
-<div id="test-badge" style="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:9999;padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none" data-i18n-skip>TESTVERSION – noch nicht veröffentlicht</div>
   <div id="app">
     <!-- Kopfzeile -->
     <header id="topbar">
@@ -103,7 +102,7 @@
       </nav>
       <button class="brand" data-cmd="about" title="Über Pixel Bro">
         <img src="icon.png" alt="" class="brand-icon">
-        <span class="brand-name">Pixel Bro</span>
+        <span class="brand-name">Pixel Bro</span><span id="test-badge" style="position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:8px;white-space:nowrap;padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;-webkit-text-fill-color:#fff;font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none" data-i18n-skip>TESTVERSION<span class="tb-long"> – noch nicht veröffentlicht</span></span><style>@media (max-width: 1240px) { #test-badge .tb-long { display: none; } }</style>
         <span class="brand-version" id="brand-version"></span>
       </button>
       <div class="top-actions">

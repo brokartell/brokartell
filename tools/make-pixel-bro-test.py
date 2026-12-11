@@ -39,10 +39,16 @@ for name in os.listdir(src):
         if name == 'index.html':
             s = s.replace('<title>Pixel Bro</title>',
                           '<title>Pixel Bro – Testversion</title>\n  <meta name="robots" content="noindex, nofollow">', 1)
-            badge = ('<div id="test-badge" style="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:9999;'
-                     'padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;'
-                     'letter-spacing:.04em;pointer-events:none" data-i18n-skip>TESTVERSION – noch nicht veröffentlicht</div>\n')
-            s = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + badge, s, count=1)
+            # roter Hinweis rechts neben dem Schriftzug „Pixel Bro“ oben in der Mitte (absolut, damit das Logo mittig bleibt;
+            # schmale Fenster: nur „TESTVERSION“, damit nichts überdeckt wird)
+            badge = ('<span id="test-badge" style="position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:8px;'
+                     'white-space:nowrap;padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;-webkit-text-fill-color:#fff;'
+                     'font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none" data-i18n-skip>TESTVERSION'
+                     '<span class="tb-long"> – noch nicht veröffentlicht</span></span>'
+                     '<style>@media (max-width: 1240px) { #test-badge .tb-long { display: none; } }</style>')
+            anchor = '<span class="brand-name">Pixel Bro</span>'
+            assert s.count(anchor) == 1, 'Schriftzug „Pixel Bro“ in index.html nicht gefunden'
+            s = s.replace(anchor, anchor + badge, 1)
             # Versionsnummer an Skripte/CSS hängen, damit der Browser nach jedem Update die neuen Dateien lädt
             # (sonst zeigt er bis zu 10 Minuten lang die alten aus dem Zwischenspeicher)
             for dep in ('style.css', 'gif.js', 'i18n.js', 'app.js'):
