@@ -11,7 +11,7 @@ mit --release die echte Browser-Version nachziehen.
 
 Unterschiede der Testversion:
 - eigene Speicher-Schlüssel (fxbro-test.*) – Einstellungen und Projekt der echten Browser-Version bleiben unberührt
-- roter Hinweis „TESTVERSION“ unten in der Mitte, Fenstertitel mit „(Testversion)“
+- roter Hinweis „TESTVERSION“ oben rechts neben dem Schriftzug „FX Bro“, Fenstertitel mit „(Testversion)“
 Beide Ziele sind für Suchmaschinen gesperrt (noindex) und hängen an Skripte/CSS einen Hash (?v=…),
 damit der Browser nach jedem Update sofort die neuen Dateien lädt.
 
@@ -54,10 +54,14 @@ for name in sorted(os.listdir(src)):
         s = s.replace('<title>FX Bro</title>',
                       f'<title>{title}</title>\n  <meta name="robots" content="noindex, nofollow">\n  <link rel="icon" href="icon.png">', 1)
         if test:
-            badge = ('<div id="test-badge" style="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:9999;'
-                     'padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;'
-                     'letter-spacing:.04em;pointer-events:none">TESTVERSION – noch nicht veröffentlicht</div>\n')
-            s = re.sub(r'(<body[^>]*>\n?)', lambda m: m.group(1) + badge, s, count=1)
+            # rechts neben dem Schriftzug „FX Bro“ oben in der Mitte; absolut, damit das Logo mittig bleibt
+            badge = ('<span id="test-badge" style="position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:8px;'
+                     'white-space:nowrap;padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;-webkit-text-fill-color:#fff;'
+                     'font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none">TESTVERSION<span class="tb-long"> – noch nicht veröffentlicht</span></span>'
+                     '<style>@media (max-width: 1180px) { #test-badge .tb-long { display: none; } }</style>')
+            anchor = '<span class="brand-name">FX Bro</span>'
+            assert s.count(anchor) == 1, 'Schriftzug „FX Bro“ in index.html nicht gefunden'
+            s = s.replace(anchor, anchor + badge, 1)
         for dep in sorted(f for f in os.listdir(src) if f.endswith(('.js', '.css'))):
             h = hashlib.md5(open(os.path.join(src, dep), 'rb').read()).hexdigest()[:8]
             s = s.replace(f'"{dep}"', f'"{dep}?v={h}"', 1)
