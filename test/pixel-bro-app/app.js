@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.11.1';
+const APP_VERSION = '1.11.2';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -535,8 +535,19 @@ function updateXformButtons() {
   xformShown = has;
   $('#opt-xform').hidden = !has;
 }
+// Größe der Auswahl unten in der Statusleiste (seit 1.11.2), solange etwas ausgewählt oder eingefügt ist
+let selStatusShown = null;
+function updateSelStatus() {
+  const b = (sel || float) ? selBox() : null;
+  const txt = b ? t('Auswahl {w} × {h} px', { w: b.w, h: b.h }) : '';
+  if (txt === selStatusShown) return;
+  selStatusShown = txt;
+  const el = $('#status-sel');
+  el.textContent = txt; el.hidden = !txt;
+}
 function render() {
   updateXformButtons();
+  updateSelStatus();
   const dpr = devicePixelRatio;
   const cw = Math.round(stage.clientWidth * dpr), ch = Math.round(stage.clientHeight * dpr);
   if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; makeChecker(); }

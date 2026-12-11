@@ -414,6 +414,7 @@ const EN = {
   'Auswahl halb so groß (½) – Details können verloren gehen': 'Halve the selection (½) – details may get lost',
   'Auswahl vergrößern (2× · 3× · 4×) – an den Ecken ziehen ändert die Größe pixelweise': 'Enlarge the selection (2× · 3× · 4×) – dragging the corners resizes pixel by pixel',
   'Auswahl {s}': 'Selection {s}',
+  'Auswahl {w} × {h} px': 'Selection {w} × {h} px',
   'Größer geht nicht (4×)': 'Can’t get bigger (4×)',
   'Kleiner geht nicht (½)': 'Can’t get smaller (½)',
   'Zu groß – höchstens 1024 × 1024 px': 'Too large – at most 1024 × 1024 px',
