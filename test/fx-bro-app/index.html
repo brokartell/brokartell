@@ -7,7 +7,7 @@
   <title>FX Bro – Testversion</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="icon.png?v=1617e9fa">
-  <link rel="stylesheet" href="style.css?v=dcb27da6">
+  <link rel="stylesheet" href="style.css?v=7f7c17e1">
 </head>
 <body>
 <div id="test-badge" style="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:9999;padding:2px 10px;border-radius:999px;background:#ff3250;color:#fff;font:700 11px system-ui,sans-serif;letter-spacing:.04em;pointer-events:none">TESTVERSION – noch nicht veröffentlicht</div>
@@ -65,6 +65,10 @@
       <div class="mb-menu" data-menu="help">
         <button class="mb-btn" data-i18n="mHelp">Hilfe</button>
         <div class="mb-list">
+          <button data-cmd="guide"><span data-i18n="mGuide">Anleitung</span></button>
+          <button data-cmd="shortcuts"><span data-i18n="mShortcuts">Tastenkürzel</span><kbd>F1</kbd></button>
+          <button data-cmd="whats-new"><span data-i18n="mWhatsNew">Was ist neu?</span></button>
+          <hr>
           <button data-cmd="update-check" class="desktop-only"><span data-i18n="mUpdCheck">Nach Updates suchen …</span></button>
           <button data-cmd="auto-update" class="desktop-only"><span data-i18n="mUpdAuto">Automatisch nach Updates suchen</span></button>
           <hr class="desktop-only">
@@ -242,7 +246,8 @@
   <script src="examples.js?v=37eb2733"></script>
   <script src="project.js?v=b4cf4b96"></script>
   <script src="generator.js?v=8a6a7a86"></script>
-  <script src="i18n.js?v=6b64b44b"></script>
-  <script src="app.js?v=2f97e79a"></script>
+  <script src="i18n.js?v=dcc2e02e"></script>
+  <script src="help.js?v=a3f5c6eb"></script>
+  <script src="app.js?v=5ae3e970"></script>
 </body>
 </html>
