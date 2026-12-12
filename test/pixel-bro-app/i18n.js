@@ -327,6 +327,8 @@ const EN = {
   'Neuer Frame / Frame duplizieren': 'New frame / duplicate frame',
   'Pfeiltasten': 'Arrow keys',
   'Auswahl um 1 px verschieben': 'Move selection by 1 px',
+  'Strg + Pfeiltasten': 'Ctrl + arrow keys',
+  'Bildausschnitt verschieben (wie die Scrollleisten)': 'Scroll the view (like the scrollbars)',
   'Enter / Esc': 'Enter / Esc',
   'Verschieben bestätigen / Auswahl aufheben': 'Confirm move / deselect',
   'Strg+Z / Strg+Y': 'Ctrl+Z / Ctrl+Y',

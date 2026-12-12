@@ -4608,7 +4608,7 @@ const GUIDE = [
         <li><b>Zuletzt geöffnet:</b> Datei → Zuletzt geöffnet … (Windows-App)</li>
         <li>Sind alle Tabs geschlossen, zeigt Pixel Bro einen Startbildschirm mit Neues Bild, Projekt öffnen, Bild importieren und Zuletzt geöffnet</li></ul>
       <h4>Zeichenfläche</h4>
-      <ul><li>Mausrad zoomt, Umschalt + Mausrad scrollt waagerecht, Leertaste halten verschiebt</li>
+      <ul><li>Mausrad zoomt, Umschalt + Mausrad scrollt waagerecht, Leertaste halten oder Strg + Pfeiltasten verschiebt</li>
         <li>„Einpassen“ oben rechts (Taste 0) zeigt das ganze Bild</li>
         <li>Raster, Mittellinien, Zwiebelhaut und Kachel-Modus schaltest du in der Leiste oben</li>
         <li><b>Lupe</b> (Lupen-Knopf über der Hand oder Taste <b>Z</b>): kleines Fenster unten links zeigt die Stelle unter dem Mauszeiger stark vergrößert – ideal, um in großen Bildern weit herausgezoomt genau auszuwählen und zu verschieben</li></ul>
@@ -4631,7 +4631,7 @@ const GUIDE = [
         <li><b>Recently opened:</b> File → Recently opened … (Windows app)</li>
         <li>When all tabs are closed, Pixel Bro shows a start screen with New sprite, Open project, Import image and Recently opened</li></ul>
       <h4>Canvas</h4>
-      <ul><li>Mouse wheel zooms, Shift + wheel scrolls horizontally, hold Space to pan</li>
+      <ul><li>Mouse wheel zooms, Shift + wheel scrolls horizontally, hold Space or Ctrl + arrow keys to pan</li>
         <li>“Fit” at the top right (key 0) shows the whole image</li>
         <li>Grid, center lines, onion skin and tile mode are toggled in the bar at the top</li>
         <li><b>Loupe</b> (magnifier button above the hand or key <b>Z</b>): a small window bottom left shows the spot under the mouse pointer magnified – ideal for precise selecting and moving in large images while zoomed out</li></ul>
@@ -4825,6 +4825,7 @@ function showShortcuts() {
     ['Strg+T / Strg+W', 'Neues Bild im neuen Tab / Tab schließen'],
     ['Strg+Tab', 'Zum nächsten Tab'],
     ['Pfeiltasten', 'Auswahl um 1 px verschieben'],
+    ['Strg + Pfeiltasten', 'Bildausschnitt verschieben (wie die Scrollleisten)'],
     ['Enter / Esc', 'Verschieben bestätigen / Auswahl aufheben'],
     ['T', 'Kachel-Modus'],
     ['Z', 'Lupe ein / aus'],
@@ -4878,6 +4879,14 @@ document.addEventListener('keydown', (e) => {
   }
 
   if (e.ctrlKey || e.metaKey) {
+    // Strg + Pfeiltasten: Bildausschnitt verschieben wie mit den Scrollleisten (seit 1.11.2), je ein Achtel des Fensters
+    const pan = { ArrowLeft: ['x', -1], ArrowRight: ['x', 1], ArrowUp: ['y', -1], ArrowDown: ['y', 1] }[e.key];
+    if (pan) {
+      e.preventDefault();
+      const m = scrollMetrics(pan[0]);
+      setScrollPos(pan[0], m.pos + pan[1] * Math.max(24, Math.round(m.visible / 8)));
+      return;
+    }
     if (e.key === 'Tab') { e.preventDefault(); return run(e.shiftKey ? 'tab-prev' : 'tab-next'); }
     const map = { t: 'tab-new', w: 'tab-close', z: e.shiftKey ? 'redo' : 'undo', y: 'redo', s: e.shiftKey ? 'save-as' : 'save', o: 'open', n: 'new', i: 'import', e: 'export-png', g: 'export-gif', c: 'copy', x: 'cut', v: 'paste', a: 'select-all', d: 'deselect', r: 'resize' };
     if (map[k]) { e.preventDefault(); run(map[k]); }
