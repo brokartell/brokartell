@@ -635,7 +635,7 @@ const EN = {
   'Update wird geladen …': 'Downloading update …',
   'Du kannst einfach weiterarbeiten.': 'You can just keep working.',
   'Version {v} ist bereit': 'Version {v} is ready',
-  'Deine Arbeit wird vorher gesichert. „Später“ installiert beim Schließen.': 'Your work is saved first. “Later” installs when you close Pixel Bro.',
+  'Deine Arbeit wird vorher gesichert. „Später“ installiert beim Schließen – danach etwa 20 Sekunden warten, bevor du Pixel Bro wieder öffnest.': 'Your work is saved first. “Later” installs when you close Pixel Bro – then wait about 20 seconds before opening it again.',
   'Jetzt neu starten': 'Restart now',
   'Später': 'Later',
   'Version {v} ist da': 'Version {v} is available',
@@ -643,7 +643,7 @@ const EN = {
   'Tipp: Mit dem Installer aktualisiert sich Pixel Bro selbst.': 'Tip: with the installer, Pixel Bro updates itself.',
   'Herunterladen': 'Download',
   'Update wird installiert …': 'Installing update …',
-  'Pixel Bro startet gleich neu.': 'Pixel Bro will restart in a moment.',
+  'Pixel Bro schließt sich gleich und startet nach etwa 20 Sekunden von selbst wieder. Bitte in der Zeit nicht selbst öffnen.': 'Pixel Bro closes in a moment and reopens by itself after about 20 seconds. Please don’t open it yourself in the meantime.',
   'Update konnte nicht gestartet werden': 'Update could not be started',
 
   // ---------- Namen ----------
