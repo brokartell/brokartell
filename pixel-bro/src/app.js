@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.11.2';
+const APP_VERSION = '1.11.3';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -89,6 +89,7 @@ const settings = {
   loupeZoom: 14,
   tile: false,
   tileGrid: 0,
+  tileGridSize: 16, // zuletzt gewählte Kachelgröße – der Knopf oben schaltet damit an/aus (seit 1.11.3)
   primary: pack(255, 0, 77),
   secondary: 0,
   recent: [],
@@ -3903,6 +3904,7 @@ async function dialogTileGrid() {
   const ok = await modal({ title: 'Kachelraster', body, actions: [{ label: 'Abbrechen', value: false }, { label: 'Übernehmen', value: true, primary: true }] });
   if (!ok) return;
   settings.tileGrid = clamp(parseInt(body.querySelector('#tg').value) || 0, 0, 512);
+  if (settings.tileGrid > 1) settings.tileGridSize = settings.tileGrid; // merken für den Knopf oben
   saveSettings();
   syncMenuChecks(); // Haken bei „Kachelraster …“ sofort anpassen (blieb vorher bis zum Neustart stehen)
   requestRender();
@@ -4322,8 +4324,8 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview } = settings;
-    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, tileGridSize, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview } = settings;
+    localStorage.setItem('pixelbro.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, tileGridSize, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview }));
   } catch (e) { /* ignorieren */ }
 }
 /* ---------- „Was ist neu?“ (seit 1.9.1) ----------
@@ -4450,6 +4452,9 @@ function syncMenuChecks() {
   const map = { 'toggle-grid': 'grid', 'toggle-center': 'center', 'toggle-tile': 'tile', 'toggle-onion': 'onion', 'toggle-loupe': 'loupe' };
   for (const [cmd, key] of Object.entries(map)) $$(`[data-cmd="${cmd}"]`).forEach((b) => b.classList.toggle('checked', !!settings[key]));
   $$('[data-cmd="toggle-tilegrid"]').forEach((b) => b.classList.toggle('checked', settings.tileGrid > 1));
+  // Knopf „Kachelraster“ oben: an/aus mit der zuletzt gewählten Größe, Rechtsklick öffnet die Größenwahl
+  $('#opt-tilegrid').checked = settings.tileGrid > 1;
+  $('#opt-tilegrid').closest('label').title = t('Kachelraster {s} px – Rechtsklick: Größe wählen', { s: settings.tileGrid > 1 ? settings.tileGrid : (settings.tileGridSize || 16) });
   $('#tool-loupe').classList.toggle('active', !!settings.loupe); // Lupen-Knopf in der Werkzeugleiste
   $('#opt-loupe').hidden = !settings.loupe; // Regler „Lupen-Zoom“ oben nur bei eingeschalteter Lupe
   $('#loupe-zoom').value = settings.loupeZoom || 14; $('#loupe-zoom-val').textContent = (settings.loupeZoom || 14) + '×';
@@ -4969,6 +4974,11 @@ $('#shade-strength').addEventListener('input', (e) => { settings.shade = +e.targ
 $('#opt-mirror-x').addEventListener('change', (e) => { settings.mirrorX = e.target.checked; saveSettings(); });
 $('#opt-mirror-y').addEventListener('change', (e) => { settings.mirrorY = e.target.checked; saveSettings(); });
 $('#opt-grid').addEventListener('change', (e) => { settings.grid = e.target.checked; saveSettings(); syncMenuChecks(); requestRender(); });
+$('#opt-tilegrid').addEventListener('change', (e) => {
+  settings.tileGrid = e.target.checked ? (settings.tileGridSize > 1 ? settings.tileGridSize : 16) : 0;
+  saveSettings(); syncMenuChecks(); requestRender();
+});
+$('#opt-tilegrid').closest('label').addEventListener('contextmenu', (e) => { e.preventDefault(); dialogTileGrid(); });
 $('#opt-center').addEventListener('change', (e) => { settings.center = e.target.checked; saveSettings(); syncMenuChecks(); requestRender(); });
 $('#grad-steps').addEventListener('input', (e) => { settings.gradSteps = +e.target.value; $('#grad-steps-val').textContent = settings.gradSteps; saveSettings(); });
 $('#opt-grad-dither').addEventListener('change', (e) => { settings.gradDither = e.target.checked; saveSettings(); });
