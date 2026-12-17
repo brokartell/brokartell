@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const nativeApi = window.native || null; // Electron-Brücke (preload.js)
-const APP_VERSION = '1.11.5';
+const APP_VERSION = '1.12.0';
 
 /* ---------- Farben ---------- */
 const pack = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
@@ -107,7 +107,8 @@ const settings = {
   gbSprite: false,   // klassisch: #65FF00 als Transparenz erlauben
   gbLabels: true,    // GB-Prüfung im Bild: Palettennummern auf den Kacheln zeigen
   gbUi: null,        // GBC: Palette 8 (Text/UI) der Szene, 4 HEX-Werte wie in GB Studio angezeigt – null = GB-Studio-Vorgabe
-  exportFormat: 'png', // zuletzt benutztes Export-Format: 'png' | 'sheet' | 'gif'
+  exportFormat: 'png', // zuletzt benutztes Export-Format: 'png' | 'sheet' | 'gif' | 'code'
+  codeExport: null,  // Einstellungen „Als Code exportieren“ (Format, Schwellwert, Invertieren, Transparenzfarbe)
 };
 
 const view = { zoom: 16, ox: 0, oy: 0 };
@@ -3917,13 +3918,13 @@ function scaleOptions(def = 4, w = doc.w, h = doc.h) {
 /* ---------- Exportieren: ein Fenster mit Umschalter PNG · Spritesheet · GIF ----------
    Der Knopf „Exportieren“ öffnet das zuletzt benutzte Format (settings.exportFormat).
    Ein Klick auf den Umschalter merkt sich das Format und baut das Fenster neu auf. */
-const EXPORT_FORMATS = [['png', 'PNG'], ['sheet', 'Spritesheet'], ['gif', 'GIF']];
+const EXPORT_FORMATS = [['png', 'PNG'], ['sheet', 'Spritesheet'], ['gif', 'GIF'], ['code', 'Code']];
 function exportToggle(active) {
   return `<div class="gb-mode exp-mode" role="group">${EXPORT_FORMATS.map(([k, label]) =>
     `<button type="button" class="gb-mode-btn ${k === active ? 'active' : ''}" data-format="${k}">${label}</button>`).join('')}</div>`;
 }
 /** Zeigt ein Export-Fenster mit Umschalter. Gibt true (exportieren), false (abbrechen) oder ein anderes Format zurück. */
-async function exportModal(format, title, body) {
+async function exportModal(format, title, body, { primary = 'Exportieren', wide = false } = {}) {
   settings.exportFormat = format; saveSettings();
   let switchTo = null;
   body.querySelectorAll('.exp-mode .gb-mode-btn').forEach((b) => b.onclick = () => {
@@ -3931,10 +3932,10 @@ async function exportModal(format, title, body) {
     switchTo = b.dataset.format;
     $('#exp-switch').click();
   });
-  const res = await modal({ title, body, actions: [{ label: 'Abbrechen', value: false }, { label: '', value: 'switch', id: 'exp-switch', hidden: true }, { label: 'Exportieren', value: true, primary: true }] });
+  const res = await modal({ title, body, wide, actions: [{ label: 'Abbrechen', value: false }, { label: '', value: 'switch', id: 'exp-switch', hidden: true }, { label: primary, value: true, primary: true }] });
   return res === 'switch' ? switchTo : res;
 }
-const EXPORT_DIALOGS = { png: () => dialogExportPNG(), sheet: () => dialogExportSheet(), gif: () => dialogExportGIF() };
+const EXPORT_DIALOGS = { png: () => dialogExportPNG(), sheet: () => dialogExportSheet(), gif: () => dialogExportGIF(), code: () => dialogExportCode() };
 function dialogExport() {
   const f = EXPORT_DIALOGS[settings.exportFormat] ? settings.exportFormat : 'png';
   return EXPORT_DIALOGS[f]();
@@ -4027,6 +4028,202 @@ async function dialogExportGIF() {
   const { range, suffix } = exportRange(body);
   const bytes = buildGIF(s, fps, loop, range);
   await saveBytes(bytes, baseName() + suffix + '.gif', [{ name: t('GIF-Animation'), extensions: ['gif'] }], 'image/gif');
+}
+
+/* ---------- Als Code exportieren (ESP32 / Arduino, seit 1.12.0) ----------
+   Bild oder Animation als C-Array für ein Arduino-Programm, z. B. ESP32 mit Display (M5StickC Plus2,
+   M5GFX / LovyanGFX / Adafruit GFX / TFT_eSPI). Zwei Formate:
+   - '1bit'   Schwarz-Weiß: Zeile für Zeile von oben, 8 Pixel = 1 Byte, linkes Pixel = höchstes Bit (MSB first),
+              jede Zeile auf volle Bytes mit 0-Bits aufgefüllt → passt zu drawBitmap(x, y, daten, w, h, farbe).
+              Hell (Helligkeit ≥ Schwellwert) = 1. „Invertieren“ dreht das um. Durchsichtige Pixel sind immer 0,
+              damit drawBitmap dort nichts zeichnet.
+   - 'rgb565' Farbe: jedes Pixel als uint16_t (rrrrrggg gggbbbbb) → passt zu pushImage(x, y, w, h, daten).
+              Durchsichtige Pixel bekommen auf Wunsch eine Transparenzfarbe (Standard 0xF81F = Magenta).
+   Alle Frames (oder eine Animation) landen in einem zweidimensionalen Array [Frames][Daten]. */
+
+/** Text in einen gültigen C-Namen verwandeln (Umlaute → ae/oe/ue/ss, Rest → _) */
+function codeIdent(s) {
+  let r = String(s || '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')
+    .replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+  if (!r) r = 'bild';
+  if (/^[0-9]/.test(r)) r = '_' + r;
+  return r;
+}
+const rgb565 = (r, g, b) => ((r & 0xf8) << 8) | ((g & 0xfc) << 3) | (b >> 3);
+const cHex2 = (v) => '0x' + v.toString(16).toUpperCase().padStart(2, '0');
+const cHex4 = (v) => '0x' + v.toString(16).toUpperCase().padStart(4, '0');
+
+/** Ein Frame (Uint32Array, RGBA wie im Dokument) in Daten umwandeln: 1 Bit → Uint8Array, RGB565 → Uint16Array */
+function codeFrameData(buf, w, h, o) {
+  if (o.format === '1bit') {
+    const bpr = Math.ceil(w / 8);
+    const out = new Uint8Array(bpr * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = buf[y * w + x];
+      if ((u >>> 24) < 128) continue; // durchsichtig = aus
+      const r = u & 255, g = (u >>> 8) & 255, b = (u >>> 16) & 255;
+      let on = (0.299 * r + 0.587 * g + 0.114 * b) >= o.threshold;
+      if (o.invert) on = !on;
+      if (on) out[y * bpr + (x >> 3)] |= 0x80 >> (x & 7);
+    }
+    return out;
+  }
+  const out = new Uint16Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const u = buf[i];
+    if ((u >>> 24) < 128) { out[i] = o.transparent ? o.transpColor : 0; continue; }
+    out[i] = rgb565(u & 255, (u >>> 8) & 255, (u >>> 16) & 255);
+  }
+  return out;
+}
+
+/** Fertigen C-Code bauen. frames = [Uint32Array], o = { name, format, threshold, invert, transparent, transpColor, frameMs, header } */
+function buildCodeExport(frames, w, h, o) {
+  const name = codeIdent(o.name), N = name.toUpperCase();
+  const n = frames.length;
+  const data = frames.map((f) => codeFrameData(f, w, h, o));
+  const one = o.format === '1bit';
+  const bpr = Math.ceil(w / 8);
+  const per = one ? bpr * h : w * h;
+  const L = [];
+  L.push(`// ${name}, ${w} x ${h} Pixel, ${one ? '1 Bit' : 'RGB565'}, ${n} Frame${n === 1 ? '' : 's'}, ${o.frameMs} ms`);
+  L.push(`// erstellt mit Pixel Bro ${APP_VERSION} – https://bro-kartell.com/pixel-bro.html`);
+  if (one) {
+    L.push(`// Format: Zeile für Zeile, 8 Pixel = 1 Byte, linkes Pixel = höchstes Bit${w % 8 ? `, jede Zeile auf ${bpr} Bytes aufgefüllt` : ''}${o.invert ? ', invertiert' : ''}`);
+    L.push(`// Zeichnen: display.drawBitmap(x, y, ${name}[frame], ${N}_W, ${N}_H, farbe);`);
+  } else {
+    L.push('// Format: RGB565, ein uint16_t pro Pixel (rrrrrggg gggbbbbb)');
+    L.push(o.transparent
+      ? `// Zeichnen: display.pushImage(x, y, ${N}_W, ${N}_H, ${name}[frame], ${N}_TRANSPARENT);`
+      : `// Zeichnen: display.pushImage(x, y, ${N}_W, ${N}_H, ${name}[frame]);`);
+    L.push('// TFT_eSPI: vorher einmal tft.setSwapBytes(true) aufrufen, sonst sind die Farben vertauscht');
+  }
+  if (o.header) { L.push(''); L.push('#pragma once'); L.push('#include <Arduino.h>'); }
+  L.push('');
+  L.push(`const int ${N}_W = ${w};`);
+  L.push(`const int ${N}_H = ${h};`);
+  L.push(`const int ${N}_FRAMES = ${n};`);
+  L.push(`const int ${N}_FRAME_MS = ${o.frameMs};`);
+  if (!one && o.transparent) L.push(`const uint16_t ${N}_TRANSPARENT = ${cHex4(o.transpColor)};`);
+  L.push(one ? `const uint8_t ${name}[${n}][${per}] PROGMEM = {` : `const uint16_t ${name}[${n}][${w} * ${h}] PROGMEM = {`);
+  data.forEach((d, f) => {
+    L.push(`  { // Frame ${f + 1}`);
+    const vals = Array.from(d, one ? cHex2 : cHex4);
+    const step = one ? bpr : Math.min(w, 16); // 1 Bit: eine Bildzeile pro Codezeile
+    for (let i = 0; i < vals.length; i += step) {
+      const last = i + step >= vals.length;
+      L.push('    ' + vals.slice(i, i + step).join(', ') + (last ? '' : ','));
+    }
+    L.push('  }' + (f < n - 1 ? ',' : ''));
+  });
+  L.push('};');
+  return { code: L.join('\n') + '\n', bytesPerFrame: one ? per : per * 2, frames: data };
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* Rückfall unten */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+async function dialogExportCode() {
+  commitFloat();
+  const c = settings.codeExport || (settings.codeExport = {});
+  const def = { format: '1bit', threshold: 128, invert: false, transparent: true, transpColor: 0xF81F };
+  for (const k in def) if (c[k] === undefined) c[k] = def[k];
+  const body = el(`${exportToggle('code')}${exportRangeField()}
+    <div class="field-row">
+      <div class="field"><label>Variablenname</label><input type="text" id="cname" spellcheck="false" value="${codeIdent(baseName())}"></div>
+      <div class="field"><label>Frame-Dauer (ms)</label><input type="number" id="cms" min="1" max="10000" value="${Math.round(1000 / (doc.fps || 8))}"></div>
+    </div>
+    <div class="field"><label>Format</label><select id="cfmt">
+      <option value="1bit">Schwarz-Weiß (1 Bit) – drawBitmap</option>
+      <option value="rgb565">Farbe (RGB565) – pushImage</option></select></div>
+    <div class="field-row" id="c1-opts">
+      <div class="field"><label>Schwellwert <span id="cthr-val" class="mono"></span></label><input type="range" id="cthr" min="1" max="255" data-nofocus></div>
+      <label class="toggle"><input type="checkbox" id="cinv" data-nofocus><span>Invertieren</span></label>
+    </div>
+    <div class="field-row" id="c565-opts">
+      <label class="toggle"><input type="checkbox" id="ctr" data-nofocus><span>Transparenzfarbe für durchsichtige Pixel</span></label>
+      <div class="field"><label>Farbe (RGB565)</label><input type="text" id="ctrc" spellcheck="false" maxlength="6" data-nofocus></div>
+    </div>
+    <div class="code-prev-row"><canvas id="cprev"></canvas><p class="hint" id="cinfo"></p></div>
+    <textarea id="cout" class="code-out" readonly spellcheck="false" data-nofocus></textarea>
+    <div class="code-actions"><button type="button" class="btn" id="ccopy">In Zwischenablage kopieren</button></div>`);
+  const q = (s) => body.querySelector(s);
+  q('#cfmt').value = c.format; q('#cthr').value = c.threshold; q('#cinv').checked = c.invert;
+  q('#ctr').checked = c.transparent; q('#ctrc').value = c.transpColor.toString(16).toUpperCase().padStart(4, '0');
+  const prev = q('#cprev'), pctx = prev.getContext('2d');
+  let result = null, opts = null, anim = 0, animTimer = null;
+  const gather = () => {
+    const { range } = exportRange(body);
+    const frames = [];
+    for (let f = range[0]; f <= range[1]; f++) frames.push(new Uint32Array(compositeCanvas(f).getContext('2d').getImageData(0, 0, doc.w, doc.h).data.buffer));
+    return frames;
+  };
+  const drawPrev = () => {
+    if (!result) return;
+    const d = result.frames[anim % result.frames.length];
+    const { w, h } = doc;
+    const s = Math.max(1, Math.min(8, Math.floor(160 / Math.max(w, h))));
+    if (prev.width !== w * s || prev.height !== h * s) { prev.width = w * s; prev.height = h * s; }
+    const img = new ImageData(w, h), px = new Uint32Array(img.data.buffer);
+    const bpr = Math.ceil(w / 8);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let r, g, b;
+      if (opts.format === '1bit') {
+        const on = d[y * bpr + (x >> 3)] & (0x80 >> (x & 7));
+        r = g = b = on ? 255 : 0; // wie auf einem OLED: an = weiß, aus = schwarz
+      } else {
+        const v = d[y * w + x];
+        r = ((v >> 11) & 31) * 255 / 31; g = ((v >> 5) & 63) * 255 / 63; b = (v & 31) * 255 / 31;
+      }
+      px[y * w + x] = pack(Math.round(r), Math.round(g), Math.round(b), 255);
+    }
+    const t2 = document.createElement('canvas'); t2.width = w; t2.height = h; t2.getContext('2d').putImageData(img, 0, 0);
+    pctx.imageSmoothingEnabled = false; pctx.drawImage(t2, 0, 0, prev.width, prev.height);
+  };
+  const update = () => {
+    const fmt = q('#cfmt').value;
+    q('#c1-opts').hidden = fmt !== '1bit'; q('#c565-opts').hidden = fmt === '1bit';
+    q('#ctrc').disabled = !q('#ctr').checked;
+    q('#cthr-val').textContent = q('#cthr').value;
+    const tc = parseInt(q('#ctrc').value, 16);
+    opts = {
+      name: q('#cname').value || baseName(), format: fmt, threshold: +q('#cthr').value, invert: q('#cinv').checked,
+      transparent: q('#ctr').checked, transpColor: Number.isFinite(tc) ? tc & 0xffff : 0xF81F,
+      frameMs: clamp(parseInt(q('#cms').value) || 100, 1, 10000),
+    };
+    Object.assign(c, { format: opts.format, threshold: opts.threshold, invert: opts.invert, transparent: opts.transparent, transpColor: opts.transpColor });
+    saveSettings();
+    result = buildCodeExport(gather(), doc.w, doc.h, opts);
+    q('#cout').value = result.code;
+    const n = result.frames.length;
+    q('#cinfo').innerHTML = t('{w} × {h} px · {n} Frame(s) · {b} Bytes pro Frame · {t} Bytes gesamt', { w: doc.w, h: doc.h, n, b: result.bytesPerFrame, t: result.bytesPerFrame * n })
+      + '<br>' + (fmt === '1bit' ? t('Vorschau: Weiß = an (1), Schwarz = aus (0). Durchsichtige Pixel sind immer aus.') : t('Vorschau mit 16-Bit-Farben, so wie sie das Display zeigt.'));
+    anim = 0; drawPrev();
+  };
+  body.addEventListener('input', update);
+  body.addEventListener('change', update);
+  q('#ccopy').onclick = async () => { toast(await copyText(result.code) ? t('Code kopiert') : t('Kopieren nicht möglich – Text markieren und Strg+C drücken')); };
+  update();
+  animTimer = setInterval(() => {
+    if (!body.isConnected) { clearInterval(animTimer); return; }
+    if (result && result.frames.length > 1) { anim++; drawPrev(); }
+  }, Math.max(40, opts.frameMs));
+  const ok = await exportModal('code', 'Als Code exportieren (ESP32 / Arduino)', body, { primary: 'Als .h-Datei speichern', wide: true });
+  clearInterval(animTimer);
+  if (typeof ok === 'string') return EXPORT_DIALOGS[ok]();
+  if (!ok) return;
+  update();
+  const { suffix } = exportRange(body);
+  const file = buildCodeExport(gather(), doc.w, doc.h, { ...opts, header: true }).code;
+  await saveBytes(new TextEncoder().encode(file), codeIdent(opts.name) + suffix + '.h', [{ name: t('C-Header'), extensions: ['h'] }], 'text/plain');
 }
 
 function buildGIF(scale, fps, loop, range = [0, frameCount() - 1]) {
@@ -4324,8 +4521,8 @@ function scheduleAutosave() {
 }
 function saveSettings() {
   try {
-    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, tileGridSize, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview } = settings;
-    localStorage.setItem('pixelbro-test.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, tileGridSize, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, fx, seenVersion, fillPreview }));
+    const { tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, tileGridSize, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, codeExport, fx, seenVersion, fillPreview } = settings;
+    localStorage.setItem('pixelbro-test.settings', JSON.stringify({ tool, size, filled, pixelPerfect, contiguous, shade, mirrorX, mirrorY, grid, onion, loupe, loupeZoom, tileGrid, tileGridSize, primary, secondary, recent, paletteName, theme, autoUpdate, center, gradSteps, gradDither, sprayDensity, lang, gbMode, gbSprite, gbUi, gbLabels, gbLines, exportFormat, codeExport, fx, seenVersion, fillPreview }));
   } catch (e) { /* ignorieren */ }
 }
 /* ---------- „Was ist neu?“ (seit 1.9.1) ----------
@@ -4335,6 +4532,13 @@ function saveSettings() {
    bleibt still. Neue Version mit Neuerungen: oben in WHATS_NEW einen Eintrag ergänzen (de + en).
    Hilfe → „Was ist neu?“ zeigt die letzten Einträge jederzeit. */
 const WHATS_NEW = [
+  { v: '1.12.0', de: 'Als Code exportieren (ESP32 / Arduino)', en: 'Export as code (ESP32 / Arduino)',
+    itemsDe: ['<b>Datei → Als Code exportieren</b>: Bilder und Animationen als C-Code für ein Arduino-Programm, z. B. ESP32 mit Display (M5StickC, M5GFX, LovyanGFX, Adafruit GFX)',
+      '<b>Schwarz-Weiß (1 Bit)</b> für drawBitmap mit Schwellwert und Invertieren, oder <b>Farbe (RGB565)</b> für pushImage mit Transparenzfarbe',
+      'Alle Frames in einem Export, mit Konstanten für Breite, Höhe, Frames und Frame-Dauer. Kopieren oder als .h-Datei speichern'],
+    itemsEn: ['<b>File → Export as code</b>: images and animations as C code for an Arduino sketch, e.g. ESP32 with a display (M5StickC, M5GFX, LovyanGFX, Adafruit GFX)',
+      '<b>Black & white (1 bit)</b> for drawBitmap with threshold and invert, or <b>colour (RGB565)</b> for pushImage with a transparent colour',
+      'All frames in one export, with constants for width, height, frames and frame duration. Copy it or save it as a .h file'] },
   { v: '1.10.0', de: 'Optionsleiste mit Symbolen', en: 'Option bar with icons',
     itemsDe: ['Die Schalter oben sind jetzt <b>Symbole</b> – <b>lila = an</b>. Fahr mit der Maus darüber, dann steht der Name dabei',
       'Füllen: <b>Fläche</b> oder <b>alle Pixel dieser Farbe</b> (vorher „Zusammenhängend“), Rechteck/Ellipse: <b>Rahmen</b> oder <b>Gefüllt</b>',
@@ -4493,6 +4697,7 @@ const commands = {
   'export-png': dialogExportPNG,
   'export-sheet': dialogExportSheet,
   'export-gif': dialogExportGIF,
+  'export-code': dialogExportCode,
   export: dialogExport,
   undo, redo,
   cut: cutSel, copy: copySel, paste: pasteClip, delete: deleteSel,
@@ -4728,19 +4933,21 @@ const GUIDE = [
         <li>Als <b>neues Sprite</b> (gleich in der gewünschten Größe, z. B. ein 510 × 510-Logo als 50 × 50-Plakat – scharf, ohne Glätten), als <b>neue Ebene</b> oder <b>Spritesheet → Frames</b> (Frame-Größe angeben)</li>
         <li>Projekte (.pixelbro) öffnen mit Strg+O oder per Doppelklick im Explorer</li></ul>
       <h4>Exportieren</h4>
-      <ul><li><b>Exportieren</b> oben rechts – Umschalter <b>PNG · Spritesheet · GIF</b>, das letzte Format wird gemerkt</li>
+      <ul><li><b>Exportieren</b> oben rechts – Umschalter <b>PNG · Spritesheet · GIF · Code</b>, das letzte Format wird gemerkt</li>
         <li><b>PNG:</b> aktueller Frame, wahlweise vergrößert (Skalierung)</li>
         <li><b>Spritesheet:</b> alle Frames in einem Bild – nebeneinander, untereinander oder als Raster</li>
-        <li><b>GIF:</b> animiert mit der FPS aus der Vorschau</li></ul>`,
+        <li><b>GIF:</b> animiert mit der FPS aus der Vorschau</li>
+        <li><b>Code (ESP32 / Arduino):</b> Bild oder Animation als C-Array – <b>1 Bit</b> für drawBitmap (8 Pixel pro Byte, linkes Pixel = höchstes Bit) oder <b>RGB565</b> für pushImage, mit Konstanten für Größe, Frames und Frame-Dauer. Kopieren oder als .h-Datei speichern</li></ul>`,
     enBody: `<h4>Import</h4>
       <ul><li>File → Import image (Ctrl+I) or simply drag an image into the window</li>
         <li>As a <b>new sprite</b> (right away in the size you need, e.g. a 510 × 510 logo as a 50 × 50 poster – sharp, no smoothing), as a <b>new layer</b> or <b>spritesheet → frames</b> (enter the frame size)</li>
         <li>Open projects (.pixelbro) with Ctrl+O or by double-clicking in Explorer</li></ul>
       <h4>Export</h4>
-      <ul><li><b>Export</b> at the top right – switch between <b>PNG · Spritesheet · GIF</b>, the last format is remembered</li>
+      <ul><li><b>Export</b> at the top right – switch between <b>PNG · Spritesheet · GIF · Code</b>, the last format is remembered</li>
         <li><b>PNG:</b> current frame, optionally enlarged (scale)</li>
         <li><b>Spritesheet:</b> all frames in one image – in a row, a column or a grid</li>
-        <li><b>GIF:</b> animated with the FPS from the preview</li></ul>` },
+        <li><b>GIF:</b> animated with the FPS from the preview</li>
+        <li><b>Code (ESP32 / Arduino):</b> image or animation as a C array – <b>1 bit</b> for drawBitmap (8 pixels per byte, left pixel = highest bit) or <b>RGB565</b> for pushImage, with constants for size, frames and frame duration. Copy it or save it as a .h file</li></ul>` },
   { id: 'gb', de: 'GB-Studio-Prüfung', en: 'GB Studio check', star: true,
     deBody: `<p class="gd-lead">Das Herzstück für Game-Boy-Projekte: Bild → <b>GB-Studio-Paletten prüfen</b> (Umschalt+G). Pixel Bro rechnet dabei <b>genau wie GB Studio</b> – du siehst vor dem Import, ob alles passt.</p>
       <div class="gd-cards">
