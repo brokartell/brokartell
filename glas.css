@@ -1,64 +1,70 @@
 /* ===== Glas-Knöpfe (Liquid-Glass-Stil) =====
    Farbe je Seite über data-appnav am <body>: Clan orange, Games Chrom-Weiß, Pixel Bro lila, FX Bro goldgelb.
-   --g1/--g2 = Tönung oben/unten, --gi = Schriftfarbe, --gg = Schein nach außen, --gh = Glanzlicht oben, --gb = Schimmer unten */
-body{--g1:rgba(255,168,40,.95);--g2:rgba(255,104,8,.84);--gi:#1a0b00;--gg:rgba(255,122,24,.21);--gt:0 1px 0 rgba(255,225,170,.45)}
-body[data-appnav="games"]{--g1:rgba(250,251,253,.95);--g2:rgba(226,231,239,.88);--gi:#101318;--gg:rgba(215,228,255,.12);--gt:0 1px 0 rgba(255,255,255,.55)}
-body[data-appnav="pixelbro"]{--g1:rgba(146,116,255,.96);--g2:rgba(98,66,236,.90);--gi:#fff;--gg:rgba(124,92,255,.22);--gt:0 1px 2px rgba(30,10,90,.7);--gh:rgba(255,255,255,.34);--gb:rgba(255,130,215,.42)}
-body[data-appnav="fxbro"]{--g1:rgba(255,205,84,.96);--g2:rgba(246,150,8,.88);--gi:#1a1305;--gg:rgba(255,176,32,.19);--gt:0 1px 0 rgba(255,240,190,.5)}
+   --g1/--g2 = Tönung oben/unten, --gi = Schriftfarbe, --gg = Schatten in Seitenfarbe, --gs = dunkle Wölbung oben innen
+   --kl = Helligkeit der Kante, --gl = Helligkeit des Lichtflecks an der Maus */
+body{--g1:rgba(247,134,34,.94);--g2:rgba(255,150,52,.92);--gi:#1a0b00;--gg:rgba(255,122,24,.28);--gs:rgba(120,42,0,.55)}
+body[data-appnav="games"]{--g1:rgba(222,226,233,.94);--g2:rgba(240,243,247,.94);--gi:#15181f;--gg:rgba(0,0,0,.5);--gs:rgba(70,80,98,.5)}
+body[data-appnav="pixelbro"]{--g1:rgba(108,78,236,.95);--g2:rgba(126,96,250,.93);--gi:#fff;--gg:rgba(124,92,255,.28);--gs:rgba(28,8,100,.6)}
+body[data-appnav="fxbro"]{--g1:rgba(243,172,38,.95);--g2:rgba(255,192,70,.93);--gi:#1a1305;--gg:rgba(255,176,32,.24);--gs:rgba(120,66,0,.5)}
 
 /* Hand-Zeiger auf allem, was man anklicken kann */
 html body .btn, html body .gFilter button, html body .gToggle, html body .ytPlay{cursor:pointer}
 html body .btn[disabled]{cursor:default}
 
-/* Grundform: klares Glas */
+/* Grundform: klares, ruhiges Glas. Weiche Wölbung innen, hauchdünne Kante, sanfter Schatten */
 html body .btn:not(.btn--chip){
-  position:relative;border:0 !important;border-radius:999px !important;padding:12px 20px;color:#fff !important;
-  background:
-    radial-gradient(120% 90% at 50% -35%, rgba(255,255,255,.34), transparent 62%),
-    linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.045)) !important;
-  -webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);
+  position:relative;isolation:isolate;border:0 !important;border-radius:999px !important;padding:13px 22px;color:#f3f5fa !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.115)) !important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);
   box-shadow:
-    inset 1px 1.5px 1px -.5px rgba(255,255,255,.85),      /* Lichtkante oben links */
-    inset -1px -1.5px 1px -.5px rgba(255,255,255,.42),    /* Gegenlicht unten rechts */
-    inset 0 0 0 1px rgba(255,255,255,.13),
-    inset 0 -7px 12px -7px rgba(255,255,255,.24),
-    0 10px 26px rgba(0,0,0,.42) !important;
-  text-shadow:0 1px 2px rgba(0,0,0,.5) !important;
-  transition:transform .35s cubic-bezier(.3,1.7,.5,1), filter .2s !important;
+    inset 0 5px 9px -5px rgba(0,0,0,.42),            /* Wölbung: oben dunkler … */
+    inset 0 -6px 10px -6px rgba(255,255,255,.20),     /* … unten heller */
+    0 1px 2px rgba(0,0,0,.35), 0 8px 18px -6px rgba(0,0,0,.5) !important;
+  text-shadow:none !important;
+  transition:transform .3s cubic-bezier(.3,1.4,.5,1) !important;
 }
-/* Hauptknopf: getöntes Glas */
+/* Kante: 1px, fängt das Licht nur oben und unten in der Mitte */
+html body .btn:not(.btn--chip)::before{
+  content:"" !important;display:block !important;position:absolute !important;inset:0 !important;width:auto;height:auto;z-index:1;pointer-events:none;
+  border-radius:inherit;padding:1px;opacity:1 !important;transform:none !important;animation:none !important;filter:none !important;
+  background:
+    radial-gradient(70px 40px at var(--px,50%) var(--py,-60px), rgba(255,255,255,.95), transparent) ,
+    linear-gradient(90deg, transparent 12%, rgba(255,255,255,var(--kl,.6)) 50%, transparent 88%) top/100% 50% no-repeat,
+    linear-gradient(90deg, transparent 20%, rgba(255,255,255,var(--kl,.6)) 50%, transparent 80%) bottom/100% 50% no-repeat,
+    rgba(255,255,255,.2) !important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Lichtfleck, der am PC der Maus folgt (Position setzt script.js) */
+html body .btn:not(.btn--chip)::after{
+  content:"" !important;display:block !important;position:absolute !important;inset:0 !important;width:auto;height:auto;z-index:-1;pointer-events:none;
+  border-radius:inherit;transform:none !important;animation:none !important;filter:none !important;
+  background:radial-gradient(90px 60px at var(--px,50%) var(--py,50%), rgba(255,255,255,var(--gl,.16)), transparent 75%) !important;
+  opacity:0;transition:opacity .3s;
+}
+html body .btn:not(.btn--chip):hover::after{opacity:1}
+/* Hauptknopf: dasselbe Glas, getönt */
 html body .btn.btn--primary{
-  color:var(--gi) !important;text-shadow:var(--gt) !important;
-  background:
-    radial-gradient(110% 85% at 50% -30%, var(--gh, rgba(255,255,255,.62)), transparent 60%),
-    radial-gradient(80% 70% at 50% 125%, var(--gb, rgba(255,226,170,.50)), transparent 70%),
-    linear-gradient(180deg, var(--g1), var(--g2)) !important;
-  box-shadow:
-    inset 1px 1.5px 1px -.5px rgba(255,255,255,.95),
-    inset -1px -1.5px 1px -.5px rgba(255,255,255,.6),
-    inset 0 0 0 1px rgba(255,255,255,.2),
-    inset 0 -8px 14px -8px rgba(255,255,255,.45),
-    0 8px 30px var(--gg), 0 10px 24px rgba(0,0,0,.4) !important;
-}
-/* Games: ruhiges Chrom-Weiß, Verlauf nur ganz leicht */
-html body[data-appnav="games"] .btn.btn--primary{
+  color:var(--gi) !important;--gl:.38;--kl:.9;
   background:linear-gradient(180deg, var(--g1), var(--g2)) !important;
+  box-shadow:
+    inset 0 5px 9px -5px var(--gs),
+    inset 0 -6px 10px -6px rgba(255,255,255,.55),
+    0 1px 2px rgba(0,0,0,.35), 0 8px 20px -6px var(--gg) !important;
 }
-html body .btn:not(.btn--chip):hover{transform:scale(1.035) !important;filter:brightness(1.12) !important}
-html body .btn:not(.btn--chip):active{transform:scale(.95) !important;filter:brightness(1.25) !important}
+html body .btn:not(.btn--chip):hover{transform:scale(1.02) !important;filter:none !important}
+html body .btn:not(.btn--chip):active{transform:scale(.97) !important}
 
-/* Video-Knopf und Leiste unten am Handy: aktiver Punkt als Glas-Tropfen */
+/* Video-Knopf und Leiste unten am Handy: aktiver Punkt im selben Glas */
 html body .ytBtn, html body .appnav a.on{
-  color:var(--gi);text-shadow:var(--gt);border-color:transparent;
-  background:
-    radial-gradient(110% 85% at 50% -30%, var(--gh, rgba(255,255,255,.55)), transparent 60%),
-    linear-gradient(180deg, var(--g1), var(--g2));
-  box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.9), inset -1px -1.5px 1px -.5px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 18px var(--gg);
+  color:var(--gi);text-shadow:none;border-color:transparent;
+  background:linear-gradient(180deg, var(--g1), var(--g2));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.26), inset 0 5px 9px -5px var(--gs), inset 0 -6px 10px -6px rgba(255,255,255,.5), 0 4px 14px -4px var(--gg);
 }
 html body .appnav{
   background:linear-gradient(180deg, rgba(70,76,94,.46), rgba(20,23,33,.52));
   -webkit-backdrop-filter:blur(14px) saturate(1.9);backdrop-filter:blur(14px) saturate(1.9);border-color:transparent;
-  box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.6), inset -1px -1.5px 1px -.5px rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.11), 0 14px 40px rgba(0,0,0,.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), inset 0 6px 10px -6px rgba(0,0,0,.4), inset 0 -7px 12px -7px rgba(255,255,255,.18), 0 14px 36px rgba(0,0,0,.55);
 }
 html body .appnav a:not(.on){color:#dfe4ef}
 html body .btn:focus-visible, html body .gFilter button:focus-visible{outline:2px solid #fff;outline-offset:3px}

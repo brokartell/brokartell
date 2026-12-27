@@ -3,7 +3,7 @@
    – eine schon besuchte Seite/Datei aus dem Zwischenspeicher zeigen
    – sonst für Seiten die Offline-Seite (offline.html).
    Bei Änderungen an dieser Datei VERSION hochzählen – dann wird der alte Zwischenspeicher gelöscht. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'brokartell-' + VERSION;
 const PRECACHE = ['/offline.html', '/assets/icon-192.png'];
 const MAX_BYTES = 4 * 1024 * 1024; // große Dateien (Spiele, Downloads) nicht zwischenspeichern

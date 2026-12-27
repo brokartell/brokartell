@@ -389,3 +389,18 @@ window.addEventListener("resize", () => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
 }
+
+/* Glas-Knöpfe: Lichtfleck folgt der Maus. Merkt sich die Position im Knopf als --px/--py, den Rest macht glas.css */
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.addEventListener('pointermove', (e) => {
+    const b = e.target.closest?.('.btn:not(.btn--chip)');
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--px', `${e.clientX - r.left}px`);
+    b.style.setProperty('--py', `${e.clientY - r.top}px`);
+  }, { passive: true });
+  document.addEventListener('pointerout', (e) => {
+    const b = e.target.closest?.('.btn:not(.btn--chip)');
+    if (b && !b.contains(e.relatedTarget)) { b.style.removeProperty('--px'); b.style.removeProperty('--py'); }
+  });
+}
