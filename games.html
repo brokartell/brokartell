@@ -15,7 +15,7 @@
   <meta name="description" content="Bro Kartell Games — die Spiele des Bro Kartells. First Strike jetzt im Browser spielen, Second Punch kommt bald." />
   <meta name="theme-color" content="#0b0d14" />
   <link rel="icon" href="assets/logo.png" />
-  <link rel="stylesheet" href="style.css?v=209" />
+  <link rel="stylesheet" href="style.css?v=210" />
   <style>
         /* Screenshot-Galerie */
     .shots{position:relative}
@@ -70,6 +70,16 @@
       drop-shadow(0 0 14px rgba(255,255,255,.38))
       drop-shadow(0 0 34px rgba(200,210,230,.24))
       drop-shadow(0 18px 36px rgba(0,0,0,.9))}
+    /* Glanz übers Chrom-Logo: heller Schein wie beim Clan-Logo. Weil das Logo selbst silbern ist,
+       leuchtet er zusätzlich etwas über den Rand hinaus (filter). Ablauf steht in style.css */
+    .logoShine{aspect-ratio:972/529;-webkit-mask:none;mask:none;background:none;animation:none;
+      filter:drop-shadow(0 0 5px rgba(255,255,255,.9)) drop-shadow(0 0 16px rgba(225,235,255,.7))}
+    .logoShine::before{content:"";position:absolute;inset:0;
+      -webkit-mask:url("assets/bro_kartell_games_logo_full.png") center/contain no-repeat;
+      mask:url("assets/bro_kartell_games_logo_full.png") center/contain no-repeat;
+      background:linear-gradient(105deg, transparent 41%, #fff 48%, #fff 52%, transparent 59%) 160% 0/260% 100% no-repeat;
+      animation:logoShine 8s ease-in-out infinite}
+    @media (prefers-reduced-motion: reduce){ .logoShine::before{animation:none} }
     .spin{background:conic-gradient(from 200deg, transparent,
       rgba(255,255,255,.22), transparent, rgba(180,190,210,.16), transparent)}
     .gameRow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;padding:18px;margin-top:18px;align-items:start}
@@ -178,6 +188,7 @@
           <div class="logoCard">
             <div class="logoBox">
               <img class="logoBig" src="assets/bro_kartell_games_logo_full.png" alt="Bro Kartell Games Logo groß">
+              <div class="logoShine" aria-hidden="true"></div>
               <div class="spin" aria-hidden="true"></div>
             </div>
 
