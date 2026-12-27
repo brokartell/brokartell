@@ -63,3 +63,43 @@ html body .btn:focus-visible, html body .gFilter button:focus-visible{outline:2p
   html body .appnav{background:#1a1e2a}
 }
 @media (max-width:600px){html body .btn:not(.btn--chip){padding:11px 15px}}
+
+/* Kleine Knöpfe zum Anklicken (Filter, Seitenzahlen, „Weitere anzeigen“): klares Glas */
+html body .gFilter button, html body .btn.btn--chip, html body .gToggle{
+  border:0;border-radius:999px;color:#eef1f8;text-shadow:0 1px 2px rgba(0,0,0,.5);
+  background:
+    radial-gradient(120% 90% at 50% -35%, rgba(255,255,255,.26), transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+  box-shadow:
+    inset 1px 1.5px 1px -.5px rgba(255,255,255,.7),
+    inset -1px -1.5px 1px -.5px rgba(255,255,255,.34),
+    inset 0 0 0 1px rgba(255,255,255,.11),
+    0 4px 14px rgba(0,0,0,.35);
+  transition:transform .35s cubic-bezier(.3,1.7,.5,1), filter .2s;
+}
+html body .gFilter button, html body .btn.btn--chip{padding:8px 15px}
+html body .wallPager .btn.btn--chip{min-width:42px;min-height:40px;padding:8px 12px;justify-content:center}
+/* … und der gewählte Knopf: getöntes Glas (Clan orange, Games weiß) */
+html body .gFilter button.on, html body .btn.btn--chip.is-active{
+  color:var(--gi);text-shadow:var(--gt);
+  background:
+    radial-gradient(110% 85% at 50% -30%, rgba(255,255,255,.55), transparent 60%),
+    linear-gradient(180deg, var(--g1), var(--g2));
+  box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.9), inset -1px -1.5px 1px -.5px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 18px var(--gg);
+}
+html body .gFilter button:hover, html body .btn.btn--chip:hover, html body .gToggle:hover{transform:scale(1.04);filter:brightness(1.12)}
+html body .gFilter button:active, html body .btn.btn--chip:active, html body .gToggle:active{transform:scale(.95)}
+@media (prefers-reduced-motion: reduce){
+  html body .gFilter button, html body .btn.btn--chip, html body .gToggle{transition:none;transform:none}
+}
+
+/* ===== Nicht anklickbar = matt =====
+   Kein Glas, keine Lichtkante, kein Orange auf der Fläche. So sieht man sofort, was ein Knopf ist. */
+html body .tag{
+  background:none;color:#aeb6c9;padding:0;border-radius:0;font-weight:600;font-size:13px;
+  display:inline-flex;align-items:center;gap:8px;
+}
+html body .tag::before{content:"";width:14px;height:2px;border-radius:2px;background:var(--accent)}
+html body .gIni{
+  background:#1b2030;color:#cfd6e6;box-shadow:inset 0 2px 6px rgba(0,0,0,.45);
+}
