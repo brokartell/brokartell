@@ -43,8 +43,8 @@ html body[data-appnav="games"] .btn.btn--primary{
 html body .btn:not(.btn--chip):hover{transform:scale(1.035) !important;filter:brightness(1.12) !important}
 html body .btn:not(.btn--chip):active{transform:scale(.95) !important;filter:brightness(1.25) !important}
 
-/* Filter und die Leiste unten am Handy: aktiver Punkt als Glas-Tropfen */
-html body .gFilter button.on, html body .filters .btn--chip.is-active, html body .page-btn.is-active, html body .ytBtn, html body .appnav a.on{
+/* Video-Knopf und Leiste unten am Handy: aktiver Punkt als Glas-Tropfen */
+html body .ytBtn, html body .appnav a.on{
   color:var(--gi);text-shadow:var(--gt);border-color:transparent;
   background:
     radial-gradient(110% 85% at 50% -30%, var(--gh, rgba(255,255,255,.55)), transparent 60%),
@@ -66,33 +66,32 @@ html body .btn:focus-visible, html body .gFilter button:focus-visible{outline:2p
 }
 @media (max-width:600px){html body .btn:not(.btn--chip){padding:11px 15px}}
 
-/* Kleine Knöpfe zum Anklicken (Filter, Seitenzahlen, „Weitere anzeigen“): klares Glas */
+/* ===== Auswahl = nur Text =====
+   Kategorien, Plattform-Filter, Seitenzahlen und „Weitere anzeigen“ ohne Knopf-Form.
+   Der gewählte Punkt ist hell und hat einen leuchtenden Strich in der Seitenfarbe.
+   So bleiben Preview und Download die einzigen Knöpfe im Bereich. */
 html body .gFilter button, html body .btn.btn--chip, html body .gToggle{
-  border:0;border-radius:999px;color:#eef1f8;text-shadow:0 1px 2px rgba(0,0,0,.5);
-  background:
-    radial-gradient(120% 90% at 50% -35%, rgba(255,255,255,.26), transparent 62%),
-    linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
-  box-shadow:
-    inset 1px 1.5px 1px -.5px rgba(255,255,255,.7),
-    inset -1px -1.5px 1px -.5px rgba(255,255,255,.34),
-    inset 0 0 0 1px rgba(255,255,255,.11),
-    0 4px 14px rgba(0,0,0,.35);
-  transition:transform .35s cubic-bezier(.3,1.7,.5,1), filter .2s;
+  position:relative;border:0;border-radius:8px;background:none;box-shadow:none;text-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  color:#99a2b8;font-weight:600;font-size:15px;line-height:1.3;padding:11px 2px;min-height:42px;
+  transition:color .2s;
 }
-html body .gFilter button, html body .btn.btn--chip{padding:8px 15px}
-html body .wallPager .btn.btn--chip{min-width:42px;min-height:40px;padding:8px 12px;justify-content:center}
-/* … und der gewählte Knopf: getöntes Glas (Clan orange, Games weiß) */
-html body .gFilter button.on, html body .btn.btn--chip.is-active{
-  color:var(--gi);text-shadow:var(--gt);
-  background:
-    radial-gradient(110% 85% at 50% -30%, var(--gh, rgba(255,255,255,.55)), transparent 60%),
-    linear-gradient(180deg, var(--g1), var(--g2));
-  box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.9), inset -1px -1.5px 1px -.5px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 18px var(--gg);
+html body .gFilter, html body .filters{gap:4px 26px}
+html body .gFilter button::after, html body .btn.btn--chip::after{
+  content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 10px var(--accent);
+  transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1);
 }
-html body .gFilter button:hover, html body .btn.btn--chip:hover, html body .gToggle:hover{transform:scale(1.04);filter:brightness(1.12)}
-html body .gFilter button:active, html body .btn.btn--chip:active, html body .gToggle:active{transform:scale(.95)}
+html body .gFilter button.on, html body .btn.btn--chip.is-active{color:#fff;background:none;box-shadow:none}
+html body .gFilter button.on::after, html body .btn.btn--chip.is-active::after{transform:scaleX(1)}
+html body .gFilter button:hover, html body .btn.btn--chip:hover, html body .gToggle:hover{color:#fff;background:none;transform:none;filter:none}
+/* Seitenzahlen */
+html body .wallPager, html body .wallPager__nums{gap:6px}
+html body .wallPager .btn.btn--chip{min-width:42px;padding:11px 6px;justify-content:center;font-size:16px;font-variant-numeric:tabular-nums}
+html body .wallPager .btn.btn--chip::after{left:12px;right:12px}
+@media (max-width:600px){html body .gFilter, html body .filters{gap:0 20px}}
 @media (prefers-reduced-motion: reduce){
-  html body .gFilter button, html body .btn.btn--chip, html body .gToggle{transition:none;transform:none}
+  html body .gFilter button, html body .btn.btn--chip, html body .gFilter button::after, html body .btn.btn--chip::after{transition:none}
 }
 
 /* ===== Nicht anklickbar = matt =====
