@@ -1028,3 +1028,14 @@ details.cl > summary .cl-date{
   .appnav{left:50%; right:auto; width:440px; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom, 0px))}
   body.has-appnav{padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px))}
 }
+
+/* Impressum & Datenschutz: neutral, weil sie für Clan, Games, Pixel Bro und FX Bro gelten.
+   Graphit statt Orange, keine Seitenfarbe. */
+body.neutral{--accent:#c9d0dc;--accent2:#e6eaf1}
+body.neutral::before{background:
+  radial-gradient(1100px 700px at 50% -10%, rgba(200,208,222,.13), transparent 62%),
+  linear-gradient(180deg, #121317, #0a0b0d)}
+body.neutral .panel{background:#15171b;border-color:rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+body.neutral main a{color:#e6eaf1;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
+body.neutral main a:hover{text-decoration-color:#fff}
+body.neutral h1{font-size:clamp(26px,7.4vw,42px);overflow-wrap:break-word}
