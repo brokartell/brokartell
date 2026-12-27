@@ -1,10 +1,14 @@
 /* ===== Glas-Knöpfe (Liquid-Glass-Stil) =====
    Farbe je Seite über data-appnav am <body>: Clan orange, Games Chrom-Weiß, Pixel Bro lila, FX Bro goldgelb.
    --g1/--g2 = Tönung oben/unten, --gi = Schriftfarbe, --gg = Schein nach außen, --gh = Glanzlicht oben, --gb = Schimmer unten */
-body{--g1:rgba(255,168,40,.95);--g2:rgba(255,104,8,.84);--gi:#1a0b00;--gg:rgba(255,122,24,.42);--gt:0 1px 0 rgba(255,225,170,.45)}
-body[data-appnav="games"]{--g1:rgba(250,251,253,.95);--g2:rgba(226,231,239,.88);--gi:#101318;--gg:rgba(215,228,255,.24);--gt:0 1px 0 rgba(255,255,255,.55)}
-body[data-appnav="pixelbro"]{--g1:rgba(146,116,255,.96);--g2:rgba(98,66,236,.90);--gi:#fff;--gg:rgba(124,92,255,.45);--gt:0 1px 2px rgba(30,10,90,.7);--gh:rgba(255,255,255,.34);--gb:rgba(255,130,215,.42)}
-body[data-appnav="fxbro"]{--g1:rgba(255,205,84,.96);--g2:rgba(246,150,8,.88);--gi:#1a1305;--gg:rgba(255,176,32,.38);--gt:0 1px 0 rgba(255,240,190,.5)}
+body{--g1:rgba(255,168,40,.95);--g2:rgba(255,104,8,.84);--gi:#1a0b00;--gg:rgba(255,122,24,.21);--gt:0 1px 0 rgba(255,225,170,.45)}
+body[data-appnav="games"]{--g1:rgba(250,251,253,.95);--g2:rgba(226,231,239,.88);--gi:#101318;--gg:rgba(215,228,255,.12);--gt:0 1px 0 rgba(255,255,255,.55)}
+body[data-appnav="pixelbro"]{--g1:rgba(146,116,255,.96);--g2:rgba(98,66,236,.90);--gi:#fff;--gg:rgba(124,92,255,.22);--gt:0 1px 2px rgba(30,10,90,.7);--gh:rgba(255,255,255,.34);--gb:rgba(255,130,215,.42)}
+body[data-appnav="fxbro"]{--g1:rgba(255,205,84,.96);--g2:rgba(246,150,8,.88);--gi:#1a1305;--gg:rgba(255,176,32,.19);--gt:0 1px 0 rgba(255,240,190,.5)}
+
+/* Hand-Zeiger auf allem, was man anklicken kann */
+html body .btn, html body .gFilter button, html body .gToggle, html body .ytPlay{cursor:pointer}
+html body .btn[disabled]{cursor:default}
 
 /* Grundform: klares Glas */
 html body .btn:not(.btn--chip){
