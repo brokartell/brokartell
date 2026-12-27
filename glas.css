@@ -1,11 +1,11 @@
 /* ===== Glas-Knöpfe (Liquid-Glass-Stil) =====
    Farbe je Seite über data-appnav am <body>: Clan orange, Games Chrom-Weiß, Pixel Bro lila, FX Bro goldgelb.
    --g1/--g2 = Tönung oben/unten, --gi = Schriftfarbe, --gg = Schatten in Seitenfarbe, --gs = dunkle Wölbung oben innen
-   --ts = Schrift der Schilder (Squad, Released), --kl = Helligkeit der Kante, --gl = Helligkeit des Lichtflecks an der Maus */
-body{--ts:#ff9634;--g1:rgba(247,134,34,.94);--g2:rgba(255,150,52,.92);--gi:#1a0b00;--gg:rgba(255,122,24,.28);--gs:rgba(120,42,0,.55)}
-body[data-appnav="games"]{--ts:#e9edf4;--g1:rgba(222,226,233,.94);--g2:rgba(240,243,247,.94);--gi:#15181f;--gg:rgba(0,0,0,.5);--gs:rgba(70,80,98,.5)}
-body[data-appnav="pixelbro"]{--ts:#a992ff;--g1:rgba(108,78,236,.95);--g2:rgba(126,96,250,.93);--gi:#fff;--gg:rgba(124,92,255,.28);--gs:rgba(28,8,100,.6)}
-body[data-appnav="fxbro"]{--ts:#ffc046;--g1:rgba(243,172,38,.95);--g2:rgba(255,192,70,.93);--gi:#1a1305;--gg:rgba(255,176,32,.24);--gs:rgba(120,66,0,.5)}
+   --ts = Schimmer der Schilder (Squad, Released), --kl = Helligkeit der Kante, --gl = Helligkeit des Lichtflecks an der Maus */
+body{--ts:rgba(255,122,24,.42);--g1:rgba(247,134,34,.94);--g2:rgba(255,150,52,.92);--gi:#1a0b00;--gg:rgba(255,122,24,.28);--gs:rgba(120,42,0,.55)}
+body[data-appnav="games"]{--ts:rgba(215,226,245,.34);--g1:rgba(222,226,233,.94);--g2:rgba(240,243,247,.94);--gi:#15181f;--gg:rgba(0,0,0,.5);--gs:rgba(70,80,98,.5)}
+body[data-appnav="pixelbro"]{--ts:rgba(139,109,255,.48);--g1:rgba(108,78,236,.95);--g2:rgba(126,96,250,.93);--gi:#fff;--gg:rgba(124,92,255,.28);--gs:rgba(28,8,100,.6)}
+body[data-appnav="fxbro"]{--ts:rgba(255,176,32,.40);--g1:rgba(243,172,38,.95);--g2:rgba(255,192,70,.93);--gi:#1a1305;--gg:rgba(255,176,32,.24);--gs:rgba(120,66,0,.5)}
 
 /* Hand-Zeiger auf allem, was man anklicken kann */
 html body .btn, html body .gFilter button, html body .gToggle, html body .ytPlay{cursor:pointer}
@@ -105,9 +105,10 @@ html body .wallPager .btn.btn--chip::after{left:12px;right:12px}
 }
 
 /* ===== Nicht anklickbar = matt =====
-   Kein Glas, keine Lichtkante, keine Farbe auf der Fläche. Schilder (.tag) sind nur Schrift in der Knopf-Farbe (--ts). So sieht man sofort, was ein Knopf ist. */
+   Kein Glas, keine Lichtkante, keine Farbe auf der Fläche. Schilder (.tag) und Kürzel (.gIni) sind dunkle Felder, die nur leicht nach innen glimmen. So sieht man sofort, was ein Knopf ist. */
 html body .tag{
-  background:none;color:var(--ts);padding:0;border-radius:0;font-weight:700;font-size:14px;
+  color:#dfe4ee;font-weight:600;font-size:13px;padding:4px 11px;border-radius:9px;
+  background:rgba(27,32,48,.6);box-shadow:inset 0 1px 5px var(--ts);  /* glimmt wie die Spiele-Kürzel, nur schwächer */
 }
 html body .gIni{
   background:#1b2030;color:#cfd6e6;box-shadow:inset 0 2px 7px rgba(255,122,24,.55);  /* glimmt dezent orange nach innen */
