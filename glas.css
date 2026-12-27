@@ -1,0 +1,65 @@
+/* ===== Glas-Knöpfe (Liquid-Glass-Stil) =====
+   Clan: orange getöntes Glas. Games-Seite: Chrom-Weiß (data-appnav="games").
+   --g1/--g2 = Tönung oben/unten, --gi = Schriftfarbe, --gg = Schein nach außen */
+body{--g1:rgba(255,168,40,.95);--g2:rgba(255,104,8,.84);--gi:#1a0b00;--gg:rgba(255,122,24,.42);--gt:0 1px 0 rgba(255,225,170,.45)}
+body[data-appnav="games"]{--g1:rgba(250,251,253,.95);--g2:rgba(226,231,239,.88);--gi:#101318;--gg:rgba(215,228,255,.24);--gt:0 1px 0 rgba(255,255,255,.55)}
+
+/* Grundform: klares Glas */
+html body .btn:not(.btn--chip){
+  position:relative;border:0 !important;border-radius:999px !important;padding:12px 20px;color:#fff !important;
+  background:
+    radial-gradient(120% 90% at 50% -35%, rgba(255,255,255,.34), transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.045)) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);
+  box-shadow:
+    inset 1px 1.5px 1px -.5px rgba(255,255,255,.85),      /* Lichtkante oben links */
+    inset -1px -1.5px 1px -.5px rgba(255,255,255,.42),    /* Gegenlicht unten rechts */
+    inset 0 0 0 1px rgba(255,255,255,.13),
+    inset 0 -7px 12px -7px rgba(255,255,255,.24),
+    0 10px 26px rgba(0,0,0,.42) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.5) !important;
+  transition:transform .35s cubic-bezier(.3,1.7,.5,1), filter .2s !important;
+}
+/* Hauptknopf: getöntes Glas */
+html body .btn.btn--primary{
+  color:var(--gi) !important;text-shadow:var(--gt) !important;
+  background:
+    radial-gradient(110% 85% at 50% -30%, rgba(255,255,255,.62), transparent 60%),
+    radial-gradient(80% 70% at 50% 125%, rgba(255,226,170,.50), transparent 70%),
+    linear-gradient(180deg, var(--g1), var(--g2)) !important;
+  box-shadow:
+    inset 1px 1.5px 1px -.5px rgba(255,255,255,.95),
+    inset -1px -1.5px 1px -.5px rgba(255,255,255,.6),
+    inset 0 0 0 1px rgba(255,255,255,.2),
+    inset 0 -8px 14px -8px rgba(255,255,255,.45),
+    0 8px 30px var(--gg), 0 10px 24px rgba(0,0,0,.4) !important;
+}
+/* Games: ruhiges Chrom-Weiß, Verlauf nur ganz leicht */
+html body[data-appnav="games"] .btn.btn--primary{
+  background:linear-gradient(180deg, var(--g1), var(--g2)) !important;
+}
+html body .btn:not(.btn--chip):hover{transform:scale(1.035) !important;filter:brightness(1.12) !important}
+html body .btn:not(.btn--chip):active{transform:scale(.95) !important;filter:brightness(1.25) !important}
+
+/* Filter und die Leiste unten am Handy: aktiver Punkt als Glas-Tropfen */
+html body .gFilter button.on, html body .filters .btn--chip.is-active, html body .page-btn.is-active, html body .ytBtn, html body .appnav a.on{
+  color:var(--gi);text-shadow:var(--gt);border-color:transparent;
+  background:
+    radial-gradient(110% 85% at 50% -30%, rgba(255,255,255,.55), transparent 60%),
+    linear-gradient(180deg, var(--g1), var(--g2));
+  box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.9), inset -1px -1.5px 1px -.5px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 18px var(--gg);
+}
+html body .appnav{
+  background:linear-gradient(180deg, rgba(70,76,94,.46), rgba(20,23,33,.52));
+  -webkit-backdrop-filter:blur(14px) saturate(1.9);backdrop-filter:blur(14px) saturate(1.9);border-color:transparent;
+  box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.6), inset -1px -1.5px 1px -.5px rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.11), 0 14px 40px rgba(0,0,0,.6);
+}
+html body .appnav a:not(.on){color:#dfe4ef}
+html body .btn:focus-visible, html body .gFilter button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){html body .btn:not(.btn--chip){transition:none !important;transform:none !important}}
+/* Wer am Gerät „Transparenz reduzieren“ nutzt, bekommt deckende Knöpfe */
+@media (prefers-reduced-transparency: reduce){
+  html body .btn:not(.btn--chip):not(.btn--primary){background:#2a2f3c !important}
+  html body .appnav{background:#1a1e2a}
+}
+@media (max-width:600px){html body .btn:not(.btn--chip){padding:11px 15px}}
