@@ -1,8 +1,10 @@
 /* ===== Glas-Knöpfe (Liquid-Glass-Stil) =====
-   Clan: orange getöntes Glas. Games-Seite: Chrom-Weiß (data-appnav="games").
-   --g1/--g2 = Tönung oben/unten, --gi = Schriftfarbe, --gg = Schein nach außen */
+   Farbe je Seite über data-appnav am <body>: Clan orange, Games Chrom-Weiß, Pixel Bro lila, FX Bro goldgelb.
+   --g1/--g2 = Tönung oben/unten, --gi = Schriftfarbe, --gg = Schein nach außen, --gh = Glanzlicht oben, --gb = Schimmer unten */
 body{--g1:rgba(255,168,40,.95);--g2:rgba(255,104,8,.84);--gi:#1a0b00;--gg:rgba(255,122,24,.42);--gt:0 1px 0 rgba(255,225,170,.45)}
 body[data-appnav="games"]{--g1:rgba(250,251,253,.95);--g2:rgba(226,231,239,.88);--gi:#101318;--gg:rgba(215,228,255,.24);--gt:0 1px 0 rgba(255,255,255,.55)}
+body[data-appnav="pixelbro"]{--g1:rgba(146,116,255,.96);--g2:rgba(98,66,236,.90);--gi:#fff;--gg:rgba(124,92,255,.45);--gt:0 1px 2px rgba(30,10,90,.7);--gh:rgba(255,255,255,.34);--gb:rgba(255,130,215,.42)}
+body[data-appnav="fxbro"]{--g1:rgba(255,205,84,.96);--g2:rgba(246,150,8,.88);--gi:#1a1305;--gg:rgba(255,176,32,.38);--gt:0 1px 0 rgba(255,240,190,.5)}
 
 /* Grundform: klares Glas */
 html body .btn:not(.btn--chip){
@@ -24,8 +26,8 @@ html body .btn:not(.btn--chip){
 html body .btn.btn--primary{
   color:var(--gi) !important;text-shadow:var(--gt) !important;
   background:
-    radial-gradient(110% 85% at 50% -30%, rgba(255,255,255,.62), transparent 60%),
-    radial-gradient(80% 70% at 50% 125%, rgba(255,226,170,.50), transparent 70%),
+    radial-gradient(110% 85% at 50% -30%, var(--gh, rgba(255,255,255,.62)), transparent 60%),
+    radial-gradient(80% 70% at 50% 125%, var(--gb, rgba(255,226,170,.50)), transparent 70%),
     linear-gradient(180deg, var(--g1), var(--g2)) !important;
   box-shadow:
     inset 1px 1.5px 1px -.5px rgba(255,255,255,.95),
@@ -45,7 +47,7 @@ html body .btn:not(.btn--chip):active{transform:scale(.95) !important;filter:bri
 html body .gFilter button.on, html body .filters .btn--chip.is-active, html body .page-btn.is-active, html body .ytBtn, html body .appnav a.on{
   color:var(--gi);text-shadow:var(--gt);border-color:transparent;
   background:
-    radial-gradient(110% 85% at 50% -30%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(110% 85% at 50% -30%, var(--gh, rgba(255,255,255,.55)), transparent 60%),
     linear-gradient(180deg, var(--g1), var(--g2));
   box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.9), inset -1px -1.5px 1px -.5px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 18px var(--gg);
 }
@@ -83,7 +85,7 @@ html body .wallPager .btn.btn--chip{min-width:42px;min-height:40px;padding:8px 1
 html body .gFilter button.on, html body .btn.btn--chip.is-active{
   color:var(--gi);text-shadow:var(--gt);
   background:
-    radial-gradient(110% 85% at 50% -30%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(110% 85% at 50% -30%, var(--gh, rgba(255,255,255,.55)), transparent 60%),
     linear-gradient(180deg, var(--g1), var(--g2));
   box-shadow:inset 1px 1.5px 1px -.5px rgba(255,255,255,.9), inset -1px -1.5px 1px -.5px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 18px var(--gg);
 }
